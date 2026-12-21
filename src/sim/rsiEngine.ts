@@ -6,6 +6,7 @@ import {
   sweptCollision,
 } from './collision';
 import { insideFence, stationHit, yardDistance } from './station';
+import { sampleCanopyLightFactor, sampleGroundSurface } from './groundMaterials';
 import {
   CONTROLLER_PROFILES,
   createDefaultUnderlyingModules,
@@ -32,6 +33,7 @@ import {
 import {
   isTerrainValidCell,
   sampleTerrainHeight,
+  sampleTerrainNormal,
   sampleTerrainSlopeDeg,
 } from './terrainLoader';
 import {
@@ -922,6 +924,8 @@ export class RsiSimulationEngine {
     }
 
     const planned = this.planSlopeAwarePath([sx, sy], [gx, gy]);
+    const startSurf = sampleGroundSurface(this.terrain, sx, sy);
+    const startCanopyLight = sampleCanopyLightFactor(this.terrain, sx, sy);
 
     this.snapshot = {
       ...this.snapshot,
@@ -934,6 +938,12 @@ export class RsiSimulationEngine {
       velocityMps: 0,
       currentSlopeDeg: sampleTerrainSlopeDeg(this.terrain, sx, sy),
       groundClearanceM: robot.nominalClearanceM,
+      surfaceMaterialId: startSurf.id,
+      surfaceLabel: startSurf.label,
+      surfaceFriction: startSurf.friction,
+      surfaceSlipPct: Math.round(startSurf.slipFactor * 100),
+      surfaceSinkageM: startSurf.sinkageM,
+      canopyLightFactor: startCanopyLight,
       ateM: 0,
       rpeM: 0,
       spl: 0,
@@ -1095,6 +1105,9 @@ export class RsiSimulationEngine {
         const x = minX + c * cellM;
         const slope = sampleTerrainSlopeDeg(this.terrain, x, y);
         let penalty = 1 + (slope / Math.max(10, robot.maxSlopeDeg)) * 1.8;
+        if (this.terrain.surfaceGrid) {
+          penalty += sampleGroundSurface(this.terrain, x, y).astarCostAdd;
+        }
         if (slope > robot.maxSlopeDeg) penalty += 35;
         if ((small || this.terrain.drive || this.terrain.miami) && !isTerrainValidCell(this.terrain, x, y)) {
           penalty += 200;
@@ -1500,6 +1513,7 @@ export class RsiSimulationEngine {
 
     // Motion integration (optional FieldHarness-RSI underlying navigation module vs baseline A*)
     const slopeDeg = sampleTerrainSlopeDeg(this.terrain, px, py);
+    const surface = sampleGroundSurface(this.terrain, px, py);
     let newYaw: number;
     let travel: number;
 
@@ -1618,6 +1632,14 @@ export class RsiSimulationEngine {
       };
     }
 
+    // Apply surface traction, turn damping & downhill slip outside substation yard
+    if (!byStation && this.terrain.surfaceGrid) {
+      const dYaw = wrapAngle(newYaw - pyaw);
+      newYaw = wrapAngle(pyaw + dYaw * surface.turnDamping);
+      const wadingMul = surface.waterDepthM > 0.05 ? 0.78 : 1.0;
+      travel *= surface.speedFactor * wadingMul;
+    }
+
     let nx = clamp(
       px + Math.cos(newYaw) * travel,
       this.terrain.minX + 0.08,
@@ -1628,6 +1650,18 @@ export class RsiSimulationEngine {
       this.terrain.minY + 0.08,
       this.terrain.maxY - 0.08
     );
+
+    if (!byStation && this.terrain.surfaceGrid && surface.slipFactor > 0.05 && slopeDeg > 4.0 && travel > 1e-4) {
+      const [tnx, tny] = sampleTerrainNormal(this.terrain, px, py);
+      const gLen = Math.hypot(tnx, tny);
+      if (gLen > 1e-4) {
+        // Normal XY points downhill on a heightfield z(x, y)
+        const slopeRad = (slopeDeg * Math.PI) / 180;
+        const slipDist = surface.slipFactor * Math.sin(slopeRad) * dt * 0.42;
+        nx = clamp(nx + (tnx / gLen) * slipDist, this.terrain.minX + 0.08, this.terrain.maxX - 0.08);
+        ny = clamp(ny + (tny / gLen) * slipDist, this.terrain.minY + 0.08, this.terrain.maxY - 0.08);
+      }
+    }
 
     // Unified continuous swept collision across substation, static terrain obstacles, and dynamic obstacles
     const contact = sweptCollision(this.terrain, this.snapshot.dynamicObstacles, px, py, nx, ny, radius, {
@@ -1835,7 +1869,7 @@ export class RsiSimulationEngine {
         (this.config.asyncLatencyNoise ? 1.55 : 1.0) *
         (1 + (slopeDeg / 35) * slam.degradationSensitivity);
 
-      const driftInc = slam.driftRatePerM * stepDist * noiseFactor;
+      const driftInc = slam.driftRatePerM * stepDist * noiseFactor * surface.slamNoiseMul;
       this.slamDriftX += this.randSigned() * driftInc * 1.45;
       this.slamDriftY += this.randSigned() * driftInc * 1.45;
       this.slamDriftYaw += this.randSigned() * 0.0025 * noiseFactor;
@@ -1858,8 +1892,8 @@ export class RsiSimulationEngine {
       rpe = slam.rpeBaseM * noiseFactor * (0.8 + 0.4 * this.rand());
     }
     const clearance = clamp(
-      robot.nominalClearanceM - (slopeDeg > 18 ? 0.018 : 0.006) * this.rand(),
-      0.18,
+      robot.nominalClearanceM - surface.sinkageM - (slopeDeg > 18 ? 0.018 : 0.006) * this.rand(),
+      0.14,
       0.85
     );
 
@@ -1871,6 +1905,12 @@ export class RsiSimulationEngine {
     this.snapshot.velocityMps = contact || !dt ? 0 : stepDist / dt;
     this.snapshot.currentSlopeDeg = sampleTerrainSlopeDeg(this.terrain, nx, ny);
     this.snapshot.groundClearanceM = clearance;
+    this.snapshot.surfaceMaterialId = surface.id;
+    this.snapshot.surfaceLabel = surface.label;
+    this.snapshot.surfaceFriction = surface.friction;
+    this.snapshot.surfaceSlipPct = Math.round(surface.slipFactor * 100);
+    this.snapshot.surfaceSinkageM = surface.sinkageM;
+    this.snapshot.canopyLightFactor = sampleCanopyLightFactor(this.terrain, nx, ny);
     this.snapshot.ateM = ate;
     this.snapshot.rpeM = rpe;
     this.snapshot.pathLengthM += stepDist;

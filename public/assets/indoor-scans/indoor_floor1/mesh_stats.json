@@ -1,0 +1,9 @@
+{
+  "scene_id": "indoor_floor1",
+  "vertices": 37571,
+  "triangles": 65000,
+  "file_mb": 1.75,
+  "voxel_m": 0.075,
+  "poisson_depth": 9,
+  "elapsed_s": 5.6
+}

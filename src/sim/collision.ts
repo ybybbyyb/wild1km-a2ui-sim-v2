@@ -171,7 +171,7 @@ export function obstacleContainsPoint3D(o: ObstacleInstance, x: number, y: numbe
   const rEff = o.kind === 'trees' ? Math.max(o.radius, 0.22 * (o.scale || 1)) : o.radius;
   if (dx * dx + dy * dy > rEff * rEff) return false;
   const z0 = o.zRange?.[0] ?? o.z - 0.15;
-  const z1 = o.zRange?.[1] ?? o.z + (o.kind === 'trees' ? 6.5 * (o.scale || 1) : 1.3 * (o.scale || 1));
+  const z1 = o.zRange?.[1] ?? o.z + (o.heightM ?? (o.kind === 'trees' ? 6.5 * (o.scale || 1) : 1.3 * (o.scale || 1)));
   return z >= z0 && z <= z1;
 }
 
@@ -405,6 +405,60 @@ export function sweepSegmentOBB(
   return null;
 }
 
+const GRID_CELL_SIZE = 16;
+
+interface ObstacleSpatialGrid {
+  sourceLength: number;
+  cellSize: number;
+  buckets: Map<number, number[]>;
+  stamps: Uint32Array;
+  stampTick: number;
+}
+
+const spatialGridCache = new WeakMap<readonly ObstacleInstance[], ObstacleSpatialGrid>();
+
+function cellKey(cx: number, cy: number): number {
+  return ((cx + 512) << 11) | (cy + 512);
+}
+
+function getObstacleSpatialGrid(obsList: readonly ObstacleInstance[]): ObstacleSpatialGrid {
+  let grid = spatialGridCache.get(obsList);
+  if (grid && grid.sourceLength === obsList.length) {
+    return grid;
+  }
+  const buckets = new Map<number, number[]>();
+  for (let i = 0; i < obsList.length; i++) {
+    const o = obsList[i];
+    if (o.stationPart || !o.collidable || o.kind === 'bushes') continue;
+    const obb = resolveOBB(o);
+    const broadR = obb ? Math.hypot(obb.hx, obb.hy) : o.radius;
+    const minCx = Math.floor((o.x - broadR) / GRID_CELL_SIZE);
+    const maxCx = Math.floor((o.x + broadR) / GRID_CELL_SIZE);
+    const minCy = Math.floor((o.y - broadR) / GRID_CELL_SIZE);
+    const maxCy = Math.floor((o.y + broadR) / GRID_CELL_SIZE);
+    for (let cy = minCy; cy <= maxCy; cy++) {
+      for (let cx = minCx; cx <= maxCx; cx++) {
+        const key = cellKey(cx, cy);
+        let arr = buckets.get(key);
+        if (!arr) {
+          arr = [];
+          buckets.set(key, arr);
+        }
+        arr.push(i);
+      }
+    }
+  }
+  grid = {
+    sourceLength: obsList.length,
+    cellSize: GRID_CELL_SIZE,
+    buckets,
+    stamps: new Uint32Array(obsList.length),
+    stampTick: 0,
+  };
+  spatialGridCache.set(obsList, grid);
+  return grid;
+}
+
 /**
  * Unified continuous swept collision query across substation AABBs, static obstacles
  * (rocks, trees, rotated logs, thin/Miami walls, 3DGS boxes), and moving dynamic obstacles.
@@ -501,34 +555,79 @@ export function sweptCollision(
     }
   }
 
-  // 2. Static terrain & scene obstacles (broadphase AABB + exact primitive sweep)
+  // 2. Static terrain & scene obstacles (spatial hash broadphase + exact primitive sweep)
   const obsList = opts.staticObstacles ?? terrain.obstacles;
   const segMinX = Math.min(x0, x1) - robotRadius;
   const segMaxX = Math.max(x0, x1) + robotRadius;
   const segMinY = Math.min(y0, y1) - robotRadius;
   const segMaxY = Math.max(y0, y1) + robotRadius;
 
-  for (let i = 0; i < obsList.length; i++) {
-    const o = obsList[i];
-    if (o.stationPart) continue;
-    if (!isObstacleCollidableAt(terrain, o, o.x, o.y, bodyHeightM)) continue;
-
-    const obb = resolveOBB(o);
-    const broadR = obb ? Math.hypot(obb.hx, obb.hy) : o.radius;
-    if (
-      o.x + broadR < segMinX ||
-      o.x - broadR > segMaxX ||
-      o.y + broadR < segMinY ||
-      o.y - broadR > segMaxY
-    ) {
-      continue;
+  if (obsList.length > 128) {
+    const grid = getObstacleSpatialGrid(obsList);
+    grid.stampTick = (grid.stampTick + 1) >>> 0;
+    if (grid.stampTick === 0) {
+      grid.stamps.fill(0);
+      grid.stampTick = 1;
     }
+    const tick = grid.stampTick;
+    const minCx = Math.floor(segMinX / grid.cellSize);
+    const maxCx = Math.floor(segMaxX / grid.cellSize);
+    const minCy = Math.floor(segMinY / grid.cellSize);
+    const maxCy = Math.floor(segMaxY / grid.cellSize);
+    for (let cy = minCy; cy <= maxCy; cy++) {
+      for (let cx = minCx; cx <= maxCx; cx++) {
+        const bucket = grid.buckets.get(cellKey(cx, cy));
+        if (!bucket) continue;
+        for (let b = 0; b < bucket.length; b++) {
+          const i = bucket[b];
+          if (grid.stamps[i] === tick) continue;
+          grid.stamps[i] = tick;
+          const o = obsList[i];
+          if (!isObstacleCollidableAt(terrain, o, o.x, o.y, bodyHeightM)) continue;
 
-    const res = obb
-      ? sweepSegmentOBB(x0, y0, dx, dy, obb.cx, obb.cy, obb.hx, obb.hy, obb.yaw, robotRadius)
-      : sweepSegmentCircle(x0, y0, dx, dy, o.x, o.y, o.radius + robotRadius);
-    if (res) {
-      consider(res, { kind: o.kind, label: obstacleLabel(o), isStation: false, isDynamic: false });
+          const obb = resolveOBB(o);
+          const broadR = obb ? Math.hypot(obb.hx, obb.hy) : o.radius;
+          if (
+            o.x + broadR < segMinX ||
+            o.x - broadR > segMaxX ||
+            o.y + broadR < segMinY ||
+            o.y - broadR > segMaxY
+          ) {
+            continue;
+          }
+
+          const res = obb
+            ? sweepSegmentOBB(x0, y0, dx, dy, obb.cx, obb.cy, obb.hx, obb.hy, obb.yaw, robotRadius)
+            : sweepSegmentCircle(x0, y0, dx, dy, o.x, o.y, o.radius + robotRadius);
+          if (res) {
+            consider(res, { kind: o.kind, label: obstacleLabel(o), isStation: false, isDynamic: false });
+          }
+        }
+      }
+    }
+  } else {
+    for (let i = 0; i < obsList.length; i++) {
+      const o = obsList[i];
+      if (o.stationPart) continue;
+      if (!isObstacleCollidableAt(terrain, o, o.x, o.y, bodyHeightM)) continue;
+
+      const obb = resolveOBB(o);
+      const broadR = obb ? Math.hypot(obb.hx, obb.hy) : o.radius;
+      if (
+        o.x + broadR < segMinX ||
+        o.x - broadR > segMaxX ||
+        o.y + broadR < segMinY ||
+        o.y - broadR > segMaxY
+      ) {
+        continue;
+      }
+
+      const res = obb
+        ? sweepSegmentOBB(x0, y0, dx, dy, obb.cx, obb.cy, obb.hx, obb.hy, obb.yaw, robotRadius)
+        : sweepSegmentCircle(x0, y0, dx, dy, o.x, o.y, o.radius + robotRadius);
+      if (res) {
+        consider(res, { kind: o.kind, label: obstacleLabel(o), isStation: false, isDynamic: false });
+      }
     }
   }
 

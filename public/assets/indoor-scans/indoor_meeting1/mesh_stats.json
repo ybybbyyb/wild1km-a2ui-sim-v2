@@ -1,0 +1,9 @@
+{
+  "scene_id": "indoor_meeting1",
+  "vertices": 27993,
+  "triangles": 54999,
+  "file_mb": 1.38,
+  "voxel_m": 0.042,
+  "poisson_depth": 8,
+  "elapsed_s": 8.4
+}

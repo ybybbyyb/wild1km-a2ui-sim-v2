@@ -1,5 +1,13 @@
 export type HighlandsId = 'wild_A' | 'wild_B' | 'wild_C';
+export type IndoorScanId =
+  | 'indoor_floor1'
+  | 'indoor_stairs'
+  | 'indoor_meeting1'
+  | 'indoor_meeting2'
+  | 'indoor_office3'
+  | 'indoor_kosmo1124';
 export type SceneId =
+  | IndoorScanId
   | 'ashara_miami'
   | 'ashara_drive'
   | HighlandsId
@@ -166,6 +174,10 @@ export interface ObstacleInstance {
   stationPart?: string;
   rectXY?: [number, number, number, number];
   colorRgb?: [number, number, number];
+  heightM?: number;
+  widthM?: number;
+  shrubSpecies?: number;
+  treeSpecies?: number;
 }
 
 export interface MiamiIntegrityStatus {
@@ -174,6 +186,14 @@ export interface MiamiIntegrityStatus {
   warnings: string[];
   assetHashes?: Record<string, string>;
 }
+
+export type SurfaceMaterialId =
+  | 'grass'
+  | 'bedrock'
+  | 'gravel'
+  | 'mud'
+  | 'pebble'
+  | 'pine_litter';
 
 export interface TerrainData {
   sceneId: SceneId;
@@ -192,11 +212,16 @@ export interface TerrainData {
   maxZ: number;
   heights: Float32Array;
   slopesDeg: Float32Array;
+  surfaceGrid?: Uint8Array;
+  surfaceWeights?: Float32Array;
+  canopyDensity?: Float32Array;
   validCells?: Uint8Array;
   visualGlbUrl?: string;
   drive?: import('./drive').DriveData;
   miami?: import('./miami').MiamiData;
   miamiIntegrity?: MiamiIntegrityStatus;
+  indoorScan?: import('./indoorScan').IndoorScanData;
+  hasWater?: boolean;
   station?: import('./station').StationBox[];
   obstacles: ObstacleInstance[];
   tasks: TasksPayload;
@@ -499,6 +524,12 @@ export interface SimSnapshot {
   velocityMps: number;
   currentSlopeDeg: number;
   groundClearanceM: number;
+  surfaceMaterialId?: SurfaceMaterialId;
+  surfaceLabel?: string;
+  surfaceFriction?: number;
+  surfaceSlipPct?: number;
+  surfaceSinkageM?: number;
+  canopyLightFactor?: number;
   ateM: number;
   rpeM: number;
   spl: number;

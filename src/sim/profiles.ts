@@ -18,6 +18,84 @@ import type {
 } from './types';
 
 export const SCENE_PROFILES: Record<SceneId, SceneProfile> = {
+  indoor_floor1: {
+    id: 'indoor_floor1',
+    name: '室内实景 · 一楼大厅 (SWLS-H70)',
+    shortName: '室内 · 一楼大厅',
+    isSmall3dgs: true,
+    sourceFile: '一楼/colorized-realtime.las',
+    extentM: [29.76, 35.03],
+    validAreaM2: 93.15,
+    obstacleCount: 85,
+    taskCount: 12,
+    description:
+      'SWLS-H70 三模态实景 · Ashara 2DGS (90k splats, PSNR 13.32/19.10dB) + 本机 Poisson 3D网格 (65k△) + LiDAR 点云 (180k) · 29.8×35.0×12.8m。',
+  },
+  indoor_stairs: {
+    id: 'indoor_stairs',
+    name: '室内实景 · 多层楼梯 (SWLS-H70)',
+    shortName: '室内 · 多层楼梯',
+    isSmall3dgs: true,
+    sourceFile: '楼梯/colorized-realtime.las',
+    extentM: [7.23, 9.97],
+    validAreaM2: 34.3,
+    obstacleCount: 25,
+    taskCount: 12,
+    description:
+      'SWLS-H70 三模态实景 · Ashara 2DGS (112k splats, PSNR 18.05/28.66dB) + 本机 Poisson 3D网格 (65k△) + LiDAR 点云 (197k) · 7.2×10.0×24.2m 多层纵深。',
+  },
+  indoor_meeting1: {
+    id: 'indoor_meeting1',
+    name: '室内实景 · 会议室 1 (SWLS-H70)',
+    shortName: '室内 · 会议室 1',
+    isSmall3dgs: true,
+    sourceFile: '会议室1/Preview.pcd',
+    extentM: [12.23, 8.51],
+    validAreaM2: 35.25,
+    obstacleCount: 66,
+    taskCount: 12,
+    description:
+      'SWLS-H70 三模态实景 · Ashara 2DGS (100k splats, PSNR 14.23/17.35dB) + 本机 Poisson 3D网格 (55k△) + LiDAR 点云 (136k) · 12.2×8.5×2.9m。',
+  },
+  indoor_meeting2: {
+    id: 'indoor_meeting2',
+    name: '室内实景 · 会议室 2 (SWLS-H70)',
+    shortName: '室内 · 会议室 2',
+    isSmall3dgs: true,
+    sourceFile: '会议室2/Preview.pcd',
+    extentM: [12.65, 9.9],
+    validAreaM2: 34.31,
+    obstacleCount: 66,
+    taskCount: 12,
+    description:
+      'SWLS-H70 三模态实景 · Ashara 2DGS (115k splats, PSNR 15.20/19.93dB) + 本机 Poisson 3D网格 (55k△) + LiDAR 点云 (144k) · 12.7×9.9×3.1m。',
+  },
+  indoor_office3: {
+    id: 'indoor_office3',
+    name: '室内实景 · 办公室 3 (SWLS-H70)',
+    shortName: '室内 · 办公室 3',
+    isSmall3dgs: true,
+    sourceFile: '办公室3/Preview.pcd',
+    extentM: [12.66, 9.4],
+    validAreaM2: 34.31,
+    obstacleCount: 66,
+    taskCount: 12,
+    description:
+      'SWLS-H70 三模态实景 · Ashara 2DGS (99k splats, PSNR 14.04/16.13dB) + 本机 Poisson 3D网格 (55k△) + LiDAR 点云 (147k) · 12.7×9.4×3.0m。',
+  },
+  indoor_kosmo1124: {
+    id: 'indoor_kosmo1124',
+    name: '变电站实测 1124 (实采网格 + 点云)',
+    shortName: '变电站实测 1124',
+    isSmall3dgs: true,
+    sourceFile: 'kosmo1124/mesh.glb',
+    extentM: [70.5, 76.5],
+    validAreaM2: 1983.5,
+    obstacleCount: 160,
+    taskCount: 12,
+    description:
+      'Kosmo One 露天变电站 1124 实测场景 · 70.5×76.5×36.9m · 默认显示 Z 向上彩色 3D 网格（48 节点 / 实例展开 229,996 三角面），支持切换 487,923 激光点云 · 露天默认关闭天花板剖切 · 12 条实测巡检通道避障路线。',
+  },
   ashara_miami: {
     id: 'ashara_miami',
     name: 'Ashara · 迈阿密三路融合实景 (29.6 s)',
@@ -40,20 +118,20 @@ export const SCENE_PROFILES: Record<SceneId, SceneProfile> = {
   wild_A: {
     id: 'wild_A', name: 'Highlands A · 冷杉苔岩', shortName: 'A · 冷杉苔岩',
     isSmall3dgs:false,sourceFile:'Highlands_1km.blend',extentM:[1000,1000],
-    validAreaM2:1000000,obstacleCount:9666,taskCount:24,
-    description:'Blender 网页轻量版 · 2.5 m 高程采样 · 12,000 个原始锚点 · 近景模型与简化碰撞',
+    validAreaM2:1000000,obstacleCount:32635,taskCount:24,
+    description:'1×1 km 密林山地 · 2–15 m 针叶林与 5 种灌木 · 6 类物理地表与树叶透光阴影 · 主河/支流/湖泊与 5 套光照',
   },
   wild_B: {
     id: 'wild_B', name: 'Highlands B · 松林碎石', shortName: 'B · 松林碎石',
     isSmall3dgs:false,sourceFile:'Highlands_1km.blend',extentM:[1000,1000],
-    validAreaM2:1000000,obstacleCount:9666,taskCount:24,
-    description:'Blender 网页轻量版 · 2.5 m 高程采样 · 12,000 个原始锚点 · 近景模型与简化碰撞',
+    validAreaM2:1000000,obstacleCount:32660,taskCount:24,
+    description:'1×1 km 密林山地 · 2–15 m 松林与 5 种灌木 · 6 类物理地表与树叶透光阴影 · 主河/支流/湖泊与 5 套光照',
   },
   wild_C: {
     id: 'wild_C', name: 'Highlands C · 雨后混交林', shortName: 'C · 雨后混交林',
     isSmall3dgs:false,sourceFile:'Highlands_1km.blend',extentM:[1000,1000],
-    validAreaM2:1000000,obstacleCount:9666,taskCount:24,
-    description:'Blender 网页轻量版 · 2.5 m 高程采样 · 12,000 个原始锚点 · 近景模型与简化碰撞',
+    validAreaM2:1000000,obstacleCount:32611,taskCount:24,
+    description:'1×1 km 密林山地 · 2–15 m 混交林与 5 种灌木 · 6 类物理地表与树叶透光阴影 · 主河/支流/湖泊与 5 套光照',
   },
   highlands_1km: {
     id: 'highlands_1km',
@@ -63,9 +141,9 @@ export const SCENE_PROFILES: Record<SceneId, SceneProfile> = {
     sourceFile: 'highlands_tile.npy',
     extentM: [1000, 1000],
     validAreaM2: 1000000,
-    obstacleCount: 9666,
+    obstacleCount: 22500,
     taskCount: 24,
-    description: '1000×1000m 野外高程实景场 · 4.0M 顶点源场 · 9,666 静态碰撞体',
+    description: '1000×1000m 野外高程实景场 · 2–15 m 高模密林 · 5 种灌木 · 6 类物理地表、树叶透光阴影与河流湖泊',
   },
   stump: {
     id: 'stump',

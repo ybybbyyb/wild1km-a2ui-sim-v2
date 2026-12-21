@@ -1,0 +1,63 @@
+{
+  "scene_id": "indoor_stairs",
+  "label": "多层楼梯",
+  "short_name": "室内 · 多层楼梯",
+  "source_dir": "楼梯",
+  "source_kind": "LAS",
+  "device_model": "SWLS-H70",
+  "scan_start": "2026-11-11T09:29:06+08:00",
+  "scan_end": "2026-11-11T09:34:55+08:00",
+  "duration": "00:05:39",
+  "image_num": 1353,
+  "raw_points": 5378166,
+  "splat_count": 196731,
+  "voxel_size_m": 0.0821,
+  "visual_mode": "3dgs_gaussians",
+  "visual_file": "splats.bin",
+  "upgrade_3dgs_file": "gaussians_3dgs.bin",
+  "has_3dgs": true,
+  "bounds_m": {
+    "minX": -3.617,
+    "maxX": 3.617,
+    "minY": -4.983,
+    "maxY": 4.983,
+    "minZ": -1.583,
+    "maxZ": 22.573
+  },
+  "extent_m": [
+    7.23,
+    9.97,
+    24.16
+  ],
+  "valid_area_m2": 34.3,
+  "ceiling_clip_z": 22.57,
+  "default_ceiling_clip": false,
+  "sensor_height_m": 0.6,
+  "grid": {
+    "rows": 35,
+    "cols": 27,
+    "minX": -4.55,
+    "maxX": 4.55,
+    "minY": -5.95,
+    "maxY": 5.95,
+    "stepX": 0.35,
+    "stepY": 0.35
+  },
+  "obstacle_count": 25,
+  "route_count": 12,
+  "trajectory_length_m": 154.15,
+  "trajectory_duration_s": 337.5,
+  "origin_shift": {
+    "x": 1.664,
+    "y": 0.6005,
+    "z": 1.214
+  },
+  "gs_splat_count": 112171,
+  "gs_psnr_db": 18.05,
+  "gs_max_psnr_db": 28.66,
+  "gs_raw_trained_splats": 254465,
+  "has_mesh": true,
+  "mesh_file": "mesh.glb",
+  "mesh_triangles": 65000,
+  "mesh_vertices": 32352
+}

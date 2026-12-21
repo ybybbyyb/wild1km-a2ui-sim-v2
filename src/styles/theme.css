@@ -942,6 +942,38 @@ strong.danger {
 .drive-track{position:absolute;bottom:0;left:calc(100% + 8px);width:112px;cursor:crosshair;background:#081420df;border:1px solid #2b5666;border-radius:9px;padding:5px}
 @media(max-width:1100px){.drive-track{width:75px}}
 
+.indoor-panel { width: clamp(210px, 34%, 290px); }
+.indoor-preview-img {
+  display: block;
+  width: 100%;
+  max-height: 120px;
+  object-fit: cover;
+  margin: 6px 0;
+  border-radius: 5px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: #050b12;
+}
+.indoor-room-chips,
+.indoor-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+.indoor-slider-row {
+  display: grid;
+  grid-template-columns: 108px 1fr;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: #b7d2e0;
+  margin-top: 3px;
+}
+.indoor-slider-row input[type='range'] {
+  width: 100%;
+  accent-color: #38bdf8;
+}
+
 /* Optional FieldHarness-RSI Underlying Navigation Module */
 .hud-chip.rsi-nav-active {
   border-color: rgba(167, 139, 250, 0.65);

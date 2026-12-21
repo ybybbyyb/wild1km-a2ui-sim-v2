@@ -1,0 +1,63 @@
+{
+  "scene_id": "indoor_floor1",
+  "label": "一楼大厅",
+  "short_name": "室内 · 一楼大厅",
+  "source_dir": "一楼",
+  "source_kind": "LAS",
+  "device_model": "SWLS-H70",
+  "scan_start": "2026-11-11T09:22:00+08:00",
+  "scan_end": "2026-11-11T09:27:11+08:00",
+  "duration": "00:05:01",
+  "image_num": 1204,
+  "raw_points": 4752853,
+  "splat_count": 179857,
+  "voxel_size_m": 0.098,
+  "visual_mode": "3dgs_gaussians",
+  "visual_file": "splats.bin",
+  "upgrade_3dgs_file": "gaussians_3dgs.bin",
+  "has_3dgs": true,
+  "bounds_m": {
+    "minX": -14.878,
+    "maxX": 14.878,
+    "minY": -17.516,
+    "maxY": 17.516,
+    "minZ": -0.349,
+    "maxZ": 12.48
+  },
+  "extent_m": [
+    29.76,
+    35.03,
+    12.83
+  ],
+  "valid_area_m2": 93.15,
+  "ceiling_clip_z": 2.7,
+  "default_ceiling_clip": true,
+  "sensor_height_m": 0.6,
+  "grid": {
+    "rows": 83,
+    "cols": 73,
+    "minX": -16.2,
+    "maxX": 16.2,
+    "minY": -18.45,
+    "maxY": 18.45,
+    "stepX": 0.45,
+    "stepY": 0.45
+  },
+  "obstacle_count": 85,
+  "route_count": 12,
+  "trajectory_length_m": 108.54,
+  "trajectory_duration_s": 299.2,
+  "origin_shift": {
+    "x": -9.587,
+    "y": 13.83,
+    "z": -0.269
+  },
+  "gs_splat_count": 90021,
+  "gs_psnr_db": 13.32,
+  "gs_max_psnr_db": 19.1,
+  "gs_raw_trained_splats": 237052,
+  "has_mesh": true,
+  "mesh_file": "mesh.glb",
+  "mesh_triangles": 65000,
+  "mesh_vertices": 37571
+}

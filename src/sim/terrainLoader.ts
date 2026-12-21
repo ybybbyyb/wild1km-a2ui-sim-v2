@@ -1,9 +1,13 @@
 import {loadDrive} from './drive';
+import {isIndoorScanSceneId, loadIndoorScanScene} from './indoorScan';
 import {loadMiami} from './miami';
 import {stationX,stationY,yardDistance,stationBoxes} from './station';
+import { applyTopographicRelief } from './terrainRelief';
+import { applyWaterCarving, sampleWaterInfo } from './water';
+import { buildCanopyDensityGrid, buildGroundSurfaceGrids } from './groundMaterials';
 import { SCENE_PROFILES } from './profiles';
 import type {
-  HighlandsId, BuildMeta,
+  HighlandsId, IndoorScanId, BuildMeta,
   ObstacleInstance,
   ObstacleKind,
   SceneId,
@@ -183,6 +187,66 @@ function sampleTileBicubic(tile: Uint16Array, rows: number, cols: number, rt: nu
   return cubicHermite(rowVals[0], rowVals[1], rowVals[2], rowVals[3], dr);
 }
 
+function distToSegmentXY(
+  px: number,
+  py: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number
+): number {
+  const abx = bx - ax;
+  const aby = by - ay;
+  const ab2 = abx * abx + aby * aby;
+  if (ab2 <= 1e-8) return Math.hypot(px - ax, py - ay);
+  const t = clamp(((px - ax) * abx + (py - ay) * aby) / ab2, 0, 1);
+  return Math.hypot(px - (ax + t * abx), py - (ay + t * aby));
+}
+
+function computeTreeHeightM(x: number, y: number, slopeDeg: number, u1: number, u2: number): number {
+  const grove =
+    0.5 +
+    0.5 *
+      Math.sin(x * 0.017 + Math.cos(y * 0.019) * 1.8) *
+      Math.cos(y * 0.014 - x * 0.011);
+  let h: number;
+  if (u1 < 0.26 - 0.08 * grove) {
+    h = 2.0 + u2 * 3.0;
+  } else if (u1 < 0.68 - 0.14 * grove) {
+    h = 5.0 + u2 * 5.0;
+  } else {
+    h = 10.0 + u2 * 5.0;
+  }
+  if (slopeDeg > 22) {
+    const cap = 15.0 - Math.min(7.5, (slopeDeg - 22) * 0.42);
+    h = Math.min(h, Math.max(2.6, cap));
+  }
+  return clamp(h, 2.0, 15.0);
+}
+
+function pickWoodlandShrubSpec(
+  slopeDeg: number,
+  uSpecies: number,
+  uSize: number
+): { shrubSpecies: number; heightM: number; widthM: number } {
+  let shrubSpecies: number;
+  if (slopeDeg > 14) {
+    shrubSpecies = uSpecies < 0.45 ? 1 : uSpecies < 0.72 ? 3 : uSpecies < 0.88 ? 2 : 0;
+  } else {
+    shrubSpecies = uSpecies < 0.26 ? 2 : uSpecies < 0.50 ? 3 : uSpecies < 0.74 ? 1 : 0;
+  }
+  if (shrubSpecies === 1) {
+    return { shrubSpecies, heightM: 0.42 + uSize * 0.58, widthM: 1.05 + uSize * 0.95 };
+  }
+  if (shrubSpecies === 2) {
+    return { shrubSpecies, heightM: 0.88 + uSize * 1.18, widthM: 1.0 + uSize * 1.1 };
+  }
+  if (shrubSpecies === 3) {
+    return { shrubSpecies, heightM: 0.55 + uSize * 0.78, widthM: 0.92 + uSize * 0.92 };
+  }
+  return { shrubSpecies: 0, heightM: 0.65 + uSize * 0.95, widthM: 0.95 + uSize * 0.95 };
+}
+
 export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' = 'highlands_1km',
   gateOpen=typeof location!=='undefined' && new URLSearchParams(location.search).get('gate')==='open'): Promise<TerrainData> {
   const packed = sceneId !== 'highlands_1km' ? await Promise.all(['height','scatter'].map(async (name,i)=>{
@@ -257,9 +321,27 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
         z=level+(packed[0][r*gridSize+c]-level)*blend;
       }
       heights[r * gridSize + c] = z;
-      if (z < minZ) minZ = z;
-      if (z > maxZ) maxZ = z;
     }
+  }
+
+  // Generate obstacle instances honoring build.json category ratios & route clearances
+  const allRoutes = [...tasks.splits.dev, ...tasks.splits.protection, ...tasks.splits.confirm];
+  const routeTerminals: Array<[number, number]> = [];
+  for (const rt of allRoutes) {
+    routeTerminals.push([rt.start_xyz[0], rt.start_xyz[1]]);
+    routeTerminals.push([rt.goal_xyz[0], rt.goal_xyz[1]]);
+  }
+
+  // Amplify local topographic relief inspired by real DEM geomorphology before carving water
+  applyTopographicRelief(heights, gridSize, stepM, buildMeta.seed || 20261212, allRoutes);
+
+  // Carve rivers, tributary creek, highland tarn & woodland pond before computing slopes
+  applyWaterCarving(heights, gridSize, stepM, routeTerminals);
+
+  for (let i = 0; i < heights.length; i++) {
+    const z = heights[i];
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
   }
 
   for (let r = 0; r < gridSize; r++) {
@@ -275,11 +357,9 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
     }
   }
 
-  // Generate obstacle instances honoring build.json category ratios & route clearances
-  const allRoutes = [...tasks.splits.dev, ...tasks.splits.protection, ...tasks.splits.confirm];
   const obsRng = createRng((buildMeta.seed || 20261212) + 99);
   const obstacles: ObstacleInstance[] = [];
-  const totalVisualInstances = packed ? 0 : 3200; // Dense lush GPU instanced forest & rocks preserving 9,666 collider density ratios
+  const totalVisualInstances = packed ? 0 : 3200;
 
   const sampleHeightLocal = (x: number, y: number): number => {
     const fc = clamp((x + 500) / stepM, 0, gridSize - 1.001);
@@ -301,13 +381,67 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
     return slopesDeg[fr * gridSize + fc];
   };
 
-  if(packed) for(let n=0;n<packed[1].length;n+=5){
-    const [x,y,id,scale,yaw]=packed[1].subarray(n,n+5);
-    if(yardDistance(x,y)<5)continue;
-    const kind=id<3?'rocks':id<6?'trees':id<9?'bushes':'logs';
-    obstacles.push({x,y,z:sampleHeightLocal(x,y),kind,scale,yaw,collidable:kind!=='bushes',
-      radius:scale*(kind==='trees'?.22:kind==='logs'?1.55:kind==='rocks'?.83:.6)});
+  const packedRng = createRng((buildMeta.seed || 20261212) + 313);
+  const devStart = allRoutes[0]?.start_xyz;
+  const followCamX = devStart ? devStart[0] - 7.5 : -9999;
+  const followCamY = devStart ? devStart[1] - 8.5 : -9999;
+  if (packed) {
+    for (let n = 0; n < packed[1].length; n += 5) {
+      const [x, y, id, scale, yaw] = packed[1].subarray(n, n + 5);
+      if (yardDistance(x, y) < 5) continue;
+      const z = sampleHeightLocal(x, y);
+      const wInfo = sampleWaterInfo(x, y, z);
+      if (wInfo.depth > 0.04) continue;
+      const kind: ObstacleKind = id < 3 ? 'rocks' : id < 6 ? 'trees' : id < 9 ? 'bushes' : 'logs';
+      if (kind === 'trees' && Math.hypot(x - followCamX, y - followCamY) < 4.5) continue;
+      const slopeDeg = sampleSlopeLocal(x, y);
+      if (kind === 'trees') {
+        const heightM = computeTreeHeightM(x, y, slopeDeg, packedRng(), packedRng());
+        const widthM = heightM * (0.34 + 0.16 * packedRng());
+        const treeSpecies = (n * 73) % 100 < (sceneId === 'wild_A' ? 16 : sceneId === 'wild_B' ? 88 : 48) ? 1 : 0;
+        obstacles.push({
+          x,
+          y,
+          z,
+          kind,
+          scale,
+          yaw,
+          collidable: true,
+          radius: 0.11 + 0.017 * heightM,
+          heightM,
+          widthM,
+          treeSpecies,
+        });
+      } else if (kind === 'bushes') {
+        const sp = pickWoodlandShrubSpec(slopeDeg, packedRng(), packedRng());
+        obstacles.push({
+          x,
+          y,
+          z,
+          kind,
+          scale,
+          yaw,
+          collidable: false,
+          radius: 0.6 * scale,
+          shrubSpecies: sp.shrubSpecies,
+          heightM: sp.heightM,
+          widthM: sp.widthM,
+        });
+      } else {
+        obstacles.push({
+          x,
+          y,
+          z,
+          kind,
+          scale,
+          yaw,
+          collidable: true,
+          radius: scale * (kind === 'logs' ? 1.55 : 0.83),
+        });
+      }
+    }
   }
+
   let attempts = 0;
   while (obstacles.length < totalVisualInstances && attempts < totalVisualInstances * 20) {
     attempts++;
@@ -315,7 +449,6 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
     const y = -492 + obsRng() * 984;
     if (Math.max(Math.abs(x), Math.abs(y)) <= 8.5) continue;
 
-    // Respect route start & goal clearances
     let nearRouteTerminal = false;
     for (const rt of allRoutes) {
       const dStart = Math.hypot(x - rt.start_xyz[0], y - rt.start_xyz[1]);
@@ -326,6 +459,9 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
       }
     }
     if (nearRouteTerminal) continue;
+
+    const z = sampleHeightLocal(x, y);
+    if (sampleWaterInfo(x, y, z).depth > 0.02) continue;
 
     const slopeDeg = sampleSlopeLocal(x, y);
     const steep = Math.min(1, Math.tan((slopeDeg * Math.PI) / 180) / 0.55);
@@ -341,21 +477,245 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
     if (steep > 0.75 && kind !== 'rocks') kind = 'rocks';
 
     const scale = 0.65 + obsRng() * 0.6;
-    const baseRadius = kind === 'trees' ? 1.35 : kind === 'logs' ? 1.55 : kind === 'rocks' ? 1.05 : 0.85;
-    const radius = baseRadius * scale;
-    const z = sampleHeightLocal(x, y);
+    if (kind === 'trees') {
+      const heightM = computeTreeHeightM(x, y, slopeDeg, obsRng(), obsRng());
+      const widthM = heightM * (0.34 + 0.16 * obsRng());
+      obstacles.push({
+        kind,
+        x,
+        y,
+        z,
+        radius: 0.11 + 0.017 * heightM,
+        scale,
+        yaw: obsRng() * Math.PI * 2,
+        collidable: true,
+        heightM,
+        widthM,
+        treeSpecies: obsRng() < 0.55 ? 1 : 0,
+      });
+    } else if (kind === 'bushes') {
+      const sp = pickWoodlandShrubSpec(slopeDeg, obsRng(), obsRng());
+      obstacles.push({
+        kind,
+        x,
+        y,
+        z,
+        radius: 0.85 * scale,
+        scale,
+        yaw: obsRng() * Math.PI * 2,
+        collidable: false,
+        shrubSpecies: sp.shrubSpecies,
+        heightM: sp.heightM,
+        widthM: sp.widthM,
+      });
+    } else {
+      const baseRadius = kind === 'logs' ? 1.55 : 1.05;
+      obstacles.push({
+        kind,
+        x,
+        y,
+        z,
+        radius: baseRadius * scale,
+        scale,
+        yaw: obsRng() * Math.PI * 2,
+        collidable: true,
+      });
+    }
+  }
 
+  // Dense 2-15 m forest expansion
+  const forestRng = createRng((buildMeta.seed || 20261212) + 777);
+  const extraTreesTarget = packed ? 12500 : 10800;
+  let addedTrees = 0;
+  let treeAttempts = 0;
+  const maxTreeAttempts = extraTreesTarget * 10;
+  while (addedTrees < extraTreesTarget && treeAttempts < maxTreeAttempts) {
+    treeAttempts++;
+    const x = -494 + forestRng() * 988;
+    const y = -494 + forestRng() * 988;
+    const densityWave =
+      0.62 +
+      0.38 *
+        Math.sin(x * 0.015 + Math.cos(y * 0.018) * 1.4) *
+        Math.cos(y * 0.016 - x * 0.010);
+    if (forestRng() > densityWave) continue;
+    if (yardDistance(x, y) < 8.0) continue;
+    if (Math.abs(x - stationX) < 8 && y < stationY - 30 && y > stationY - 52) continue;
+    if (!packed && Math.max(Math.abs(x), Math.abs(y)) <= 8.5) continue;
+
+    const z = sampleHeightLocal(x, y);
+    const wInfo = sampleWaterInfo(x, y, z);
+    if (wInfo.depth > -0.05 || wInfo.bankDistM < 1.2) continue;
+
+    const slopeDeg = sampleSlopeLocal(x, y);
+    if (slopeDeg > 36) continue;
+
+    let blockedRoute = false;
+    for (let i = 0; i < allRoutes.length; i++) {
+      const rt = allRoutes[i];
+      const sx = rt.start_xyz[0];
+      const sy = rt.start_xyz[1];
+      const gx = rt.goal_xyz[0];
+      const gy = rt.goal_xyz[1];
+      if (Math.hypot(x - sx, y - sy) < 4.5 || Math.hypot(x - gx, y - gy) < 4.5) {
+        blockedRoute = true;
+        break;
+      }
+      if (distToSegmentXY(x, y, sx, sy, gx, gy) < 3.4) {
+        blockedRoute = true;
+        break;
+      }
+      if (Math.hypot(x - (sx - 7.5), y - (sy - 8.5)) < 4.2) {
+        blockedRoute = true;
+        break;
+      }
+    }
+    if (blockedRoute) continue;
+
+    const heightM = computeTreeHeightM(x, y, slopeDeg, forestRng(), forestRng());
+    const widthM = heightM * (0.34 + 0.16 * forestRng());
+    const treeSpecies =
+      forestRng() < (sceneId === 'wild_A' ? 0.16 : sceneId === 'wild_B' ? 0.88 : 0.48) ? 1 : 0;
     obstacles.push({
-      kind,
+      kind: 'trees',
       x,
       y,
       z,
-      radius,
-      scale,
-      yaw: obsRng() * Math.PI * 2,
-      collidable: kind !== 'bushes',
+      radius: 0.11 + 0.017 * heightM,
+      scale: heightM / 8.0,
+      yaw: forestRng() * Math.PI * 2,
+      collidable: true,
+      heightM,
+      widthM,
+      treeSpecies,
     });
+    addedTrees++;
   }
+
+  // Multi-species shrubs (non-collidable soft vegetation)
+  const shrubRng = createRng((buildMeta.seed || 20261212) + 1234);
+  const riparianTarget = 1800;
+  let addedRiparian = 0;
+  let ripAttempts = 0;
+  while (addedRiparian < riparianTarget && ripAttempts < riparianTarget * 35) {
+    ripAttempts++;
+    let x: number;
+    let y: number;
+    const region = shrubRng();
+    if (region < 0.56) {
+      y = -492 + shrubRng() * 984;
+      const side = shrubRng() < 0.5 ? -1 : 1;
+      x = -145 - 23 * Math.sin(y / 55) + side * (5.5 + shrubRng() * 14.5);
+    } else if (region < 0.72) {
+      const ang = shrubRng() * Math.PI * 2;
+      const rad = 21 + shrubRng() * 14;
+      x = 62 + Math.cos(ang) * rad;
+      y = 138 + Math.sin(ang) * rad;
+    } else if (region < 0.86) {
+      const t = shrubRng();
+      const side = shrubRng() < 0.5 ? -1 : 1;
+      x = 62 * (1 - t) + -153 * t + (shrubRng() - 0.5) * 14;
+      y = 138 * (1 - t) + 18 * t + side * (3.5 + shrubRng() * 10);
+    } else {
+      if (shrubRng() < 0.65) {
+        const ang = shrubRng() * Math.PI * 2;
+        const rad = 16 + shrubRng() * 13;
+        x = -16 + Math.cos(ang) * rad;
+        y = -285 + Math.sin(ang) * rad;
+      } else {
+        const t = shrubRng();
+        x = -18 * (1 - t) + -154 * t + (shrubRng() - 0.5) * 10;
+        y = -287 * (1 - t) + -326 * t + (shrubRng() < 0.5 ? -1 : 1) * (3.0 + shrubRng() * 8.5);
+      }
+    }
+    if (Math.abs(x) > 495 || Math.abs(y) > 495) continue;
+    if (yardDistance(x, y) < 3.0) continue;
+
+    const z = sampleHeightLocal(x, y);
+    const wInfo = sampleWaterInfo(x, y, z);
+    if (wInfo.depth > 0.12 || wInfo.bankDistM < 0.05 || wInfo.bankDistM > 6.8) continue;
+
+    const heightM = 1.0 + shrubRng() * 1.4;
+    const widthM = 0.9 + shrubRng() * 1.0;
+    obstacles.push({
+      kind: 'bushes',
+      x,
+      y,
+      z,
+      radius: 0.5,
+      scale: heightM,
+      yaw: shrubRng() * Math.PI * 2,
+      collidable: false,
+      shrubSpecies: 4,
+      heightM,
+      widthM,
+    });
+    addedRiparian++;
+  }
+
+  const woodlandShrubTarget = 6700;
+  let addedWoodlandShrubs = 0;
+  let shrubAttempts = 0;
+  while (addedWoodlandShrubs < woodlandShrubTarget && shrubAttempts < woodlandShrubTarget * 8) {
+    shrubAttempts++;
+    const x = -492 + shrubRng() * 984;
+    const y = -492 + shrubRng() * 984;
+    if (yardDistance(x, y) < 3.0) continue;
+    if (Math.abs(x - stationX) < 5 && y < stationY - 30 && y > stationY - 40) continue;
+
+    const z = sampleHeightLocal(x, y);
+    if (sampleWaterInfo(x, y, z).depth > 0.06) continue;
+
+    const slopeDeg = sampleSlopeLocal(x, y);
+    const sp = pickWoodlandShrubSpec(slopeDeg, shrubRng(), shrubRng());
+    obstacles.push({
+      kind: 'bushes',
+      x,
+      y,
+      z,
+      radius: 0.55,
+      scale: sp.heightM,
+      yaw: shrubRng() * Math.PI * 2,
+      collidable: false,
+      shrubSpecies: sp.shrubSpecies,
+      heightM: sp.heightM,
+      widthM: sp.widthM,
+    });
+    addedWoodlandShrubs++;
+  }
+
+  // Build canopy density grid & multi-material ground surface physics + splat weights
+  const canopyDensity = buildCanopyDensityGrid(gridSize, stepM, obstacles);
+  const { surfaceGrid, surfaceWeights } = buildGroundSurfaceGrids(
+    gridSize,
+    stepM,
+    heights,
+    slopesDeg,
+    canopyDensity,
+    sceneId
+  );
+
+  // Sync route start/goal elevations & delta to the relief-enhanced terrain heights
+  const syncRoute = (rt: TaskRoute): TaskRoute => {
+    const sz = sampleHeightLocal(rt.start_xyz[0], rt.start_xyz[1]);
+    const gz = sampleHeightLocal(rt.goal_xyz[0], rt.goal_xyz[1]);
+    const d = Math.max(0.5, rt.goal_distance_m || Math.hypot(rt.goal_xyz[0] - rt.start_xyz[0], rt.goal_xyz[1] - rt.start_xyz[1]));
+    return {
+      ...rt,
+      start_xyz: [rt.start_xyz[0], rt.start_xyz[1], Number(sz.toFixed(4))],
+      goal_xyz: [rt.goal_xyz[0], rt.goal_xyz[1], Number(gz.toFixed(4))],
+      elev_delta_m: Number((gz - sz).toFixed(4)),
+      slope_ratio: Number((Math.abs(gz - sz) / d).toFixed(4)),
+    };
+  };
+  const syncedTasks: TasksPayload = {
+    ...tasks,
+    splits: {
+      dev: tasks.splits.dev.map(syncRoute),
+      protection: tasks.splits.protection.map(syncRoute),
+      confirm: tasks.splits.confirm.map(syncRoute),
+    },
+  };
 
   const station = sceneId !== 'highlands_1km'
     ? stationBoxes(sceneId, sampleHeightLocal(stationX,stationY),gateOpen) : undefined;
@@ -364,6 +724,7 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
     station,
     sceneId,
     isSmall3dgs: false,
+    hasWater: true,
     rows: gridSize,
     cols: gridSize,
     gridSize,
@@ -378,8 +739,11 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
     maxZ,
     heights,
     slopesDeg,
+    surfaceGrid,
+    surfaceWeights,
+    canopyDensity,
     obstacles,
-    tasks,
+    tasks: syncedTasks,
     buildMeta,
   };
 }
@@ -432,7 +796,7 @@ async function loadShared3dgsMetadata() {
 }
 
 export async function loadSmall3dgsScene(
-  sceneId: Exclude<SceneId, 'highlands_1km' | HighlandsId>
+  sceneId: Exclude<SceneId, 'highlands_1km' | HighlandsId | IndoorScanId>
 ): Promise<TerrainData> {
   const base = `/assets/scenes/${sceneId}`;
   const [xBuf, yBuf, zBuf, validBuf, slopeBuf, obsRes, sharedMeta] = await Promise.all([
@@ -630,7 +994,8 @@ const terrainCache = new Map<SceneId, Promise<TerrainData>>();
 export function loadSceneTerrain(sceneId: SceneId): Promise<TerrainData> {
   let cached = terrainCache.get(sceneId);
   if (!cached) {
-    cached = sceneId==='ashara_miami'? loadMiami() :
+    cached = isIndoorScanSceneId(sceneId) ? loadIndoorScanScene(sceneId) :
+      sceneId==='ashara_miami'? loadMiami() :
       sceneId==='ashara_drive'? loadDrive() :
       sceneId === 'highlands_1km' || sceneId==='wild_A' || sceneId==='wild_B' || sceneId==='wild_C' ? loadWild1kmTerrain(sceneId) : loadSmall3dgsScene(sceneId);
     terrainCache.set(sceneId, cached);

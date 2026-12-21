@@ -177,6 +177,19 @@ export class WildSimA2uiAgent {
         simRuntimeStore.emitFrame();
       }
     });
+    simRuntimeStore.setSceneSwitchHandler((sceneId) => {
+      if (!SCENE_PROFILES[sceneId] || sceneId === this.terrain.sceneId) return;
+      this.emitToProcessor([
+        {
+          version: '1.0',
+          updateDataModel: {
+            surfaceId: 'control-surface',
+            path: '/config/sceneId',
+            value: [sceneId],
+          },
+        },
+      ]);
+    });
 
     this.bootstrapSurfaces();
     this.attachControlSubscriptions();
@@ -597,7 +610,7 @@ export class WildSimA2uiAgent {
       {
         id: 'scene_picker',
         component: 'ChoicePicker',
-        label: '0. 切换场景 · 驾驶 / Highlands / 3DGS',
+        label: '0. 切换场景 · 变电站1124 / 室内实景 / 驾驶 / Highlands / 3DGS',
         variant: 'mutuallyExclusive',
         displayStyle: 'chips',
         value: { '@path': '/config/sceneId' },
@@ -1850,6 +1863,7 @@ export class WildSimA2uiAgent {
     simRuntimeStore.setApplyCampaignHandler(null);
     simRuntimeStore.setLlmEvolveHandler(null);
     simRuntimeStore.setCheckoutVersionHandler(null);
+    simRuntimeStore.setSceneSwitchHandler(null);
     for (const s of this.subs) {
       s.unsubscribe();
     }

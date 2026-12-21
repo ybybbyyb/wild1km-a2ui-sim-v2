@@ -1,0 +1,63 @@
+{
+  "scene_id": "indoor_office3",
+  "label": "办公室 3",
+  "short_name": "室内 · 办公室 3",
+  "source_dir": "办公室3",
+  "source_kind": "PCD",
+  "device_model": "SWLS-H70",
+  "scan_start": "2026-11-11T09:41:48+08:00",
+  "scan_end": "2026-11-11T09:43:41+08:00",
+  "duration": "00:01:43",
+  "image_num": 409,
+  "raw_points": 1602672,
+  "splat_count": 147237,
+  "voxel_size_m": 0.0425,
+  "visual_mode": "3dgs_gaussians",
+  "visual_file": "splats.bin",
+  "upgrade_3dgs_file": "gaussians_3dgs.bin",
+  "has_3dgs": true,
+  "bounds_m": {
+    "minX": -6.329,
+    "maxX": 6.329,
+    "minY": -4.701,
+    "maxY": 4.701,
+    "minZ": -0.472,
+    "maxZ": 2.524
+  },
+  "extent_m": [
+    12.66,
+    9.4,
+    3
+  ],
+  "valid_area_m2": 34.31,
+  "ceiling_clip_z": 2.22,
+  "default_ceiling_clip": true,
+  "sensor_height_m": 1.027,
+  "grid": {
+    "rows": 43,
+    "cols": 57,
+    "minX": -7,
+    "maxX": 7,
+    "minY": -5.25,
+    "maxY": 5.25,
+    "stepX": 0.25,
+    "stepY": 0.25
+  },
+  "obstacle_count": 66,
+  "route_count": 12,
+  "trajectory_length_m": 39.35,
+  "trajectory_duration_s": 101.1,
+  "origin_shift": {
+    "x": -0.7073,
+    "y": -1.3798,
+    "z": -0.6848
+  },
+  "gs_splat_count": 98628,
+  "gs_psnr_db": 14.04,
+  "gs_max_psnr_db": 16.13,
+  "gs_raw_trained_splats": 221610,
+  "has_mesh": true,
+  "mesh_file": "mesh.glb",
+  "mesh_triangles": 55000,
+  "mesh_vertices": 28213
+}

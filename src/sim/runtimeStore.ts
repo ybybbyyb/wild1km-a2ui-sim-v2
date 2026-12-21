@@ -3,6 +3,7 @@ import type {
   CameraMode,
   InMotionAnomalyEvent,
   LlmProposerConfig,
+  SceneId,
   TerrainData,
 } from './types';
 
@@ -23,6 +24,7 @@ class SimRuntimeStore {
       ) => Promise<void>)
     | null = null;
   private checkoutVersionHandler: ((generation: number) => void) | null = null;
+  private sceneSwitchHandler: ((sceneId: SceneId) => void) | null = null;
 
   public llmBusy = false;
   public llmStage = '';
@@ -142,6 +144,14 @@ class SimRuntimeStore {
 
   public triggerCheckoutVersion(generation: number): void {
     this.checkoutVersionHandler?.(generation);
+  }
+
+  public setSceneSwitchHandler(fn: ((sceneId: SceneId) => void) | null): void {
+    this.sceneSwitchHandler = fn;
+  }
+
+  public triggerSceneSwitch(sceneId: SceneId): void {
+    this.sceneSwitchHandler?.(sceneId);
   }
 
   public setLlmStatus(patch: {

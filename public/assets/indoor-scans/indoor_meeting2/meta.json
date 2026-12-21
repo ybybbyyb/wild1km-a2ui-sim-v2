@@ -1,0 +1,63 @@
+{
+  "scene_id": "indoor_meeting2",
+  "label": "会议室 2",
+  "short_name": "室内 · 会议室 2",
+  "source_dir": "会议室2",
+  "source_kind": "PCD",
+  "device_model": "SWLS-H70",
+  "scan_start": "2026-11-11T09:39:43+08:00",
+  "scan_end": "2026-11-11T09:41:20+08:00",
+  "duration": "00:01:27",
+  "image_num": 346,
+  "raw_points": 1362888,
+  "splat_count": 144332,
+  "voxel_size_m": 0.0425,
+  "visual_mode": "3dgs_gaussians",
+  "visual_file": "splats.bin",
+  "upgrade_3dgs_file": "gaussians_3dgs.bin",
+  "has_3dgs": true,
+  "bounds_m": {
+    "minX": -6.326,
+    "maxX": 6.326,
+    "minY": -4.948,
+    "maxY": 4.948,
+    "minZ": -0.132,
+    "maxZ": 2.955
+  },
+  "extent_m": [
+    12.65,
+    9.9,
+    3.09
+  ],
+  "valid_area_m2": 34.31,
+  "ceiling_clip_z": 2.35,
+  "default_ceiling_clip": true,
+  "sensor_height_m": 1.028,
+  "grid": {
+    "rows": 45,
+    "cols": 57,
+    "minX": -7,
+    "maxX": 7,
+    "minY": -5.5,
+    "maxY": 5.5,
+    "stepX": 0.25,
+    "stepY": 0.25
+  },
+  "obstacle_count": 66,
+  "route_count": 12,
+  "trajectory_length_m": 38.7,
+  "trajectory_duration_s": 85.8,
+  "origin_shift": {
+    "x": -0.485,
+    "y": -1.5172,
+    "z": -1.0234
+  },
+  "gs_splat_count": 114951,
+  "gs_psnr_db": 15.2,
+  "gs_max_psnr_db": 19.93,
+  "gs_raw_trained_splats": 258946,
+  "has_mesh": true,
+  "mesh_file": "mesh.glb",
+  "mesh_triangles": 55000,
+  "mesh_vertices": 28068
+}

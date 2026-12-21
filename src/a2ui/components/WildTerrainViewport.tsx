@@ -1,7 +1,22 @@
 import {driveLayer} from '../../sim/drive';
+import {
+  INDOOR_SCAN_IDS,
+  INDOOR_SCAN_LABELS,
+  indoorScanLayer,
+  isIndoorScanSceneId,
+  resolveDefaultIndoorVisualMode,
+  type IndoorVisualMode,
+} from '../../sim/indoorScan';
 import {miamiLayer} from '../../sim/miami';
 import {stationX,stationY} from '../../sim/station';
 import { highlandsLayer } from '../../sim/highlands';
+import {
+  getDefaultLightingForScene,
+  LIGHTING_PRESET_ORDER,
+  LIGHTING_PRESETS,
+  type LightingPresetId,
+} from '../../sim/lightingPresets';
+import { sampleWaterInfo, waterLayer } from '../../sim/water';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createComponentImplementation } from '@a2ui/react';
 import { CommonSchemas } from '@a2ui/web_core/v1_0';
@@ -107,31 +122,60 @@ function buildFovRing(robotId: RobotId): THREE.Mesh {
 function createGoalBeaconGroup(): THREE.Group {
   const grp = new THREE.Group();
   const outerRing = new THREE.Mesh(
-    new THREE.RingGeometry(1.15, 1.38, 32),
-    new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
-  );
-  outerRing.rotation.x = -Math.PI / 2;
-  outerRing.position.y = 0.08;
-
-  const innerRing = new THREE.Mesh(
-    new THREE.RingGeometry(0.42, 0.58, 24),
-    new THREE.MeshBasicMaterial({ color: 0xfda4af, side: THREE.DoubleSide, transparent: true, opacity: 0.95 })
-  );
-  innerRing.rotation.x = -Math.PI / 2;
-  innerRing.position.y = 0.09;
-
-  const beam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.08, 0.24, 5.5, 16, 1, true),
+    new THREE.RingGeometry(0.82, 1.02, 32),
     new THREE.MeshBasicMaterial({
       color: 0xf43f5e,
-      transparent: true,
-      opacity: 0.34,
       side: THREE.DoubleSide,
-      depthWrite: false,
+      transparent: true,
+      opacity: 0.85,
+      depthTest: true,
     })
   );
-  beam.position.y = 2.75;
+  outerRing.rotation.x = -Math.PI / 2;
+  outerRing.position.y = 0.05;
+
+  const innerRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.28, 0.42, 24),
+    new THREE.MeshBasicMaterial({
+      color: 0xfda4af,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.92,
+      depthTest: true,
+    })
+  );
+  innerRing.rotation.x = -Math.PI / 2;
+  innerRing.position.y = 0.06;
+
+  // Low subtle marker pillar (0.72 m) with smooth vertical fade; hidden in robot FPV from afar
+  const beamGeo = new THREE.CylinderGeometry(0.03, 0.16, 0.72, 16, 4, true);
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0xf43f5e,
+    transparent: true,
+    opacity: 0.28,
+    side: THREE.DoubleSide,
+    depthTest: true,
+    depthWrite: false,
+  });
+  beamMat.onBeforeCompile = (shader) => {
+    shader.vertexShader =
+      'varying float vBeamH;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvBeamH = clamp((position.y + 0.36) / 0.72, 0.0, 1.0);'
+      );
+    shader.fragmentShader =
+      'varying float vBeamH;\n' +
+      shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        'float beamFade = pow(1.0 - vBeamH, 1.65);\noutgoingLight *= beamFade;\ndiffuseColor.a *= beamFade;\n#include <opaque_fragment>'
+      );
+  };
+  const beam = new THREE.Mesh(beamGeo, beamMat);
+  beam.name = 'goalBeam';
+  beam.position.y = 0.36;
   grp.add(outerRing, innerRing, beam);
+  grp.userData.beam = beam;
   return grp;
 }
 
@@ -328,12 +372,36 @@ function paintTerrainColors(
           B = 0.3 + normZ * 0.1;
         }
       } else {
-        // 3DGS PBR daylight: subtle alpine mineral tint so Poly Haven forest_ground_04 shines naturally
-        const rockMix = Math.min(1, Math.max(0, (slope - 16) / 28));
-        const shade = 0.94 + 0.06 * Math.sin(z * 0.8);
-        R = (1.0 * (1 - rockMix) + 0.86 * rockMix) * shade;
-        G = (0.98 * (1 - rockMix) + 0.86 * rockMix) * shade;
-        B = (0.92 * (1 - rockMix) + 0.84 * rockMix) * shade;
+        // 3DGS PBR daylight: alpine altitude + slope mineral contrast + wet shoreline darkening
+        const rockMix = Math.min(1, Math.max(0, (slope - 14) / 22));
+        const elevBand = !isSmall3dgs ? Math.min(1, Math.max(0, (normZ - 0.14) / 0.55)) : 0;
+        const valleyTint = !isSmall3dgs ? Math.min(1, Math.max(0, (0.18 - normZ) / 0.18)) : 0;
+        const contour = !isSmall3dgs ? 0.94 + 0.06 * Math.sin(z * 0.65) : 0.94 + 0.06 * Math.sin(z * 0.8);
+        const shade = contour * (1.0 + 0.08 * elevBand - 0.10 * valleyTint);
+        const rockR = 0.84 + 0.12 * elevBand;
+        const rockG = 0.82 + 0.10 * elevBand;
+        const rockB = 0.78 + 0.11 * elevBand;
+        R = (1.0 * (1 - rockMix) + rockR * rockMix) * shade;
+        G = (0.98 * (1 - rockMix) + rockG * rockMix) * shade;
+        B = (0.92 * (1 - rockMix) + rockB * rockMix) * shade;
+
+        if (terrain.hasWater) {
+          const w = sampleWaterInfo(simX, simY, z);
+          if (w.depth > 0) {
+            const sub = Math.min(1, w.depth / 1.4);
+            const damp = 0.58 - 0.16 * sub;
+            R *= damp * 0.82;
+            G *= damp * 0.92;
+            B *= damp * 0.96;
+          } else if (w.bankDistM < 3.5 && z - w.waterZ < 0.85) {
+            const wetT = Math.min(1, Math.max(0, 1 - w.bankDistM / 3.5));
+            const heightT = Math.min(1, Math.max(0, 1 - (z - w.waterZ) / 0.85));
+            const damp = 1.0 - 0.32 * wetT * heightT;
+            R *= damp * 0.96;
+            G *= damp * 0.97;
+            B *= damp * 0.94;
+          }
+        }
       }
 
       const vIdx = idx * 3;
@@ -366,6 +434,26 @@ export const WildTerrainViewport = createComponentImplementation(
     const [miamiVisual, setMiamiVisual] = useState(true);
     const [miamiCollision, setMiamiCollision] = useState(false);
     const [miamiDynamic, setMiamiDynamic] = useState(true);
+    const indoorModeRef = useRef<IndoorVisualMode>('3dgs');
+    const indoorTrajRef = useRef(true);
+    const indoorObsRef = useRef(false);
+    const indoorCeilClipRef = useRef(true);
+    const indoorCeilZRef = useRef(2.4);
+    const indoorPointScaleRef = useRef(1.0);
+    const indoorScrubRef = useRef(0);
+    const indoorFollowRef = useRef(false);
+    const indoorPlayingRef = useRef(false);
+    const indoorDotRef = useRef<SVGCircleElement>(null);
+    const indoorReadoutRef = useRef<HTMLSpanElement>(null);
+    const [indoorMode, setIndoorMode] = useState<IndoorVisualMode>('3dgs');
+    const [indoorTraj, setIndoorTraj] = useState(true);
+    const [indoorObs, setIndoorObs] = useState(false);
+    const [indoorCeilClip, setIndoorCeilClip] = useState(true);
+    const [indoorCeilZ, setIndoorCeilZ] = useState(2.4);
+    const [indoorPointScale, setIndoorPointScale] = useState(1.0);
+    const [indoorFollow, setIndoorFollow] = useState(false);
+    const [indoorPlaying, setIndoorPlaying] = useState(false);
+    const [indoorScrubSec, setIndoorScrubSec] = useState(0);
     const lodRef = useRef<HTMLSpanElement>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [hudSnap, setHudSnap] = useState(() => simRuntimeStore.engine?.getSnapshot() ?? null);
@@ -385,6 +473,11 @@ export const WildTerrainViewport = createComponentImplementation(
     lidarAssistRef.current = lidarAssist;
 
     const sceneId = (props.sceneId as SceneId) || simRuntimeStore.terrain?.sceneId || 'highlands_1km';
+    const [lightingPreset, setLightingPreset] = useState<LightingPresetId>(() =>
+      getDefaultLightingForScene(sceneId)
+    );
+    const lightingPresetRef = useRef<LightingPresetId>(lightingPreset);
+    lightingPresetRef.current = lightingPreset;
     const robotId = (props.robotId as RobotId) || 'go2';
     const slamId = (props.slamId as SlamId) || 'fast_livo2';
     const mappingId = (props.mappingId as MappingId) || '3dgs_physics';
@@ -423,6 +516,27 @@ export const WildTerrainViewport = createComponentImplementation(
       };
     }, [miamiTraj]);
     const sceneInfo = SCENE_PROFILES[sceneId] || SCENE_PROFILES.highlands_1km;
+    const indoorData = isIndoorScanSceneId(sceneId) ? simRuntimeStore.terrain?.indoorScan : undefined;
+    const indoorTrackInfo = useMemo(() => {
+      const traj = indoorData?.trajectory;
+      if (!traj?.length) return { points: '', viewBox: '-10 -10 20 20' };
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      const pts: string[] = [];
+      for (const p of traj) {
+        const sx = p.x;
+        const sy = -p.y;
+        if (sx < minX) minX = sx;
+        if (sx > maxX) maxX = sx;
+        if (sy < minY) minY = sy;
+        if (sy > maxY) maxY = sy;
+        pts.push(`${sx.toFixed(2)},${sy.toFixed(2)}`);
+      }
+      const pad = Math.max(1.2, Math.max(maxX - minX, maxY - minY) * 0.12);
+      return {
+        points: pts.join(' '),
+        viewBox: `${(minX - pad).toFixed(2)} ${(minY - pad).toFixed(2)} ${(Math.max(1, maxX - minX) + pad * 2).toFixed(2)} ${(Math.max(1, maxY - minY) + pad * 2).toFixed(2)}`,
+      };
+    }, [indoorData]);
     const robotInfo = ROBOT_PROFILES[robotId] || ROBOT_PROFILES.go2;
     const slamInfo = SLAM_PROFILES[slamId] || SLAM_PROFILES.fast_livo2;
     const mappingInfo = MAPPING_PROFILES[mappingId] || MAPPING_PROFILES['3dgs_physics'];
@@ -432,6 +546,7 @@ export const WildTerrainViewport = createComponentImplementation(
       camera: THREE.PerspectiveCamera;
       controls: OrbitControls;
       sun: THREE.DirectionalLight;
+      fillLight: THREE.DirectionalLight;
       hemi: THREE.HemisphereLight;
       worldGroup: THREE.Group;
       activeTerrain: TerrainData;
@@ -477,6 +592,7 @@ export const WildTerrainViewport = createComponentImplementation(
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
+      renderer.localClippingEnabled = true;
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
@@ -503,27 +619,32 @@ export const WildTerrainViewport = createComponentImplementation(
       controls.minDistance = 2.2;
       controls.maxDistance = 950;
 
-      // Daylight sun + hemisphere sky bounce
-      const hemi = new THREE.HemisphereLight(0xeef6ff, 0x4f4634, 0.9);
+      // Daylight sun + cool counter-fill + hemisphere sky bounce
+      const hemi = new THREE.HemisphereLight(0xa4cbf0, 0x2b3828, 0.72);
       scene.add(hemi);
 
-      const sun = new THREE.DirectionalLight(0xfff6e5, 2.3);
+      const sun = new THREE.DirectionalLight(0xffe2b0, 3.0);
       sun.castShadow = true;
-      sun.shadow.mapSize.set(2048, 2048);
+      sun.shadow.mapSize.set(4096, 4096);
       sun.shadow.camera.near = 2;
-      sun.shadow.camera.far = 220;
-      sun.shadow.bias = -0.0004;
-      sun.shadow.normalBias = 0.025;
+      sun.shadow.camera.far = 360;
+      sun.shadow.bias = -0.00028;
+      sun.shadow.normalBias = 0.018;
       scene.add(sun);
       scene.add(sun.target);
 
+      const fillLight = new THREE.DirectionalLight(0x7aa8d8, 0.42);
+      fillLight.castShadow = false;
+      scene.add(fillLight);
+      scene.add(fillLight.target);
+
       const texLoader = new THREE.TextureLoader();
       const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-      const loadTiledTex = (url: string, isColor: boolean) => {
+      const loadTiledTex = (url: string, isColor: boolean, repeat = 1000 / 3.5) => {
         const tex = texLoader.load(url);
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(1000 / 3.5, 1000 / 3.5);
+        tex.repeat.set(repeat, repeat);
         tex.anisotropy = maxAniso;
         if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
         return tex;
@@ -532,6 +653,22 @@ export const WildTerrainViewport = createComponentImplementation(
       const diffTex = loadTiledTex('/assets/textures/forest_ground_04_diff_1k.jpg', true);
       const normTex = loadTiledTex('/assets/textures/forest_ground_04_nor_gl_1k.jpg', false);
       const roughTex = loadTiledTex('/assets/textures/forest_ground_04_rough_1k.jpg', false);
+
+      // 4 additional seamless ground PBR textures for multi-material splatting
+      const rockTex = loadTiledTex('/assets/highlands/ground_bedrock.png', true, 1);
+      const gravelTex = loadTiledTex('/assets/highlands/ground_gravel.png', true, 1);
+      const mudTex = loadTiledTex('/assets/highlands/ground_mud.png', true, 1);
+      const litterTex = loadTiledTex('/assets/highlands/ground_litter.png', true, 1);
+
+      const terrainSplatUniforms = {
+        uSplatMix: { value: 1.0 },
+        uTime: { value: 0.0 },
+        uSunDir: { value: new THREE.Vector3(1.45, 0.58, 0.55).normalize() },
+        uTexRock: { value: rockTex },
+        uTexGravel: { value: gravelTex },
+        uTexMud: { value: mudTex },
+        uTexLitter: { value: litterTex },
+      };
 
       const worldGroup = new THREE.Group();
       scene.add(worldGroup);
@@ -625,7 +762,10 @@ export const WildTerrainViewport = createComponentImplementation(
 
       let drive:ReturnType<typeof driveLayer>|undefined;
       let miami:ReturnType<typeof miamiLayer>|undefined;
+      let indoor:ReturnType<typeof indoorScanLayer>|undefined;
       let forest: ReturnType<typeof highlandsLayer> | undefined;
+      let water: ReturnType<typeof waterLayer> | undefined;
+      let extraDisposables: Array<() => void> = [];
       const buildWorldEnvironment = (t: TerrainData): {
         terrainGeo: THREE.PlaneGeometry;
         terrainMesh: THREE.Mesh;
@@ -638,6 +778,7 @@ export const WildTerrainViewport = createComponentImplementation(
 
         const disposableGeos: THREE.BufferGeometry[] = [];
         const disposableMats: THREE.Material[] = [];
+        extraDisposables = [];
 
         const widthX = Math.max(1, t.maxX - t.minX);
         const depthY = Math.max(1, t.maxY - t.minY);
@@ -647,14 +788,31 @@ export const WildTerrainViewport = createComponentImplementation(
         const terrainGeo = new THREE.PlaneGeometry(widthX, depthY, t.cols - 1, t.rows - 1);
         terrainGeo.rotateX(-Math.PI / 2);
         const posAttr = terrainGeo.attributes.position;
+        const hasMultiSplat = Boolean(t.surfaceWeights && t.canopyDensity);
+        const splatArr = hasMultiSplat ? new Float32Array(t.rows * t.cols * 4) : null;
+        const canopyArr = hasMultiSplat ? new Float32Array(t.rows * t.cols) : null;
         for (let r = 0; r < t.rows; r++) {
           const simR = t.rows - 1 - r;
           for (let c = 0; c < t.cols; c++) {
             const vIdx = r * t.cols + c;
-            posAttr.setY(vIdx, t.heights[simR * t.cols + c]);
+            const sIdx = simR * t.cols + c;
+            posAttr.setY(vIdx, t.heights[sIdx]);
+            if (splatArr && t.surfaceWeights) {
+              const vo = vIdx * 4;
+              const so = sIdx * 4;
+              splatArr[vo] = t.surfaceWeights[so];
+              splatArr[vo + 1] = t.surfaceWeights[so + 1];
+              splatArr[vo + 2] = t.surfaceWeights[so + 2];
+              splatArr[vo + 3] = t.surfaceWeights[so + 3];
+            }
+            if (canopyArr && t.canopyDensity) {
+              canopyArr[vIdx] = t.canopyDensity[sIdx];
+            }
           }
         }
         posAttr.needsUpdate = true;
+        if (splatArr) terrainGeo.setAttribute('aSplat', new THREE.BufferAttribute(splatArr, 4));
+        if (canopyArr) terrainGeo.setAttribute('aCanopy', new THREE.BufferAttribute(canopyArr, 1));
         terrainGeo.computeVertexNormals();
         disposableGeos.push(terrainGeo);
 
@@ -670,19 +828,84 @@ export const WildTerrainViewport = createComponentImplementation(
             metalness: 0.02,
             vertexColors: true,
           });
+          if (hasMultiSplat) {
+            terrainMat.customProgramCacheKey = () => 'wild-ground-splat-v1';
+            terrainMat.onBeforeCompile = (shader) => {
+              shader.uniforms.uSplatMix = terrainSplatUniforms.uSplatMix;
+              shader.uniforms.uTime = terrainSplatUniforms.uTime;
+              shader.uniforms.uSunDir = terrainSplatUniforms.uSunDir;
+              shader.uniforms.uTexRock = terrainSplatUniforms.uTexRock;
+              shader.uniforms.uTexGravel = terrainSplatUniforms.uTexGravel;
+              shader.uniforms.uTexMud = terrainSplatUniforms.uTexMud;
+              shader.uniforms.uTexLitter = terrainSplatUniforms.uTexLitter;
+
+              shader.vertexShader =
+                `attribute vec4 aSplat;\nattribute float aCanopy;\nvarying vec4 vSplat;\nvarying float vCanopy;\nvarying vec3 vSurfWorldPos;\n` +
+                shader.vertexShader.replace(
+                  '#include <worldpos_vertex>',
+                  `#include <worldpos_vertex>\nvSplat = aSplat;\nvCanopy = aCanopy;\nvSurfWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`
+                );
+
+              shader.fragmentShader =
+                `uniform float uSplatMix;\nuniform float uTime;\nuniform vec3 uSunDir;\nuniform sampler2D uTexRock;\nuniform sampler2D uTexGravel;\nuniform sampler2D uTexMud;\nuniform sampler2D uTexLitter;\nvarying vec4 vSplat;\nvarying float vCanopy;\nvarying vec3 vSurfWorldPos;\n` +
+                shader.fragmentShader
+                  .replace(
+                    '#include <map_fragment>',
+                    `#include <map_fragment>
+                    if (uSplatMix > 0.01) {
+                      vec2 wp = vSurfWorldPos.xz;
+                      vec3 cRock = texture2D(uTexRock, wp * 0.14).rgb;
+                      vec3 cGravel = texture2D(uTexGravel, wp * 0.24).rgb;
+                      vec3 cMud = texture2D(uTexMud, wp * 0.20).rgb;
+                      vec3 cLitter = texture2D(uTexLitter, wp * 0.28).rgb;
+                      float wSum = min(1.0, vSplat.x + vSplat.y + vSplat.z + vSplat.w);
+                      float wGrass = max(0.0, 1.0 - wSum);
+                      vec3 splatRgb = diffuseColor.rgb * wGrass + cRock * vSplat.x + cGravel * vSplat.y + cMud * vSplat.z + cLitter * vSplat.w;
+                      diffuseColor.rgb = mix(diffuseColor.rgb, splatRgb, uSplatMix);
+                    }`
+                  )
+                  .replace(
+                    '#include <roughnessmap_fragment>',
+                    `#include <roughnessmap_fragment>
+                    if (uSplatMix > 0.01) {
+                      float wSumR = min(1.0, vSplat.x + vSplat.y + vSplat.z + vSplat.w);
+                      float wGrassR = max(0.0, 1.0 - wSumR);
+                      float targetRough = roughnessFactor * wGrassR + 0.78 * vSplat.x + 0.92 * vSplat.y + 0.27 * vSplat.z + 0.94 * vSplat.w;
+                      roughnessFactor = mix(roughnessFactor, clamp(targetRough, 0.22, 0.98), uSplatMix);
+                    }`
+                  )
+                  .replace(
+                    '#include <opaque_fragment>',
+                    `if (uSplatMix > 0.01 && vCanopy > 0.01) {
+                      vec2 sunOff = vSurfWorldPos.xz - normalize(uSunDir).xz * 3.5;
+                      vec2 windOff = vec2(sin(uTime * 0.55) * 0.22, cos(uTime * 0.43) * 0.18);
+                      float n1 = sin((sunOff.x + windOff.x) * 1.45) * cos((sunOff.y + windOff.y) * 1.32);
+                      float n2 = sin((sunOff.x - sunOff.y + windOff.y) * 2.75) * 0.5;
+                      float dapple = smoothstep(-0.35, 0.65, n1 + n2);
+                      float shade = mix(1.0, 0.56 + 0.50 * dapple, clamp(vCanopy, 0.0, 1.0) * 0.85);
+                      vec3 chlTint = mix(vec3(1.0), vec3(0.88, 1.03, 0.84), clamp(vCanopy, 0.0, 1.0) * 0.35);
+                      outgoingLight *= shade * chlTint * mix(1.0, 0.86, vCanopy);
+                    }
+                    #include <opaque_fragment>`
+                  );
+            };
+          }
           disposableMats.push(terrainMat);
           terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
           terrainMesh.position.set(centerX, 0, -centerY);
           terrainMesh.receiveShadow = true;
           worldGroup.add(terrainMesh);
 
+          if (t.hasWater) {
+            water = waterLayer(t, worldGroup, () => console.warn('水体法线贴图未加载'));
+          }
           if(t.drive){
             drive=driveLayer(worldGroup,t.drive);
             terrainMesh.visible=false;
           } else if (t.miami) {
             miami = miamiLayer(worldGroup, t.miami);
             terrainMesh.visible = false;
-          } else if (t.sceneId.startsWith('wild_')) {
+          } else if (t.sceneId.startsWith('wild_') || t.sceneId === 'highlands_1km') {
             forest=highlandsLayer(t,worldGroup,terrainMat,()=>console.warn('Highlands 高精度资源未加载'));
           } else {
           const rocks = t.obstacles.filter((o) => o.kind === 'rocks');
@@ -803,62 +1026,92 @@ export const WildTerrainViewport = createComponentImplementation(
           worldGroup.add(terrainMesh);
 
           // 2) Metric reference floor grid beneath the scene
-          const gridSpan = Math.ceil(Math.max(widthX, depthY) + 4);
-          const grid = new THREE.GridHelper(gridSpan, gridSpan, 0x475569, 0x1e293b);
-          grid.position.set(centerX, t.minZ - 0.08, -centerY);
-          worldGroup.add(grid);
+          if (t.indoorScan) {
+            indoor = indoorScanLayer(worldGroup, t.indoorScan);
+            const initMode: IndoorVisualMode = resolveDefaultIndoorVisualMode(t.indoorScan);
+            indoorModeRef.current = initMode;
+            setIndoorMode(initMode);
+            indoorTrajRef.current = true;
+            setIndoorTraj(true);
+            indoorObsRef.current = false;
+            setIndoorObs(false);
+            indoorCeilClipRef.current = t.indoorScan.meta.default_ceiling_clip;
+            setIndoorCeilClip(t.indoorScan.meta.default_ceiling_clip);
+            indoorCeilZRef.current = t.indoorScan.meta.ceiling_clip_z;
+            setIndoorCeilZ(t.indoorScan.meta.ceiling_clip_z);
+            indoorPointScaleRef.current = 1.0;
+            setIndoorPointScale(1.0);
+            indoorScrubRef.current = 0;
+            setIndoorScrubSec(0);
+            indoorFollowRef.current = false;
+            setIndoorFollow(false);
+            indoorPlayingRef.current = false;
+            setIndoorPlaying(false);
+            terrainMesh.visible = false;
+          } else {
+            const gridSpan = Math.ceil(Math.max(widthX, depthY) + 4);
+            const grid = new THREE.GridHelper(gridSpan, gridSpan, 0x475569, 0x1e293b);
+            grid.position.set(centerX, t.minZ - 0.08, -centerY);
+            worldGroup.add(grid);
 
-          // 3) Real physical obstacles from obstacles.json
-          const obsGrp = build3dgsObstacleMeshes(t.obstacles);
-          worldGroup.add(obsGrp);
+            // 3) Real physical obstacles from obstacles.json
+            const obsGrp = build3dgsObstacleMeshes(t.obstacles);
+            worldGroup.add(obsGrp);
 
-          // 4) Load reconstructed Z-up visual.glb
-          if (t.visualGlbUrl) {
-            setLoadingModel(SCENE_PROFILES[t.sceneId].shortName);
-            loadGlbSceneCached(t.visualGlbUrl)
-              .then((cachedScene) => {
-                if (mySeq !== envBuildSeq) return;
-                const glbRoot = cachedScene.clone(true);
-                glbRoot.rotation.x = -Math.PI / 2;
-                glbRoot.traverse((obj) => {
-                  if ((obj as THREE.Mesh).isMesh) {
-                    const m = obj as THREE.Mesh;
-                    if (!m.geometry.attributes.normal) {
-                      m.geometry.computeVertexNormals();
+            // 4) Load reconstructed Z-up visual.glb
+            if (t.visualGlbUrl) {
+              setLoadingModel(SCENE_PROFILES[t.sceneId].shortName);
+              loadGlbSceneCached(t.visualGlbUrl)
+                .then((cachedScene) => {
+                  if (mySeq !== envBuildSeq) return;
+                  const glbRoot = cachedScene.clone(true);
+                  glbRoot.rotation.x = -Math.PI / 2;
+                  glbRoot.traverse((obj) => {
+                    if ((obj as THREE.Mesh).isMesh) {
+                      const m = obj as THREE.Mesh;
+                      if (!m.geometry.attributes.normal) {
+                        m.geometry.computeVertexNormals();
+                      }
+                      const mat = new THREE.MeshStandardMaterial({
+                        vertexColors: Boolean(m.geometry.attributes.color),
+                        color: m.geometry.attributes.color ? 0xffffff : 0xcbd5e1,
+                        roughness: 0.86,
+                        metalness: 0.04,
+                        side: THREE.DoubleSide,
+                      });
+                      disposableMats.push(mat);
+                      m.material = mat;
+                      m.castShadow = true;
+                      m.receiveShadow = true;
                     }
-                    const mat = new THREE.MeshStandardMaterial({
-                      vertexColors: Boolean(m.geometry.attributes.color),
-                      color: m.geometry.attributes.color ? 0xffffff : 0xcbd5e1,
-                      roughness: 0.86,
-                      metalness: 0.04,
-                      side: THREE.DoubleSide,
-                    });
-                    disposableMats.push(mat);
-                    m.material = mat;
-                    m.castShadow = true;
-                    m.receiveShadow = true;
-                  }
+                  });
+                  worldGroup.add(glbRoot);
+                  setLoadingModel(null);
+                })
+                .catch((err) => {
+                  console.error('Failed to load 3DGS visual.glb:', err);
+                  setLoadingModel(null);
                 });
-                worldGroup.add(glbRoot);
-                setLoadingModel(null);
-              })
-              .catch((err) => {
-                console.error('Failed to load 3DGS visual.glb:', err);
-                setLoadingModel(null);
-              });
+            }
           }
         }
 
         // Adapt lights, controls & markers to scene scale
-        const dShadow = t.isSmall3dgs ? 16 : 42;
+        const outdoorScan = Boolean(t.indoorScan?.meta.is_outdoor);
+        const spanXY = Math.max(widthX, depthY);
+        const dShadow = outdoorScan
+          ? Math.min(64, Math.max(28, spanXY * 0.55))
+          : t.isSmall3dgs ? 16 : 42;
         sun.shadow.camera.left = -dShadow;
         sun.shadow.camera.right = dShadow;
         sun.shadow.camera.top = dShadow;
         sun.shadow.camera.bottom = -dShadow;
+        sun.shadow.camera.far = outdoorScan ? Math.max(260, Math.ceil(t.maxZ + 60) * 3) : 220;
         sun.shadow.camera.updateProjectionMatrix();
 
-        controls.minDistance = t.isSmall3dgs ? 0.8 : 2.2;
-        controls.maxDistance = t.drive?4000:t.isSmall3dgs ? 65 : 950;
+        controls.minDistance = outdoorScan ? 1.5 : t.isSmall3dgs ? 0.8 : 2.2;
+        controls.maxDistance = t.drive?4000:t.indoorScan ? Math.max(75, spanXY * 2.8) : t.isSmall3dgs ? 65 : 950;
+        controls.maxPolarAngle = t.indoorScan ? (outdoorScan ? Math.PI * 0.495 : Math.PI * 0.62) : Math.PI * 0.485;
         camera.far=t.drive?6000:2400;camera.updateProjectionMatrix();
 
         const markerScale = t.isSmall3dgs ? 0.36 : 1.0;
@@ -874,7 +1127,11 @@ export const WildTerrainViewport = createComponentImplementation(
           disposeWorld: () => {
             drive?.dispose();drive=undefined;bindReplay.current=false;
             miami?.dispose();miami=undefined;miamiBindRef.current=false;
+            indoor?.dispose();indoor=undefined;indoorFollowRef.current=false;indoorPlayingRef.current=false;
             forest?.dispose(); forest=undefined;
+            water?.dispose(); water=undefined;
+            for (const fn of extraDisposables) fn();
+            extraDisposables = [];
             for (const g of disposableGeos) g.dispose();
             for (const m of disposableMats) m.dispose();
           },
@@ -888,6 +1145,7 @@ export const WildTerrainViewport = createComponentImplementation(
         camera,
         controls,
         sun,
+        fillLight,
         hemi,
         worldGroup,
         activeTerrain: initialTerrain,
@@ -973,17 +1231,54 @@ export const WildTerrainViewport = createComponentImplementation(
         colorAttr.needsUpdate = true;
       };
 
-      const applyModeAtmosphere = (mId: MappingId, isSmall: boolean) => {
-        if(drive || miami){
-          scene.background=new THREE.Color(miami ? 0x0a1626 : 0x081725);
-          scene.fog=null;sun.intensity=2.1;hemi.intensity=.95;return;
+      let lastAppliedLighting: LightingPresetId | null = null;
+      const applyModeAtmosphere = (mId: MappingId, isSmall: boolean, presetId?: LightingPresetId) => {
+        if (drive || miami || indoor) {
+          const outdoorMeshBg =
+            Boolean(sceneRefs.current?.activeTerrain.indoorScan?.meta.is_outdoor) &&
+            indoorModeRef.current === 'mesh';
+          scene.background = new THREE.Color(
+            outdoorMeshBg ? 0xc5d6e6 : indoor ? 0x0b1220 : miami ? 0x0a1626 : 0x081725
+          );
+          scene.fog = null;
+          sun.color.setHex(0xffffff);
+          sun.intensity = outdoorMeshBg ? 2.25 : 2.1;
+          fillLight.intensity = 0.25;
+          hemi.color.setHex(0xeef6ff);
+          hemi.groundColor.setHex(0x4f4634);
+          hemi.intensity = outdoorMeshBg ? 1.0 : 0.95;
+          renderer.toneMappingExposure = 1.05;
+          terrainSplatUniforms.uSplatMix.value = 0.0;
+          return;
         }
         const isDarkMode = mId === 'voxel_raycaster' || mId === 'coremem_dual';
-        scene.background = isDarkMode ? tacticalSky : daylightSky;
-        const fogDensity = isSmall ? 0.0004 : isDarkMode ? 0.0014 : 0.0011;
-        scene.fog = new THREE.FogExp2(isDarkMode ? 0x070c16 : 0xcfdde9, fogDensity);
-        sun.intensity = isDarkMode ? 1.55 : 2.3;
-        hemi.intensity = isDarkMode ? 0.65 : 0.92;
+        terrainSplatUniforms.uSplatMix.value = mId === '3dgs_physics' ? 1.0 : 0.0;
+        if (isDarkMode) {
+          scene.background = tacticalSky;
+          scene.fog = new THREE.FogExp2(0x070c16, isSmall ? 0.0004 : 0.0014);
+          sun.color.setHex(0xb8d4f5);
+          sun.intensity = 1.55;
+          fillLight.color.setHex(0x4b6a99);
+          fillLight.intensity = 0.35;
+          hemi.color.setHex(0x7ca2cc);
+          hemi.groundColor.setHex(0x16202e);
+          hemi.intensity = 0.65;
+          renderer.toneMappingExposure = 0.98;
+          return;
+        }
+        const activeId = presetId ?? lightingPresetRef.current;
+        const p = LIGHTING_PRESETS[activeId] || LIGHTING_PRESETS.morning;
+        lastAppliedLighting = activeId;
+        scene.background = new THREE.Color(p.skyColor);
+        scene.fog = new THREE.FogExp2(p.fogColor, isSmall ? Math.min(0.0004, p.fogDensity) : p.fogDensity);
+        sun.color.setHex(p.sunColor);
+        sun.intensity = p.sunIntensity;
+        fillLight.color.setHex(p.fillColor);
+        fillLight.intensity = p.fillIntensity;
+        hemi.color.setHex(p.hemiSky);
+        hemi.groundColor.setHex(p.hemiGround);
+        hemi.intensity = p.hemiIntensity;
+        renderer.toneMappingExposure = p.exposure;
       };
 
       const frameFollowCamera = (
@@ -1004,6 +1299,10 @@ export const WildTerrainViewport = createComponentImplementation(
           const yaw = simRuntimeStore.engine?.getSnapshot().poseGt[3] ?? 0;
           refs.camera.position.set(gx - 11 * Math.cos(yaw), gz + 6.5, -gy + 11 * Math.sin(yaw));
           refs.controls.target.set(gx + 9 * Math.cos(yaw), gz + 1.2, -gy - 9 * Math.sin(yaw));
+        }else if (refs.activeTerrain.indoorScan?.meta.is_outdoor) {
+          const yaw = simRuntimeStore.engine?.getSnapshot().poseGt[3] ?? 0;
+          refs.camera.position.set(gx - 11.5 * Math.cos(yaw), gz + 6.8, -gy + 11.5 * Math.sin(yaw));
+          refs.controls.target.set(gx + 7.5 * Math.cos(yaw), gz + 1.5, -gy - 7.5 * Math.sin(yaw));
         }else if (refs.activeTerrain.isSmall3dgs) {
           refs.camera.position.set(gx - 3.2, gz + 2.4, -gy + 3.8);
           refs.controls.target.set(gx, gz + 0.28, -gy);
@@ -1011,6 +1310,39 @@ export const WildTerrainViewport = createComponentImplementation(
           refs.camera.position.set(gx - 7.5, gz + 4.2, -gy + 8.5);
           refs.controls.target.set(gx, gz + 0.45, -gy);
         }
+        refs.controls.update();
+      };
+
+      const frameOverviewCamera = (
+        refs: NonNullable<typeof sceneRefs.current>,
+        t: TerrainData
+      ) => {
+        if (refs.camera.fov !== 48) {
+          refs.camera.fov = 48;
+          refs.camera.updateProjectionMatrix();
+        }
+        const dc = t.indoorScan?.meta.default_camera;
+        if (dc) {
+          refs.camera.position.set(dc.eye[0], dc.eye[2], -dc.eye[1]);
+          refs.controls.target.set(dc.target[0], dc.target[2], -dc.target[1]);
+          refs.controls.update();
+          return;
+        }
+        const cx = 0.5 * (t.minX + t.maxX);
+        const cy = 0.5 * (t.minY + t.maxY);
+        const cz = 0.5 * (t.minZ + t.maxZ);
+        const span = Math.max(t.maxX - t.minX, t.maxY - t.minY);
+        const dist = t.drive
+          ? Math.min(3700, Math.max(1260, 1390 / refs.camera.aspect))
+          : t.miami
+            ? span * 0.65
+            : t.indoorScan
+              ? Math.max(9, span * 0.72)
+              : t.isSmall3dgs
+                ? span * 0.85
+                : 560;
+        refs.camera.position.set(cx, cz + dist, -cy + (t.drive ? dist * 0.1 : dist));
+        refs.controls.target.set(cx, cz, -cy);
         refs.controls.update();
       };
 
@@ -1092,12 +1424,16 @@ export const WildTerrainViewport = createComponentImplementation(
         if (liveTerrain.sceneId !== refs.currentSceneId) {
           refs.lidarScanner.clear();
           refs.disposeWorld();
-          refs.controls.maxPolarAngle = Math.PI * .485;
+          refs.controls.maxPolarAngle = liveTerrain.indoorScan
+            ? (liveTerrain.indoorScan.meta.is_outdoor ? Math.PI * 0.495 : Math.PI * 0.62)
+            : Math.PI * .485;
           setTracking(false);setFilled(false);fillDrive.current=false;
           setMiamiTracking(false);miamiBindRef.current=false;
           miamiVisualRef.current=true;setMiamiVisual(true);
           miamiCollisionRef.current=false;setMiamiCollision(false);
           miamiDynamicRef.current=true;setMiamiDynamic(true);
+          indoorFollowRef.current=false;setIndoorFollow(false);
+          indoorPlayingRef.current=false;setIndoorPlaying(false);
           refs.activeTerrain = liveTerrain;
           const nextEnv = buildWorldEnvironment(liveTerrain);
           refs.terrainGeo = nextEnv.terrainGeo;
@@ -1105,8 +1441,11 @@ export const WildTerrainViewport = createComponentImplementation(
           refs.disposeWorld = nextEnv.disposeWorld;
           refs.currentSceneId = liveTerrain.sceneId;
           refs.fovRing.scale.setScalar(liveTerrain.isSmall3dgs ? 0.42 : 1.0);
+          const nextPreset = getDefaultLightingForScene(liveTerrain.sceneId);
+          lightingPresetRef.current = nextPreset;
+          setLightingPreset(nextPreset);
           paintFlippedColors(refs, cfg.mappingId, snap.gtPath);
-          applyModeAtmosphere(cfg.mappingId, liveTerrain.isSmall3dgs);
+          applyModeAtmosphere(cfg.mappingId, liveTerrain.isSmall3dgs, nextPreset);
           refs.currentMappingId = cfg.mappingId;
           refs.lastColorPathLen = snap.gtPath.length;
           lastRouteId = '';
@@ -1134,7 +1473,8 @@ export const WildTerrainViewport = createComponentImplementation(
 
         const t = refs.activeTerrain;
         const [gx, gy, gz, gyaw] = snap.poseGt;
-        refs.robotAnchor.position.set(gx, gz, -gy);
+        const sinkY = (snap.surfaceSinkageM ?? 0) * 0.65;
+        refs.robotAnchor.position.set(gx, gz - sinkY, -gy);
 
         const [nx, ny, nz] = sampleTerrainNormal(t, gx, gy);
         upVec.set(nx, nz, -ny).normalize();
@@ -1158,9 +1498,19 @@ export const WildTerrainViewport = createComponentImplementation(
           refs.startMarker.position.set(st[0], sz0 + 0.05, -st[1]);
         }
         const goalPt = snap.plannedPath[snap.plannedPath.length - 1];
-        refs.goalBeacon.visible = !!goalPt;
+        const goalBeam = refs.goalBeacon.userData.beam as THREE.Mesh | undefined;
         if (goalPt) {
           refs.goalBeacon.position.set(goalPt[0], goalPt[2], -goalPt[1]);
+          const distToGoal = Math.hypot(goalPt[0] - gx, goalPt[1] - gy);
+          if (cameraModeRef.current === 'fpv') {
+            refs.goalBeacon.visible = distToGoal <= 8.0;
+            if (goalBeam) goalBeam.visible = distToGoal <= 5.5;
+          } else {
+            refs.goalBeacon.visible = true;
+            if (goalBeam) goalBeam.visible = true;
+          }
+        } else {
+          refs.goalBeacon.visible = false;
         }
 
         const setLinePoints = (
@@ -1278,18 +1628,7 @@ export const WildTerrainViewport = createComponentImplementation(
           } else if (cameraModeRef.current === 'fpv') {
             updateFpvCamera(refs);
           } else if (cameraModeRef.current === 'overview') {
-            if (refs.camera.fov !== 48) {
-              refs.camera.fov = 48;
-              refs.camera.updateProjectionMatrix();
-            }
-            const cx = 0.5 * (t.minX + t.maxX);
-            const cy = 0.5 * (t.minY + t.maxY);
-            const cz = 0.5 * (t.minZ + t.maxZ);
-            const span = Math.max(t.maxX - t.minX, t.maxY - t.minY);
-            const dist = t.drive?Math.min(3700,Math.max(1260,1390/refs.camera.aspect)):t.miami ? span * 0.65 : t.isSmall3dgs ? span * 0.85 : 560;
-            refs.camera.position.set(cx, cz + dist, -cy + (t.drive?dist*.1:dist));
-            refs.controls.target.set(cx, cz, -cy);
-            refs.controls.update();
+            frameOverviewCamera(refs, t);
           }
         }
 
@@ -1320,6 +1659,7 @@ export const WildTerrainViewport = createComponentImplementation(
       simRuntimeStore.setCameraHandler((mode) => {
         bindReplay.current=false;setTracking(false);
         miamiBindRef.current=false;setMiamiTracking(false);
+        indoorFollowRef.current=false;setIndoorFollow(false);
         setCameraMode(mode);
         if (mode === 'fpv') {
           setLidarAssist(true);
@@ -1328,29 +1668,22 @@ export const WildTerrainViewport = createComponentImplementation(
         const engine = simRuntimeStore.engine;
         const refs = sceneRefs.current;
         if (!engine || !refs) return;
-        refs.controls.maxPolarAngle = Math.PI * .485;
+        refs.controls.maxPolarAngle = refs.activeTerrain.indoorScan
+          ? (refs.activeTerrain.indoorScan.meta.is_outdoor ? Math.PI * 0.495 : Math.PI * 0.62)
+          : Math.PI * .485;
         const t = refs.activeTerrain;
         const [gx, gy, gz] = engine.getSnapshot().poseGt;
         if (mode === 'overview') {
-          if (refs.camera.fov !== 48) {
-            refs.camera.fov = 48;
-            refs.camera.updateProjectionMatrix();
-          }
-          const cx = 0.5 * (t.minX + t.maxX);
-          const cy = 0.5 * (t.minY + t.maxY);
-          const cz = 0.5 * (t.minZ + t.maxZ);
-          const span = Math.max(t.maxX - t.minX, t.maxY - t.minY);
-          const dist = t.drive?Math.min(3700,Math.max(1260,1390/refs.camera.aspect)):t.miami ? span * 0.65 : t.isSmall3dgs ? span * 0.85 : 560;
-          refs.camera.position.set(cx, cz + dist, -cy + (t.drive?dist*.1:dist));
-          refs.controls.target.set(cx, cz, -cy);
-          refs.controls.update();
+          frameOverviewCamera(refs, t);
         } else if (mode === 'tactical') {
           if (refs.camera.fov !== 48) {
             refs.camera.fov = 48;
             refs.camera.updateProjectionMatrix();
           }
-          const hOff = t.isSmall3dgs ? 12 : 75;
-          const zOff = t.isSmall3dgs ? 2.5 : 10;
+          const outdoorScan = Boolean(t.indoorScan?.meta.is_outdoor);
+          const span = Math.max(t.maxX - t.minX, t.maxY - t.minY);
+          const hOff = outdoorScan ? Math.max(26, span * 0.45) : t.isSmall3dgs ? 12 : 75;
+          const zOff = outdoorScan ? 8 : t.isSmall3dgs ? 2.5 : 10;
           refs.camera.position.set(gx, gz + hOff, -gy + zOff);
           refs.controls.target.set(gx, gz, -gy);
           refs.controls.update();
@@ -1362,9 +1695,12 @@ export const WildTerrainViewport = createComponentImplementation(
       });
 
       let lastLidarTickMs = 0;
+      let lastIndoorTickMs = performance.now();
       const animate = () => {
         rafId = requestAnimationFrame(animate);
         const nowMs = performance.now();
+        const dtIndoor = Math.min(0.1, (nowMs - lastIndoorTickMs) / 1000);
+        lastIndoorTickMs = nowMs;
         const refs = sceneRefs.current;
         const engine = simRuntimeStore.engine;
 
@@ -1378,7 +1714,7 @@ export const WildTerrainViewport = createComponentImplementation(
             updateFpvCamera(refs);
           }
 
-          if (lidarAssistRef.current && !bindReplay.current && !miamiBindRef.current) {
+          if (lidarAssistRef.current && !bindReplay.current && !miamiBindRef.current && !indoorFollowRef.current) {
             if (nowMs - lastLidarTickMs >= 70) {
               lastLidarTickMs = nowMs;
               const mount = refs.activeRig?.lidarMountLocal ?? [0.18, 0.425, 0];
@@ -1430,22 +1766,70 @@ export const WildTerrainViewport = createComponentImplementation(
         controls.update();
         if(refs && engine){
           const t=refs.activeTerrain;
+          const outdoorScan = Boolean(t.indoorScan?.meta.is_outdoor);
+          const mId = refs.currentMappingId;
+          const isDark = mId === 'voxel_raycaster' || mId === 'coremem_dual';
+          const activePresetId = lightingPresetRef.current;
+          if (!isDark && !drive && !miami && !indoor && lastAppliedLighting !== activePresetId) {
+            applyModeAtmosphere(mId, t.isSmall3dgs, activePresetId);
+          }
+          const preset = LIGHTING_PRESETS[activePresetId] || LIGHTING_PRESETS.morning;
           const nearStation=forest && cameraModeRef.current==='overview' &&
             Math.abs(controls.target.x-stationX)<54 && Math.abs(controls.target.z+stationY)<41;
           const [x,y,z]=engine.getSnapshot().poseGt;
           const target=sun.target.position;
           if(nearStation) target.copy(controls.target);
           else target.set(x,z,-y);
-          const extent=nearStation ? Math.min(64,Math.max(14,camera.position.distanceTo(target)*.68)) : t.isSmall3dgs?16:42;
+          const spanXY = Math.max(t.maxX - t.minX, t.maxY - t.minY);
+          const extent=nearStation
+            ? Math.min(64,Math.max(14,camera.position.distanceTo(target)*.68))
+            : outdoorScan
+              ? Math.min(64, Math.max(28, spanXY * 0.55))
+              : t.isSmall3dgs?16:72;
           const sc=sun.shadow.camera;
           if(sc.right!==extent){
             sc.left=sc.bottom=-extent;
             sc.right=sc.top=extent;
             sc.updateProjectionMatrix();
           }
-          const d=nearStation ? 61 : t.isSmall3dgs ? 12 : 34;
-          sun.position.set(target.x+d,target.y+d*1.42,target.z+d*.75);
+          const d=nearStation
+            ? 68
+            : outdoorScan
+              ? Math.max(42, Math.ceil(t.maxZ + 24))
+              : t.isSmall3dgs ? 14 : 95;
+          const sdx = preset.sunDir[0];
+          const sdy = preset.sunDir[1];
+          const sdz = preset.sunDir[2];
+          const sLen = Math.hypot(sdx, sdy, sdz) || 1;
+          sun.position.set(
+            target.x + (sdx / sLen) * d,
+            target.y + (sdy / sLen) * d,
+            target.z + (sdz / sLen) * d
+          );
           sun.target.updateMatrixWorld();
+          fillLight.target.position.copy(target);
+          fillLight.position.set(
+            target.x - (sdx / sLen) * 55,
+            target.y + 38,
+            target.z - (sdz / sLen) * 55
+          );
+          fillLight.target.updateMatrixWorld();
+
+          terrainSplatUniforms.uTime.value = nowMs / 1000;
+          terrainSplatUniforms.uSunDir.value.set(sdx / sLen, sdy / sLen, sdz / sLen);
+          // Sync FPV goal pillar hiding immediately on camera switch even when paused
+          const gPt = engine.getSnapshot().plannedPath[engine.getSnapshot().plannedPath.length - 1];
+          const gBeam = refs.goalBeacon.userData.beam as THREE.Mesh | undefined;
+          if (gPt) {
+            const distG = Math.hypot(gPt[0] - x, gPt[1] - y);
+            if (cameraModeRef.current === 'fpv') {
+              refs.goalBeacon.visible = distG <= 8.0;
+              if (gBeam) gBeam.visible = distG <= 5.5;
+            } else {
+              refs.goalBeacon.visible = true;
+              if (gBeam) gBeam.visible = true;
+            }
+          }
         }
         if(drive){
           const video=replay.current;
@@ -1493,12 +1877,75 @@ export const WildTerrainViewport = createComponentImplementation(
             controls.update();
           }
         }
+        if (indoor && refs?.activeTerrain.indoorScan) {
+          const iMeta = refs.activeTerrain.indoorScan.meta;
+          const dur = Math.max(0.1, iMeta.trajectory_duration_s);
+          if (indoorPlayingRef.current) {
+            indoorScrubRef.current += dtIndoor * 2.0;
+            if (indoorScrubRef.current > dur) indoorScrubRef.current = 0;
+          }
+          const p = indoor.update(
+            indoorScrubRef.current,
+            {
+              visualMode: indoorModeRef.current,
+              showTrajectory: indoorTrajRef.current,
+              showObstacles: indoorObsRef.current,
+              ceilingClip: indoorCeilClipRef.current,
+              ceilingCutZ: indoorCeilZRef.current,
+              pointScale: indoorPointScaleRef.current,
+            },
+            container.clientHeight || 720
+          );
+          if (indoorDotRef.current) {
+            indoorDotRef.current.setAttribute('cx', String(p.x));
+            indoorDotRef.current.setAttribute('cy', String(-p.y));
+          }
+          if (iMeta.is_outdoor) {
+            const wantHex = indoorModeRef.current === 'mesh' ? 0xc5d6e6 : 0x0b1220;
+            if (!(scene.background instanceof THREE.Color) || scene.background.getHex() !== wantHex) {
+              scene.background = new THREE.Color(wantHex);
+              sun.intensity = indoorModeRef.current === 'mesh' ? 2.25 : 2.1;
+              hemi.intensity = indoorModeRef.current === 'mesh' ? 1.0 : 0.95;
+            }
+          }
+          if (indoorReadoutRef.current) {
+            const info = `${p.t_sec.toFixed(1)}s · ${p.s_m.toFixed(1)} m · z=${p.floor_z.toFixed(1)}m`;
+            if (indoorReadoutRef.current.textContent !== info) indoorReadoutRef.current.textContent = info;
+          }
+          if (indoorFollowRef.current) {
+            const fx = Math.cos(p.yaw), fy = Math.sin(p.yaw);
+            if (iMeta.is_outdoor) {
+              camera.position.set(p.x - 5.2 * fx, p.z + 2.4, -p.y + 5.2 * fy);
+              controls.target.set(p.x + 6.0 * fx, p.z + 0.3, -p.y - 6.0 * fy);
+            } else {
+              camera.position.set(p.x - 2.6 * fx, p.z + 1.15, -p.y + 2.6 * fy);
+              controls.target.set(p.x + 3.0 * fx, p.z - 0.1, -p.y - 3.0 * fy);
+            }
+            controls.update();
+          }
+        }
         if (forest) {
           const next = forest.setFinish(finishEnabled.current);
           if (lastFinishState.current !== next) {
             lastFinishState.current = next;
             setFinishState(next);
           }
+        }
+        if (water && refs) {
+          const mId = refs.currentMappingId;
+          const isDark = mId === 'voxel_raycaster' || mId === 'coremem_dual';
+          const p = LIGHTING_PRESETS[lightingPresetRef.current] || LIGHTING_PRESETS.morning;
+          const sunDir = sun.position.clone().sub(sun.target.position).normalize();
+          water.update(nowMs / 1000, sunDir, isDark, {
+            skyColorHex: p.waterSkyColor,
+            fogColorHex: p.fogColor,
+            fogDensity: p.fogDensity,
+            sunColorHex: p.sunColor,
+          });
+        }
+        if (forest) {
+          const sunDir = sun.position.clone().sub(sun.target.position).normalize();
+          forest.setLighting(nowMs / 1000, sunDir, sun.color);
         }
         forest?.update(camera);
         if (forest && lodRef.current) {
@@ -1532,6 +1979,10 @@ export const WildTerrainViewport = createComponentImplementation(
         diffTex.dispose();
         normTex.dispose();
         roughTex.dispose();
+        rockTex.dispose();
+        gravelTex.dispose();
+        mudTex.dispose();
+        litterTex.dispose();
         pmrem.dispose();
         renderer.dispose();
       };
@@ -1610,7 +2061,15 @@ export const WildTerrainViewport = createComponentImplementation(
             <span className="hud-chip muted">
               策略: {props.activePolicyVersion || hudSnap?.activePolicyVersion || 'v0'}
             </span>
-            {sceneId.startsWith('wild_') && <span className="hud-chip" ref={lodRef} title="当前提交的实例数，含相机附近的投影物体" />}
+            {(sceneId.startsWith('wild_') || sceneId === 'highlands_1km') && <span className="hud-chip" ref={lodRef} title="当前提交的实例数，含相机附近的投影物体" />}
+            {(sceneId.startsWith('wild_') || sceneId === 'highlands_1km') && hudSnap?.surfaceLabel && (
+              <span
+                className="hud-chip"
+                title={`当前地表材质物理参数：摩擦 μ=${(hudSnap.surfaceFriction ?? 0.86).toFixed(2)} · 打滑 ${hudSnap.surfaceSlipPct ?? 0}% · 下陷 ${((hudSnap.surfaceSinkageM ?? 0) * 100).toFixed(1)} cm · 林下光照 ${Math.round((hudSnap.canopyLightFactor ?? 1) * 100)}%`}
+              >
+                地表: {hudSnap.surfaceLabel} μ={(hudSnap.surfaceFriction ?? 0.86).toFixed(2)} · 林下光 {Math.round((hudSnap.canopyLightFactor ?? 1) * 100)}%
+              </span>
+            )}
             {loadingModel && (
               <span className="hud-chip">正在加载 {loadingModel} 精细模型...</span>
             )}
@@ -1678,6 +2137,24 @@ export const WildTerrainViewport = createComponentImplementation(
             >
               <Radio size={12} /> 雷达头辅助
             </button>
+            {(sceneId.startsWith('wild_') || sceneId === 'highlands_1km') &&
+              LIGHTING_PRESET_ORDER.map((pid) => {
+                const p = LIGHTING_PRESETS[pid];
+                return (
+                  <button
+                    key={pid}
+                    type="button"
+                    className={`cam-btn ${lightingPreset === pid ? 'active' : ''}`}
+                    title={`切换光照预设：${p.label}`}
+                    onClick={() => {
+                      lightingPresetRef.current = pid;
+                      setLightingPreset(pid);
+                    }}
+                  >
+                    {p.shortLabel}
+                  </button>
+                );
+              })}
           </div>
         </div>
 
@@ -1761,10 +2238,196 @@ export const WildTerrainViewport = createComponentImplementation(
             <circle ref={miamiDotRef} r="5.5" fill="#ffb454" stroke="#fff" strokeWidth="1.5" />
           </svg>
         </div>}
+        {isIndoorScanSceneId(sceneId) && indoorData && <div className="drive-replay indoor-panel">
+          <div>
+            <strong>{indoorData.meta.device_model} / {indoorData.meta.label}</strong>
+            <span ref={indoorReadoutRef} />
+          </div>
+          <img
+            src={indoorData.previewUrl}
+            alt={`${indoorData.meta.label} 实采预览`}
+            className="indoor-preview-img"
+          />
+          <div className="indoor-room-chips">
+            {INDOOR_SCAN_IDS.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={'cam-btn' + (sceneId === id ? ' active' : '')}
+                onClick={() => simRuntimeStore.triggerSceneSwitch(id)}
+              >
+                {INDOOR_SCAN_LABELS[id]}
+              </button>
+            ))}
+          </div>
+          <div className="indoor-toggle-row">
+            <button
+              type="button"
+              className={'cam-btn' + (indoorMode === '3dgs' ? ' active' : '')}
+              disabled={!indoorData.gsSplats}
+              onClick={() => {
+                indoorModeRef.current = '3dgs';
+                setIndoorMode('3dgs');
+              }}
+            >
+              2DGS高斯
+            </button>
+            <button
+              type="button"
+              className={'cam-btn' + (indoorMode === 'pointcloud' ? ' active' : '')}
+              onClick={() => {
+                indoorModeRef.current = 'pointcloud';
+                setIndoorMode('pointcloud');
+              }}
+            >
+              激光点云
+            </button>
+            <button
+              type="button"
+              className={'cam-btn' + (indoorMode === 'mesh' ? ' active' : '')}
+              disabled={!indoorData.meshUrl}
+              onClick={() => {
+                indoorModeRef.current = 'mesh';
+                setIndoorMode('mesh');
+              }}
+            >
+              3D网格
+            </button>
+            <button
+              type="button"
+              className={'cam-btn' + (indoorCeilClip ? ' active' : '')}
+              onClick={() => {
+                indoorCeilClipRef.current = !indoorCeilClipRef.current;
+                setIndoorCeilClip(indoorCeilClipRef.current);
+              }}
+            >
+              {indoorCeilClip ? '剖切:开' : '剖切:关'}
+            </button>
+            <button
+              type="button"
+              className={'cam-btn' + (indoorTraj ? ' active' : '')}
+              onClick={() => {
+                indoorTrajRef.current = !indoorTrajRef.current;
+                setIndoorTraj(indoorTrajRef.current);
+              }}
+            >
+              {indoorTraj ? '轨迹:开' : '轨迹:关'}
+            </button>
+            <button
+              type="button"
+              className={'cam-btn' + (indoorObs ? ' active' : '')}
+              onClick={() => {
+                indoorObsRef.current = !indoorObsRef.current;
+                setIndoorObs(indoorObsRef.current);
+              }}
+            >
+              {indoorObs ? '障碍:开' : '障碍:关'}
+            </button>
+            <button
+              type="button"
+              className={'cam-btn' + (indoorPlaying ? ' active' : '')}
+              onClick={() => {
+                const next = !indoorPlayingRef.current;
+                indoorPlayingRef.current = next;
+                setIndoorPlaying(next);
+                if (next) {
+                  indoorFollowRef.current = true;
+                  setIndoorFollow(true);
+                }
+              }}
+            >
+              {indoorPlaying ? '暂停漫游' : '轨迹漫游'}
+            </button>
+            <button
+              type="button"
+              className={'cam-btn' + (indoorFollow ? ' active' : '')}
+              onClick={() => {
+                const next = !indoorFollowRef.current;
+                indoorFollowRef.current = next;
+                setIndoorFollow(next);
+              }}
+            >
+              {indoorFollow ? '自由观察' : '跟随采集'}
+            </button>
+          </div>
+          <label className="indoor-slider-row">
+            <span>剖切高度 {indoorCeilZ.toFixed(1)} m</span>
+            <input
+              type="range"
+              min={Number((indoorData.meta.bounds_m.minZ + 0.5).toFixed(1))}
+              max={Number(indoorData.meta.bounds_m.maxZ.toFixed(1))}
+              step={0.1}
+              value={indoorCeilZ}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                indoorCeilZRef.current = v;
+                setIndoorCeilZ(v);
+                if (!indoorCeilClipRef.current) {
+                  indoorCeilClipRef.current = true;
+                  setIndoorCeilClip(true);
+                }
+              }}
+            />
+          </label>
+          <label className="indoor-slider-row">
+            <span>点大小 {indoorPointScale.toFixed(2)}×</span>
+            <input
+              type="range"
+              min={0.5}
+              max={2.4}
+              step={0.05}
+              value={indoorPointScale}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                indoorPointScaleRef.current = v;
+                setIndoorPointScale(v);
+              }}
+            />
+          </label>
+          <label className="indoor-slider-row">
+            <span>采集进度 {indoorScrubSec.toFixed(0)} / {indoorData.meta.trajectory_duration_s.toFixed(0)}s</span>
+            <input
+              type="range"
+              min={0}
+              max={Math.max(1, indoorData.meta.trajectory_duration_s)}
+              step={0.5}
+              value={indoorScrubSec}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                indoorScrubRef.current = v;
+                setIndoorScrubSec(v);
+              }}
+            />
+          </label>
+          <small>
+            {indoorData.meta.extent_m[0]}×{indoorData.meta.extent_m[1]}×{indoorData.meta.extent_m[2]}m
+            {indoorData.gsSplats ? ` · 2DGS ${(indoorData.gsSplats.length / 8 / 1000).toFixed(0)}k${indoorData.meta.gs_psnr_db ? ` (${indoorData.meta.gs_psnr_db}dB)` : ''}` : ` · 点云 ${indoorData.meta.splat_count.toLocaleString()}`}
+            {indoorData.meta.mesh_triangles ? ` · 网格 ${(indoorData.meta.mesh_triangles / 1000).toFixed(0)}k△` : ''}
+          </small>
+          <svg className="drive-track" viewBox={indoorTrackInfo.viewBox} aria-label="室内采集轨迹，点击跳转" onClick={e => {
+            const inv = e.currentTarget.getScreenCTM()?.inverse();
+            const traj = indoorData.trajectory;
+            if (!traj.length || !inv) return;
+            const pick = new DOMPoint(e.clientX, e.clientY).matrixTransform(inv);
+            let closest = Infinity, sec = 0;
+            for (const p of traj) {
+              const dist = Math.hypot(pick.x - p.x, pick.y + p.y);
+              if (dist < closest) { closest = dist; sec = p.t_sec; }
+            }
+            indoorScrubRef.current = sec;
+            setIndoorScrubSec(sec);
+            indoorFollowRef.current = true;
+            setIndoorFollow(true);
+          }}>
+            <title>点击轨迹跳转到对应扫描位置</title>
+            <polyline points={indoorTrackInfo.points} fill="none" stroke="#38bdf8" strokeWidth={Math.max(0.18, Math.max(indoorData.meta.extent_m[0], indoorData.meta.extent_m[1]) * 0.015)} strokeLinejoin="round" />
+            <circle ref={indoorDotRef} r={Math.max(0.32, Math.max(indoorData.meta.extent_m[0], indoorData.meta.extent_m[1]) * 0.026)} fill="#ffb454" stroke="#fff" strokeWidth={Math.max(0.08, Math.max(indoorData.meta.extent_m[0], indoorData.meta.extent_m[1]) * 0.008)} />
+          </svg>
+        </div>}
         <div ref={containerRef} className="webgl-canvas-host" />
 
         <LidarFpvHud
-          visible={lidarAssist && !tracking && !miamiTracking}
+          visible={lidarAssist && !tracking && !miamiTracking && !indoorFollow}
           isFpv={cameraMode === 'fpv'}
           frame={lidarHudFrame}
           goalBearingRad={goalBearingRad}
