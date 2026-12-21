@@ -1,0 +1,24 @@
+{
+  "scene_id": "ashara_miami",
+  "sequence_id": "64724064-6472-6472-6472-764725145600",
+  "city": "MIA",
+  "duration_s": 29.6084,
+  "path_length_m": 175.237,
+  "sweeps": 297,
+  "ring_frames_per_cam": 890,
+  "stereo_pairs": 149,
+  "gaussians_count": 153889,
+  "gs2d_splats": 108889,
+  "sharp_gap_fill_splats": 45000,
+  "collision_obstacle_count": 180,
+  "collision_triangles": 119999,
+  "dynamic_tracks": 78,
+  "bounds_m": {
+    "minX": -111.738,
+    "maxX": 111.738,
+    "minY": -25.0,
+    "maxY": 30.4151
+  },
+  "video_fps": 30.03,
+  "replay_frames": 890
+}

@@ -1,0 +1,413 @@
+{
+  "schema": "agl_symbolic_policy_v1",
+  "artifact_kind": "evolved_policy",
+  "is_synthetic_example": false,
+  "description": "Real evolved policy from A5_full_rsi seed=0 (depth=2, rules=2). Uses the recovered Python controller limits.",
+  "policy_source": "python_export",
+  "version": "strict-0-gen2-training-limits",
+  "arm": "A5_full_rsi",
+  "seed": 0,
+  "parent_hash": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+  "effective_depth": 2,
+  "python_config_fingerprint": "10091eacacc0cd680fa18b5478114a9a92a986b57c159688b366c39eedb73524",
+  "units": {
+    "distance": "m",
+    "speed": "m/s",
+    "angle": "rad",
+    "slope": "deg",
+    "time": "s",
+    "percentage": "0..100"
+  },
+  "profile": {
+    "default_backend": "guarded_pursuit",
+    "uses_regime_router": true,
+    "uses_symbolic_rules": true,
+    "max_cruise_speed_mps": 0.8,
+    "arc_turn_threshold_rad": 0.55,
+    "arc_clearance_margin_m": 0.27,
+    "route_open_clearance_m": 1.15
+  },
+  "params": {
+    "margin_bonus_m": 0.0,
+    "review_cadence": 1.0,
+    "speed_bonus_mps": 0.0
+  },
+  "guard_rules": [
+    {
+      "predicate": "contact_loss_seen",
+      "action": "route:guarded_arc"
+    },
+    {
+      "predicate": "noisy_scan",
+      "action": "route:guarded_arc"
+    }
+  ],
+  "lineage": [
+    {
+      "generation": 1,
+      "stage": "S1_occlusion_slip",
+      "round_idx": 1,
+      "parent_hash": "1bde9e48dd5c2c1654eee13fb7677b93024c16882081cc5daf67424a5d961eed",
+      "candidate_hash": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+      "source": "e1_route_arc:contact_loss_seen",
+      "cx_ids": [],
+      "promoted": true,
+      "backtracked": false,
+      "text_changed": true,
+      "param_changed": true,
+      "behavior_changed": true,
+      "mechanism_active": true,
+      "added_rules": [
+        [
+          "contact_loss_seen",
+          "route:guarded_arc"
+        ]
+      ],
+      "added_fire_total": 102,
+      "episodes_with_event_tag_diff": 4,
+      "first_event_tag_diff": {
+        "episode": "nightmare160:extrinsic_drift_overhead_slip:6100001",
+        "trace_idx": 10,
+        "active_predicates": [
+          "contact_loss_seen",
+          "occluded_cue",
+          "tight_clearance"
+        ],
+        "regime": "regime:dropout",
+        "parent_event": "verified",
+        "cand_event": "verified"
+      },
+      "episodes_with_control_action_diff": 4,
+      "first_control_action_diff": {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          6100001
+        ],
+        "control_index": 7,
+        "parent": [
+          0.0,
+          0.698131701,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.34906585,
+          0.25
+        ]
+      },
+      "effective_depth": 1,
+      "reason": "promoted:e1_route_arc:contact_loss_seen"
+    },
+    {
+      "generation": 2,
+      "stage": "S1_occlusion_slip",
+      "round_idx": 2,
+      "parent_hash": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+      "candidate_hash": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+      "source": "rollback_no_promotion",
+      "cx_ids": [],
+      "promoted": false,
+      "backtracked": false,
+      "text_changed": true,
+      "param_changed": true,
+      "behavior_changed": true,
+      "mechanism_active": false,
+      "added_rules": [],
+      "added_fire_total": 0,
+      "episodes_with_event_tag_diff": 0,
+      "first_event_tag_diff": null,
+      "episodes_with_control_action_diff": null,
+      "first_control_action_diff": null,
+      "effective_depth": 1,
+      "reason": "D_dev_no_nav_or_safety_gain"
+    },
+    {
+      "generation": 3,
+      "stage": "S2_corridor_overhead",
+      "round_idx": 1,
+      "parent_hash": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+      "candidate_hash": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+      "source": "rollback_no_promotion",
+      "cx_ids": [],
+      "promoted": false,
+      "backtracked": false,
+      "text_changed": true,
+      "param_changed": true,
+      "behavior_changed": true,
+      "mechanism_active": false,
+      "added_rules": [],
+      "added_fire_total": 0,
+      "episodes_with_event_tag_diff": 0,
+      "first_event_tag_diff": null,
+      "episodes_with_control_action_diff": null,
+      "first_control_action_diff": null,
+      "effective_depth": 1,
+      "reason": "D_dev_no_nav_or_safety_gain"
+    },
+    {
+      "generation": 4,
+      "stage": "S2_corridor_overhead",
+      "round_idx": 2,
+      "parent_hash": "1bde9e48dd5c2c1654eee13fb7677b93024c16882081cc5daf67424a5d961eed",
+      "candidate_hash": "1bde9e48dd5c2c1654eee13fb7677b93024c16882081cc5daf67424a5d961eed",
+      "source": "rollback_no_promotion",
+      "cx_ids": [
+        "CX_S2_corridor_overhead_r2_ca58e3f2_multistage_coupled_7100102",
+        "CX_S2_corridor_overhead_r2_941a9711_multistage_coupled_7100102"
+      ],
+      "promoted": false,
+      "backtracked": true,
+      "text_changed": true,
+      "param_changed": true,
+      "behavior_changed": true,
+      "mechanism_active": false,
+      "added_rules": [],
+      "added_fire_total": 0,
+      "episodes_with_event_tag_diff": 0,
+      "first_event_tag_diff": null,
+      "episodes_with_control_action_diff": null,
+      "first_control_action_diff": null,
+      "effective_depth": 1,
+      "reason": "D_in_regression;D_in_utility_regression;D_dev_no_nav_or_safety_gain"
+    },
+    {
+      "generation": 5,
+      "stage": "S3_dynamic_blackout",
+      "round_idx": 1,
+      "parent_hash": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+      "candidate_hash": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+      "source": "rollback_no_promotion",
+      "cx_ids": [
+        "CX_S2_corridor_overhead_r2_941a9711_multistage_coupled_7100102",
+        "CX_S3_dynamic_blackout_r1_b5a58a14_nightmare160_7100201"
+      ],
+      "promoted": false,
+      "backtracked": false,
+      "text_changed": true,
+      "param_changed": true,
+      "behavior_changed": true,
+      "mechanism_active": false,
+      "added_rules": [],
+      "added_fire_total": 0,
+      "episodes_with_event_tag_diff": 0,
+      "first_event_tag_diff": null,
+      "episodes_with_control_action_diff": null,
+      "first_control_action_diff": null,
+      "effective_depth": 1,
+      "reason": "D_dev_no_nav_or_safety_gain"
+    },
+    {
+      "generation": 6,
+      "stage": "S3_dynamic_blackout",
+      "round_idx": 2,
+      "parent_hash": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+      "candidate_hash": "10091eacacc0cd680fa18b5478114a9a92a986b57c159688b366c39eedb73524",
+      "source": "e1_route_arc:noisy_scan",
+      "cx_ids": [],
+      "promoted": true,
+      "backtracked": false,
+      "text_changed": true,
+      "param_changed": true,
+      "behavior_changed": true,
+      "mechanism_active": true,
+      "added_rules": [
+        [
+          "noisy_scan",
+          "route:guarded_arc"
+        ]
+      ],
+      "added_fire_total": 157,
+      "episodes_with_event_tag_diff": 4,
+      "first_event_tag_diff": {
+        "episode": "nightmare160:dual_moving_aba_plus_phantom:6100200",
+        "trace_idx": 1,
+        "active_predicates": [
+          "noisy_scan",
+          "occluded_cue"
+        ],
+        "regime": "regime:dropout",
+        "parent_event": "verified",
+        "cand_event": "verified"
+      },
+      "episodes_with_control_action_diff": 4,
+      "first_control_action_diff": {
+        "episode": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          6100200
+        ],
+        "control_index": 0,
+        "parent": [
+          1.45,
+          -1.745329252,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      "effective_depth": 2,
+      "reason": "promoted:e1_route_arc:noisy_scan"
+    }
+  ],
+  "training_record": {
+    "promotions": 2,
+    "stage": "S3_dynamic_blackout",
+    "sim_calls": 225,
+    "control_gate": {
+      "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+      "candidate": "10091eacacc0cd680fa18b5478114a9a92a986b57c159688b366c39eedb73524",
+      "source": "e1_route_arc:noisy_scan",
+      "dev": "dev:S3_dynamic_blackout",
+      "din": "din:cum_S3_dynamic_blackout",
+      "changes": [
+        {
+          "episode": [
+            "nightmare160",
+            "dual_moving_aba_plus_phantom",
+            6100200
+          ],
+          "control_index": 0,
+          "parent": [
+            1.45,
+            -1.745329252,
+            0.25
+          ],
+          "candidate": [
+            0.0,
+            -1.6,
+            0.25
+          ]
+        },
+        {
+          "episode": [
+            "nightmare160",
+            "dual_moving_aba_plus_phantom",
+            6100203
+          ],
+          "control_index": 1,
+          "parent": [
+            1.45,
+            1.021789798,
+            0.25
+          ],
+          "candidate": [
+            0.8,
+            0.817431839,
+            0.25
+          ]
+        },
+        {
+          "episode": [
+            "extreme120",
+            "slip_plus_overhead_ridge",
+            7100100
+          ],
+          "control_index": 0,
+          "parent": [
+            0.0,
+            2.4,
+            0.25
+          ],
+          "candidate": [
+            0.0,
+            1.6,
+            0.25
+          ]
+        },
+        {
+          "episode": [
+            "nightmare160",
+            "dual_moving_aba_plus_phantom",
+            7100200
+          ],
+          "control_index": 0,
+          "parent": [
+            1.45,
+            1.308996939,
+            0.25
+          ],
+          "candidate": [
+            0.8,
+            1.047197551,
+            0.25
+          ]
+        }
+      ],
+      "fired": 157,
+      "accepted": true,
+      "reasons": [],
+      "dev_score": [
+        1,
+        0,
+        0.833333333,
+        0.763333333
+      ],
+      "prior_dev_score": [
+        1,
+        -1,
+        0.833333333,
+        0.766666667
+      ],
+      "din_score": [
+        1,
+        0,
+        0.777777778,
+        0.698333333
+      ],
+      "prior_din_score": [
+        1,
+        0,
+        0.777777778,
+        0.703333333
+      ]
+    }
+  },
+  "scaffold_config": {
+    "review_event_stall_steps": 1,
+    "wilson_z": 1.96,
+    "review_min_samples": 4,
+    "review_max_interval": 6,
+    "review_cooldown": 3,
+    "detour_hold_steps": 1,
+    "near_goal_radius_m": 0.3,
+    "zero_displacement_m": 0.005,
+    "stop_trigger_radius_m": 5.5,
+    "min_semantic_confidence": 0.85,
+    "memory_clear_margin_m": 0.2,
+    "memory_anchor_radius_m": 0.25,
+    "memory_reobserve_max_m": 4.0,
+    "backend_routes": [
+      [
+        "*",
+        "guarded_pursuit"
+      ]
+    ],
+    "statistical_traversability_enabled": false,
+    "trav_lambda": 1.0,
+    "tau_trav": 0.5,
+    "cue_particle_memory_enabled": false,
+    "route_open_clearance_m": 1.15,
+    "max_cruise_speed_mps": 0.8,
+    "arc_turn_threshold_rad": 0.55,
+    "arc_clearance_margin_m": 0.27,
+    "extended_survey_enabled": false,
+    "bypass_replan_enabled": false,
+    "regime_overrides": [],
+    "guard_rules": [
+      [
+        "contact_loss_seen",
+        "route:guarded_arc"
+      ],
+      [
+        "noisy_scan",
+        "route:guarded_arc"
+      ]
+    ]
+  },
+  "policy_hash": "46d00f013647eefb2b9a27064996a56f482749735c837680ea5d182ebcf90661",
+  "signature_sha256": "43f66e4921ff89572d3e0ee34054c7b03cec70b9810bc2580106b805b78b9194"
+}

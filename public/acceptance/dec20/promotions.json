@@ -1,0 +1,3072 @@
+[
+  {
+    "parent": "1bde9e48dd5c2c1654eee13fb7677b93024c16882081cc5daf67424a5d961eed",
+    "candidate": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "source": "e1_route_arc:contact_loss_seen",
+    "dev": "dev:S1_occlusion_slip",
+    "din": "din:cum_S1_occlusion_slip",
+    "changes": [
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          6100001
+        ],
+        "control_index": 7,
+        "parent": [
+          0.0,
+          0.698131701,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.34906585,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          6100003
+        ],
+        "control_index": 12,
+        "parent": [
+          0.0,
+          -0.698131701,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.34906585,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          6100005
+        ],
+        "control_index": 6,
+        "parent": [
+          0.0,
+          -1.5,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -1.396263402,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          7100001
+        ],
+        "control_index": 20,
+        "parent": [
+          0.0,
+          -1.5,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -1.6,
+          0.25
+        ]
+      }
+    ],
+    "fired": 102,
+    "accepted": true,
+    "reasons": [],
+    "dev_score": [
+      1,
+      0,
+      1.0,
+      0.926666667
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      0.5,
+      0.4175
+    ],
+    "din_score": [
+      1,
+      0,
+      1.0,
+      0.928333333
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      0.666666667,
+      0.59
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "0dbdc25c70990af2e643c6dea1507132d2b6980172847210e09d448b304b0bbf",
+    "source": "e1_route_arc:occluded_cue",
+    "dev": "dev:S1_occlusion_slip",
+    "din": "din:cum_S1_occlusion_slip",
+    "changes": [
+      {
+        "episode": [
+          "hard60",
+          "dense_occlusion",
+          6100000
+        ],
+        "control_index": 4,
+        "parent": [
+          0.65,
+          -0.256568772,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.205255018,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "hard60",
+          "dense_occlusion",
+          6100002
+        ],
+        "control_index": 4,
+        "parent": [
+          0.65,
+          -0.256568772,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.205255018,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "hard60",
+          "dense_occlusion",
+          6100004
+        ],
+        "control_index": 4,
+        "parent": [
+          0.65,
+          -0.256568772,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.205255018,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "hard60",
+          "dense_occlusion",
+          7100000
+        ],
+        "control_index": 4,
+        "parent": [
+          0.65,
+          -0.256568772,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.205255018,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "hard60",
+          "dense_occlusion",
+          7100002
+        ],
+        "control_index": 4,
+        "parent": [
+          0.65,
+          -0.256568772,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.205255018,
+          0.25
+        ]
+      }
+    ],
+    "fired": 73,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      1.0,
+      0.9275
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      1.0,
+      0.926666667
+    ],
+    "din_score": [
+      1,
+      0,
+      1.0,
+      0.93
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      1.0,
+      0.928333333
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "a66118a68b7315676fba3f31077f30e8f46b7e44fc6132c2264a9ecfadaded25",
+    "source": "e1_ext_survey:occluded_cue",
+    "dev": "dev:S1_occlusion_slip",
+    "din": "din:cum_S1_occlusion_slip",
+    "changes": [
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          6100001
+        ],
+        "control_index": 18,
+        "parent": [
+          0.8,
+          0.8,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.598981031,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          6100003
+        ],
+        "control_index": 17,
+        "parent": [
+          0.8,
+          -0.8,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.598981031,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          6100005
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          7100001
+        ],
+        "control_index": 20,
+        "parent": [
+          0.8,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.540503406,
+          0.25
+        ]
+      }
+    ],
+    "fired": 92,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      0.833333333,
+      0.7575
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      1.0,
+      0.926666667
+    ],
+    "din_score": [
+      1,
+      0,
+      1.0,
+      0.928333333
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      1.0,
+      0.928333333
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "23a1342a7787d66afed998471cbfa2e24437b8d409742ce721d1e6d7cf9d2310",
+    "source": "e1_ext_survey:contact_loss_seen",
+    "dev": "dev:S1_occlusion_slip",
+    "din": "din:cum_S1_occlusion_slip",
+    "changes": [
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          6100001
+        ],
+        "control_index": 18,
+        "parent": [
+          0.8,
+          0.8,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.598981031,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          6100003
+        ],
+        "control_index": 17,
+        "parent": [
+          0.8,
+          -0.8,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.598981031,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          6100005
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          7100001
+        ],
+        "control_index": 20,
+        "parent": [
+          0.8,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.540503406,
+          0.25
+        ]
+      }
+    ],
+    "fired": 120,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      0.833333333,
+      0.756666667
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      1.0,
+      0.926666667
+    ],
+    "din_score": [
+      1,
+      0,
+      1.0,
+      0.926666667
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      1.0,
+      0.928333333
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "0699296a4e7adc8e7fa680e2cf995dc0a7a630593b5456c8328a78bd6f3e260e",
+    "source": "e1_route_arc:recovery_mode",
+    "dev": "dev:S2_corridor_overhead",
+    "din": "din:cum_S2_corridor_overhead",
+    "changes": [],
+    "fired": 70,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain",
+      "mechanism_untriggered_or_noop"
+    ],
+    "dev_score": [
+      1,
+      0,
+      1.0,
+      0.9275
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      1.0,
+      0.9275
+    ],
+    "din_score": [
+      1,
+      0,
+      1.0,
+      0.929166667
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      1.0,
+      0.929166667
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "a963260e36e8c587242b86214efd97d4fe2d0c6afc83418c590e116ddeeecfc4",
+    "source": "e1_ext_survey:recovery_mode",
+    "dev": "dev:S2_corridor_overhead",
+    "din": "din:cum_S2_corridor_overhead",
+    "changes": [
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          6100101
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          6100102
+        ],
+        "control_index": 4,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          6100104
+        ],
+        "control_index": 20,
+        "parent": [
+          0.8,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.546453818,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          6100105
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      }
+    ],
+    "fired": 73,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      1.0,
+      0.923333333
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      1.0,
+      0.9275
+    ],
+    "din_score": [
+      1,
+      0,
+      1.0,
+      0.929166667
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      1.0,
+      0.929166667
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "951b722fb765e3d73b6bb51df05002f90f8bb79ccd1fff1ba8e6c67308dafb82",
+    "source": "e1_survey_bypass:contact_loss_seen",
+    "dev": "dev:S2_corridor_overhead",
+    "din": "din:cum_S2_corridor_overhead",
+    "changes": [
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          6100101
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          6100102
+        ],
+        "control_index": 4,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          6100104
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          -0.531171596,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.484868613,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          6100105
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          7100001
+        ],
+        "control_index": 20,
+        "parent": [
+          0.8,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.540503406,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          7100101
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          -0.531171596,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.484868613,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          7100102
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          -0.531171596,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.484868613,
+          0.25
+        ]
+      }
+    ],
+    "fired": 600,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      0.833333333,
+      0.750833333
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      1.0,
+      0.9275
+    ],
+    "din_score": [
+      1,
+      0,
+      1.0,
+      0.925
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      1.0,
+      0.929166667
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "b66687fcca3afdd63353be1f3282f74e35763ca69f71efcd2ac5691d986ee14b",
+    "source": "e1_route_arc:occluded_cue",
+    "dev": "dev:S2_corridor_overhead",
+    "din": "din:cum_S2_corridor_overhead",
+    "changes": [
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          6100100
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          -2.4,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          6100101
+        ],
+        "control_index": 11,
+        "parent": [
+          0.8,
+          0.8,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          1.5,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          6100102
+        ],
+        "control_index": 9,
+        "parent": [
+          0.8,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          1.5,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          6100103
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          2.4,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          6100104
+        ],
+        "control_index": 13,
+        "parent": [
+          0.0,
+          0.0,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.229941242,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          6100105
+        ],
+        "control_index": 11,
+        "parent": [
+          0.8,
+          0.8,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          1.5,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "hard60",
+          "dense_occlusion",
+          7100000
+        ],
+        "control_index": 4,
+        "parent": [
+          0.65,
+          -0.256568772,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.205255018,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          7100001
+        ],
+        "control_index": 24,
+        "parent": [
+          0.8,
+          0.273422722,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          0.546845444,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "hard60",
+          "dense_occlusion",
+          7100002
+        ],
+        "control_index": 4,
+        "parent": [
+          0.65,
+          -0.256568772,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.205255018,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          7100100
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          2.4,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          7100101
+        ],
+        "control_index": 9,
+        "parent": [
+          0.8,
+          0.566465211,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          1.132930422,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          7100102
+        ],
+        "control_index": 10,
+        "parent": [
+          0.8,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          1.5,
+          0.25
+        ]
+      }
+    ],
+    "fired": 148,
+    "accepted": false,
+    "reasons": [
+      "D_in_regression",
+      "D_in_utility_regression",
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      0.5,
+      0.4175
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      1.0,
+      0.9275
+    ],
+    "din_score": [
+      1,
+      0,
+      0.833333333,
+      0.755
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      1.0,
+      0.929166667
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "ca58e3f2b4d82ab467c88ad2c3e89d497136b6dd611c58e087c211187097cd88",
+    "source": "e1_survey_bypass:occluded_cue",
+    "dev": "dev:S2_corridor_overhead",
+    "din": "din:cum_S2_corridor_overhead",
+    "changes": [
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          6100100
+        ],
+        "control_index": 8,
+        "parent": [
+          0.8,
+          -0.005246954,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -0.006558693,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          6100101
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -1.745329252,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          6100102
+        ],
+        "control_index": 4,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -1.745329252,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          6100103
+        ],
+        "control_index": 10,
+        "parent": [
+          0.8,
+          -0.030624777,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -0.038280971,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          6100104
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.047197551,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -1.308996939,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          6100105
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -1.745329252,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          7100001
+        ],
+        "control_index": 7,
+        "parent": [
+          0.8,
+          0.0,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          0.0,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          7100100
+        ],
+        "control_index": 8,
+        "parent": [
+          0.8,
+          -0.01697678,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -0.021220975,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          7100101
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.047197551,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -1.308996939,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          7100102
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.047197551,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -1.308996939,
+          0.25
+        ]
+      }
+    ],
+    "fired": 266,
+    "accepted": false,
+    "reasons": [
+      "D_in_regression",
+      "D_in_utility_regression",
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.250833333
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      1.0,
+      0.9275
+    ],
+    "din_score": [
+      1,
+      0,
+      0.833333333,
+      0.754166667
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      1.0,
+      0.929166667
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "941a97117ae3770eebdb1bff3416b8b80e5aa0e6a102e92c78420072d84ebb6b",
+    "source": "e1_ext_survey:occluded_cue",
+    "dev": "dev:S2_corridor_overhead",
+    "din": "din:cum_S2_corridor_overhead",
+    "changes": [
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          6100100
+        ],
+        "control_index": 8,
+        "parent": [
+          0.8,
+          -0.005246954,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -0.006558693,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          6100101
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -1.745329252,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          6100102
+        ],
+        "control_index": 4,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -1.745329252,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          6100103
+        ],
+        "control_index": 10,
+        "parent": [
+          0.8,
+          -0.030624777,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -0.038280971,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          6100104
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.047197551,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -1.308996939,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          6100105
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -1.745329252,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          7100001
+        ],
+        "control_index": 7,
+        "parent": [
+          0.8,
+          0.0,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          0.0,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          7100100
+        ],
+        "control_index": 8,
+        "parent": [
+          0.8,
+          -0.01697678,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -0.021220975,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          7100101
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.047197551,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -1.308996939,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          7100102
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.047197551,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          -1.308996939,
+          0.25
+        ]
+      }
+    ],
+    "fired": 133,
+    "accepted": false,
+    "reasons": [
+      "D_in_regression",
+      "D_in_utility_regression",
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.250833333
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      1.0,
+      0.9275
+    ],
+    "din_score": [
+      1,
+      0,
+      0.833333333,
+      0.754166667
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      1.0,
+      0.929166667
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "437eab5368c761f5205789b3d7a7aecf7a7a45a18ea4f5979a2aeb158d8fa4e7",
+    "source": "e1_route_arc:recent_blocks",
+    "dev": "dev:S3_dynamic_blackout",
+    "din": "din:cum_S3_dynamic_blackout",
+    "changes": [
+      {
+        "episode": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          6100203
+        ],
+        "control_index": 8,
+        "parent": [
+          0.15,
+          0.0,
+          0.25
+        ],
+        "candidate": [
+          0.25,
+          0.8,
+          0.25
+        ]
+      }
+    ],
+    "fired": 24,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      -1,
+      0.833333333,
+      0.7675
+    ],
+    "prior_dev_score": [
+      1,
+      -1,
+      0.833333333,
+      0.766666667
+    ],
+    "din_score": [
+      1,
+      0,
+      0.777777778,
+      0.703333333
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      0.777777778,
+      0.703333333
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "b5a58a14c311a79d5561b2d7d66ceb7c782b0e1e04575a20b744752f514fb082",
+    "source": "e1_survey_bypass:recent_blocks",
+    "dev": "dev:S3_dynamic_blackout",
+    "din": "din:cum_S3_dynamic_blackout",
+    "changes": [],
+    "fired": 48,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain",
+      "mechanism_untriggered_or_noop"
+    ],
+    "dev_score": [
+      1,
+      -1,
+      0.833333333,
+      0.766666667
+    ],
+    "prior_dev_score": [
+      1,
+      -1,
+      0.833333333,
+      0.766666667
+    ],
+    "din_score": [
+      1,
+      0,
+      0.777777778,
+      0.703333333
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      0.777777778,
+      0.703333333
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "ed7135a7196b4e69d040b35c48e394e901955346c06a48227d61c1ec46a36fef",
+    "source": "cegis_minimal_shield:blackout_active",
+    "dev": "dev:S3_dynamic_blackout",
+    "din": "din:cum_S3_dynamic_blackout",
+    "changes": [
+      {
+        "episode": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          6100201
+        ],
+        "control_index": 2,
+        "parent": [
+          1.45,
+          1.396498288,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          1.396498288,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          6100202
+        ],
+        "control_index": 17,
+        "parent": [
+          0.25,
+          0.304845305,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          0.304845305,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          6100204
+        ],
+        "control_index": 11,
+        "parent": [
+          1.45,
+          0.208807569,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.167046055,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          6100205
+        ],
+        "control_index": 17,
+        "parent": [
+          0.8,
+          -0.698131701,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          0.0,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          7100102
+        ],
+        "control_index": 17,
+        "parent": [
+          0.8,
+          -0.885318593,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          0.0,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          7100201
+        ],
+        "control_index": 12,
+        "parent": [
+          0.0,
+          2.251705384,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          7100202
+        ],
+        "control_index": 28,
+        "parent": [
+          0.0,
+          -0.641749152,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          0.0,
+          0.25
+        ]
+      }
+    ],
+    "fired": 441,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      -1,
+      0.666666667,
+      0.595833333
+    ],
+    "prior_dev_score": [
+      1,
+      -1,
+      0.833333333,
+      0.766666667
+    ],
+    "din_score": [
+      1,
+      0,
+      0.888888889,
+      0.811666667
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      0.777777778,
+      0.703333333
+    ]
+  },
+  {
+    "parent": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "candidate": "10091eacacc0cd680fa18b5478114a9a92a986b57c159688b366c39eedb73524",
+    "source": "e1_route_arc:noisy_scan",
+    "dev": "dev:S3_dynamic_blackout",
+    "din": "din:cum_S3_dynamic_blackout",
+    "changes": [
+      {
+        "episode": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          6100200
+        ],
+        "control_index": 0,
+        "parent": [
+          1.45,
+          -1.745329252,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          6100203
+        ],
+        "control_index": 1,
+        "parent": [
+          1.45,
+          1.021789798,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.817431839,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          7100100
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          2.4,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          7100200
+        ],
+        "control_index": 0,
+        "parent": [
+          1.45,
+          1.308996939,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          1.047197551,
+          0.25
+        ]
+      }
+    ],
+    "fired": 157,
+    "accepted": true,
+    "reasons": [],
+    "dev_score": [
+      1,
+      0,
+      0.833333333,
+      0.763333333
+    ],
+    "prior_dev_score": [
+      1,
+      -1,
+      0.833333333,
+      0.766666667
+    ],
+    "din_score": [
+      1,
+      0,
+      0.777777778,
+      0.698333333
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      0.777777778,
+      0.703333333
+    ]
+  },
+  {
+    "parent": "10091eacacc0cd680fa18b5478114a9a92a986b57c159688b366c39eedb73524",
+    "candidate": "41cfee7f6b2aa631789db0e5d09f1c615c18a1d0819f417e201702af8e7a2e38",
+    "source": "e1_survey_bypass:contact_loss_seen",
+    "dev": "dev:S4_coupled_gauntlet",
+    "din": "din:cum_S4_coupled_gauntlet",
+    "changes": [
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100301
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          -0.531171596,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.484868613,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100303
+        ],
+        "control_index": 4,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100305
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          0.531171596,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.484868613,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          7100001
+        ],
+        "control_index": 20,
+        "parent": [
+          0.8,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.540503406,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          7100101
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          -0.531171596,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.484868613,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          7100102
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          -0.531171596,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.484868613,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          7100202
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          1.006696086,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          7100301
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      }
+    ],
+    "fired": 954,
+    "accepted": false,
+    "reasons": [
+      "D_in_regression",
+      "D_in_utility_regression",
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.250833333
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.25
+    ],
+    "din_score": [
+      1,
+      0,
+      0.583333333,
+      0.504166667
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      0.666666667,
+      0.589583333
+    ]
+  },
+  {
+    "parent": "10091eacacc0cd680fa18b5478114a9a92a986b57c159688b366c39eedb73524",
+    "candidate": "d31d6a7d2843a63919d454db0c479bf83a23cc02fdccc30e211b1baee2696a8d",
+    "source": "e1_ext_survey:contact_loss_seen",
+    "dev": "dev:S4_coupled_gauntlet",
+    "din": "din:cum_S4_coupled_gauntlet",
+    "changes": [
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100301
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          -0.531171596,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.484868613,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100303
+        ],
+        "control_index": 4,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100305
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          0.531171596,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.484868613,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          7100001
+        ],
+        "control_index": 20,
+        "parent": [
+          0.8,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.540503406,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          7100101
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          -0.531171596,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.484868613,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          7100102
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          -0.531171596,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.484868613,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          7100202
+        ],
+        "control_index": 6,
+        "parent": [
+          0.8,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          1.006696086,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          7100301
+        ],
+        "control_index": 5,
+        "parent": [
+          0.8,
+          -1.396263402,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      }
+    ],
+    "fired": 477,
+    "accepted": false,
+    "reasons": [
+      "D_in_regression",
+      "D_in_utility_regression",
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.250833333
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.25
+    ],
+    "din_score": [
+      1,
+      0,
+      0.583333333,
+      0.504166667
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      0.666666667,
+      0.589583333
+    ]
+  },
+  {
+    "parent": "10091eacacc0cd680fa18b5478114a9a92a986b57c159688b366c39eedb73524",
+    "candidate": "89b246e2ba6db0cb6a35d11283212845ec93587c53528933ea79859c90a8710f",
+    "source": "cegis_minimal_shield:blackout_active",
+    "dev": "dev:S4_coupled_gauntlet",
+    "din": "din:cum_S4_coupled_gauntlet",
+    "changes": [
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          6100300
+        ],
+        "control_index": 18,
+        "parent": [
+          0.0,
+          0.03719986,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          0.0,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100301
+        ],
+        "control_index": 16,
+        "parent": [
+          0.8,
+          1.047197551,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.0,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100303
+        ],
+        "control_index": 17,
+        "parent": [
+          0.25,
+          -0.445501781,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          0.0,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          6100304
+        ],
+        "control_index": 11,
+        "parent": [
+          0.8,
+          -0.8,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100305
+        ],
+        "control_index": 21,
+        "parent": [
+          0.8,
+          0.965610833,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          0.0,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          7100102
+        ],
+        "control_index": 17,
+        "parent": [
+          0.8,
+          -0.885318593,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          0.0,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          7100201
+        ],
+        "control_index": 12,
+        "parent": [
+          0.0,
+          2.251705384,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          7100202
+        ],
+        "control_index": 28,
+        "parent": [
+          0.0,
+          -0.641749152,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          0.0,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          7100300
+        ],
+        "control_index": 20,
+        "parent": [
+          0.8,
+          0.34906585,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          7100301
+        ],
+        "control_index": 18,
+        "parent": [
+          0.8,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -0.0,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          7100302
+        ],
+        "control_index": 20,
+        "parent": [
+          0.8,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.25,
+          -0.916263402,
+          0.25
+        ]
+      }
+    ],
+    "fired": 885,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.24
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.25
+    ],
+    "din_score": [
+      1,
+      0,
+      0.75,
+      0.665833333
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      0.666666667,
+      0.589583333
+    ]
+  },
+  {
+    "parent": "10091eacacc0cd680fa18b5478114a9a92a986b57c159688b366c39eedb73524",
+    "candidate": "1baf1f9bf1bf2992dd6f6e217af64e70a53d72643bf06b785c3ab6b4758554e1",
+    "source": "cegis_conservative_shield:blackout_active+open_corridor",
+    "dev": "dev:S4_coupled_gauntlet",
+    "din": "din:cum_S4_coupled_gauntlet",
+    "changes": [
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          6100300
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          2.181661565,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          6100302
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -2.4,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          6100304
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -2.181661565,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          7100100
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          2.4,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          7100200
+        ],
+        "control_index": 0,
+        "parent": [
+          0.8,
+          1.047197551,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          1.308996939,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          7100201
+        ],
+        "control_index": 12,
+        "parent": [
+          0.0,
+          2.251705384,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          7100302
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          2.4,
+          0.25
+        ]
+      }
+    ],
+    "fired": 904,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.248333333
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.25
+    ],
+    "din_score": [
+      1,
+      0,
+      0.75,
+      0.676666667
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      0.666666667,
+      0.589583333
+    ]
+  },
+  {
+    "parent": "10091eacacc0cd680fa18b5478114a9a92a986b57c159688b366c39eedb73524",
+    "candidate": "1dd6096ca5e4599dd1ceff117e1bb575771e8858b725e0cc8346b3c472894d6c",
+    "source": "e1_survey_bypass:noisy_scan",
+    "dev": "dev:S4_coupled_gauntlet",
+    "din": "din:cum_S4_coupled_gauntlet",
+    "changes": [
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          6100300
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          2.181661565,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100301
+        ],
+        "control_index": 14,
+        "parent": [
+          0.8,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          6100302
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -2.4,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100303
+        ],
+        "control_index": 15,
+        "parent": [
+          0.8,
+          0.53858059,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.504618369,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          6100304
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -2.181661565,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100305
+        ],
+        "control_index": 15,
+        "parent": [
+          0.8,
+          0.053355929,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.051282021,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          7100100
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          2.4,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          7100101
+        ],
+        "control_index": 12,
+        "parent": [
+          0.8,
+          0.034397996,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.033060901,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          7100200
+        ],
+        "control_index": 0,
+        "parent": [
+          0.8,
+          1.047197551,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          1.308996939,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          7100301
+        ],
+        "control_index": 15,
+        "parent": [
+          0.8,
+          -0.117390744,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.112829373,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          7100302
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          2.4,
+          0.25
+        ]
+      }
+    ],
+    "fired": 690,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.248333333
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.25
+    ],
+    "din_score": [
+      1,
+      0,
+      0.666666667,
+      0.590833333
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      0.666666667,
+      0.589583333
+    ]
+  },
+  {
+    "parent": "10091eacacc0cd680fa18b5478114a9a92a986b57c159688b366c39eedb73524",
+    "candidate": "5a9fb4394e5fcad8db241feeac01ac19ed49efe3609d144f5964a657b244ff1e",
+    "source": "e1_ext_survey:noisy_scan",
+    "dev": "dev:S4_coupled_gauntlet",
+    "din": "din:cum_S4_coupled_gauntlet",
+    "changes": [
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          6100300
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          2.181661565,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100301
+        ],
+        "control_index": 14,
+        "parent": [
+          0.8,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -1.6,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          6100302
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -2.4,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100303
+        ],
+        "control_index": 15,
+        "parent": [
+          0.8,
+          0.53858059,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.504618369,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          6100304
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          -1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          -2.181661565,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          6100305
+        ],
+        "control_index": 15,
+        "parent": [
+          0.8,
+          0.053355929,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.051282021,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          7100100
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          2.4,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          7100101
+        ],
+        "control_index": 12,
+        "parent": [
+          0.8,
+          0.034397996,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.033060901,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          7100200
+        ],
+        "control_index": 0,
+        "parent": [
+          0.8,
+          1.047197551,
+          0.25
+        ],
+        "candidate": [
+          1.45,
+          1.308996939,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          7100301
+        ],
+        "control_index": 15,
+        "parent": [
+          0.8,
+          -0.117390744,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          -0.112829373,
+          0.25
+        ]
+      },
+      {
+        "episode": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          7100302
+        ],
+        "control_index": 0,
+        "parent": [
+          0.0,
+          1.6,
+          0.25
+        ],
+        "candidate": [
+          0.0,
+          2.4,
+          0.25
+        ]
+      }
+    ],
+    "fired": 345,
+    "accepted": false,
+    "reasons": [
+      "D_dev_no_nav_or_safety_gain"
+    ],
+    "dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.248333333
+    ],
+    "prior_dev_score": [
+      1,
+      0,
+      0.333333333,
+      0.25
+    ],
+    "din_score": [
+      1,
+      0,
+      0.666666667,
+      0.590833333
+    ],
+    "prior_din_score": [
+      1,
+      0,
+      0.666666667,
+      0.589583333
+    ]
+  }
+]

@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><title>Harness 首轮实时接入回环</title><style>body{font:18px/1.7 system-ui;max-width:1100px;padding:25px;margin:auto;background:#111923;color:#e6eef7}a{color:#70d6c2}section{background:#1a2836;padding:20px;margin:20px 0;border-radius:12px}.frames{display:flex;gap:20px}figure{margin:0;flex:1}img{width:100%}pre{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}@media(max-width:700px){.frames{display:block}}</style><h1>首轮实时接入回环</h1><section><p>首轮实时软件回环通过：RGB-D → Harness 决策 → 校验 → 新帧反馈入库。输入帧龄 0.82s，总用时 9.34s，深度查询 7/9 有效；0 条底盘指令。</p><p>手动轨迹证据已进入实际 Harness。外参记录恒定，缺少同步底盘/相机运动约束；完整附件轮廓仍未观测。模型返回 request_stop，自动绕椅尚未放行。输入和反馈 RGB、对齐深度、哈希已归档。</p><p>回环类型：真实传感器 + 实际 Harness + 软件动作反馈。没有物理动作，也没有导航成功声明。</p></section><section><div class="frames"><figure><img src="manual_loop_input.jpg"><figcaption>输入帧 21996</figcaption></figure><figure><img src="manual_loop_feedback.jpg"><figcaption>反馈帧 22074，时间前进 7.61 秒</figcaption></figure></div></section><section><h2>外参与碰撞轮廓</h2><p>已解析 16962 行手动轨迹日志并核查两机现存记录。只有单侧 LIO 轨迹；缺少同一时段底盘/相机运动配对，不能解传感器到机身的手眼标定。日志中雷达—IMU 参数变化为零，没有将固定配置误判为标定结果。</p><p>保留原厂 9 个碰撞体的保守包络和机身相机局部地面证据。一次手动通过，没有对应障碍地图和完整自体观测，不能确定线缆伸出量或安全通道宽度；没有缩小轮廓或清除阻塞。</p><p>新增每轮前后 RGB-D 原始归档。后续自动求解需要配对运动观测、当前机身/附件几何及障碍坐标对应；本轮未要求手量或移动机器人。</p></section><section><h2>运行验收</h2><p>13 项回归测试在本机和 Jetson 均通过；新增新帧反馈检查及重复帧拒绝。重载只读 RPC 工作进程后，第一次连接清理旧套接字，第二次完成实际回环；传感器和控制服务没有重启。</p><pre>{
+  &quot;input_frame&quot;: {
+    &quot;sequence&quot;: 21996,
+    &quot;timestamp&quot;: 1792988263.999373,
+    &quot;sensor_timestamp_ms&quot;: 1792988263999.373,
+    &quot;sha256&quot;: &quot;c7b437ca4641702e8f5da67db2242f50f4e8a24fb0a7919c765ed254aacd81fd&quot;
+  },
+  &quot;feedback_frame&quot;: {
+    &quot;sequence&quot;: 22074,
+    &quot;timestamp&quot;: 1792988271.6051722,
+    &quot;sensor_timestamp_ms&quot;: 1792988271605.172,
+    &quot;sha256&quot;: &quot;d33fccf6c8ff7c4f2a01357ca92a3737a0d0d4f6cf7fa081f51814f724b4fcb8&quot;
+  },
+  &quot;frame_delta_s&quot;: 7.605799198150635,
+  &quot;source_age_s&quot;: 0.8182604312896729,
+  &quot;loop_seconds&quot;: 9.344,
+  &quot;cloud_seconds&quot;: 7.297,
+  &quot;depth_queries_ok&quot;: 7,
+  &quot;feedback_recorded&quot;: true,
+  &quot;memory&quot;: {
+    &quot;evidence&quot;: 9,
+    &quot;reflections&quot;: 2,
+    &quot;progress&quot;: 0,
+    &quot;graph_nodes&quot;: 0
+  },
+  &quot;mode&quot;: &quot;DAMPING&quot;,
+  &quot;motion_commands&quot;: 0,
+  &quot;action&quot;: {
+    &quot;tool&quot;: &quot;request_stop&quot;,
+    &quot;args&quot;: {
+      &quot;reason&quot;: &quot;obstacle_blocking&quot;
+    }
+  },
+  &quot;blocking_reasons&quot;: [
+    &quot;user_software_only&quot;,
+    &quot;motion_executor_absent&quot;,
+    &quot;walking_mode_not_confirmed&quot;,
+    &quot;base_frame_odometry_unverified&quot;,
+    &quot;calibrated_collision_gate_unavailable&quot;,
+    &quot;corridor_blocked_or_unknown&quot;,
+    &quot;camera_mount_calibration_unverified&quot;,
+    &quot;lidar_mount_calibration_unverified&quot;,
+    &quot;installed_accessories_geometry_unverified&quot;,
+    &quot;calibrated_obstacle_projection_unavailable&quot;,
+    &quot;requested_path_not_validated&quot;,
+    &quot;damping_requires_stationary_support&quot;
+  ]
+}</pre><a href="/tron1b/manual_run_report.html">手动轨迹记录</a> · <a href="/tron1b/auto_geometry_report.html">此前几何核查</a></section>

@@ -1,0 +1,556 @@
+<!doctype html><meta charset="utf-8"><title>静止自动几何核查</title><style>body{font:17px/1.7 system-ui;max-width:1050px;margin:36px auto;padding:20px;background:#111923;color:#e7edf5}img{width:100%}a{color:#70d6c2}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}</style><h1>双相机与雷达 · 静止自动估计</h1><p>2026-10-26 · WF_TRON1A_077 · 无手量 · 运动指令 0 · 没有发布安装 TF</p><p>机身相机已用于近地几何：8帧离地高度 27.23–27.27 cm，留出数据平面残差约 2.5 mm；这是局部平面重复性，不是安装精度保证。</p><p>前视地面拟合未通过，未应用其外参。红椅颜色区域中约 38% 像素满足多帧稳定条件；左侧完整净空仍未知。原厂全姿态包络半径 1.100 m 已复核，附件及线缆仍未知。0 条运动命令。</p><p>近地平面：8 帧；高度极差 0.45 mm；法向最大变化 0.12°。以上为本次静止样本重复性，不是绝对精度。</p><h2>实装外参</h2><p>机身 camera0 的地面法向可稳定估计倾角与相机离地高度。与原厂注释安装候选的重力方向相差约 0.89°，但依赖底盘水平及坐标帧对应假设，不能据此确认平移或完整安装外参。前视相机地面留出支持率约 25%，雷达低处回波对应关系不明确，未接受跨传感器地面标定。</p><h2>碰撞轮廓与左侧净空</h2><p>已复核主控当前 URDF 哈希与 9 个碰撞体模型。机身相机可观察一部分轮子，但看不到完整机身、背部附件和线缆。未知部分不填成零；DAMPING 的静止外形不能代表 WALK 的摆动空间。</p><p>中央红椅可见稳定表面光轴深度的 5–95 分位约 1.15–1.58 m。可见表面不是完整椅子边界；栏杆间隙、灰椅、近地遮挡及基准未关联，使左侧安全净宽仍不能确定。未输出横移指令。</p><details><summary>原始估计与验证数据</summary><pre>{
+  &quot;motion_commands&quot;: 0,
+  &quot;runtime_transforms_applied&quot;: false,
+  &quot;capture_frames&quot;: 12,
+  &quot;unique_source_frames&quot;: 12,
+  &quot;camera_floor_candidate&quot;: {
+    &quot;normal&quot;: [
+      -0.07270620740072187,
+      -0.9964820306838478,
+      0.04168176975127713
+    ],
+    &quot;offset_m&quot;: 0.7430544221543138,
+    &quot;inliers&quot;: 914,
+    &quot;sample_count&quot;: 4138,
+    &quot;rms_m&quot;: 0.01996125683649817,
+    &quot;center&quot;: [
+      0.4750885596548372,
+      0.8336140045712951,
+      2.9362359208664173
+    ]
+  },
+  &quot;lidar_floor_candidate&quot;: {
+    &quot;normal&quot;: [
+      -0.016920769098975056,
+      0.009864039680107128,
+      0.9998081757488727
+    ],
+    &quot;offset_m&quot;: 0.10823191700904221,
+    &quot;inliers&quot;: 1122,
+    &quot;sample_count&quot;: 3168,
+    &quot;rms_m&quot;: 0.014463473065904852,
+    &quot;center&quot;: [
+      0.04736363314073068,
+      -0.13634759082322784,
+      -0.10482976841947825
+    ]
+  },
+  &quot;lidar_planes&quot;: [
+    {
+      &quot;normal&quot;: [
+        0.012839804455356608,
+        0.9998209485156062,
+        -0.01390001190294754
+      ],
+      &quot;offset_m&quot;: 1.3909316998990051,
+      &quot;inliers&quot;: 5839,
+      &quot;sample_count&quot;: 14000,
+      &quot;rms_m&quot;: 0.008996464883332595,
+      &quot;center&quot;: [
+        0.18373060496205373,
+        -1.3840962487309125,
+        0.6793045043469962
+      ]
+    },
+    {
+      &quot;normal&quot;: [
+        -0.008426951881038676,
+        -0.9999644746580102,
+        0.00018948330861812135
+      ],
+      &quot;offset_m&quot;: 1.0644811843408228,
+      &quot;inliers&quot;: 3970,
+      &quot;sample_count&quot;: 14000,
+      &quot;rms_m&quot;: 0.0077441556724675955,
+      &quot;center&quot;: [
+        -0.11894609579627029,
+        1.065552898438211,
+        0.4788249372319912
+      ]
+    },
+    {
+      &quot;normal&quot;: [
+        0.01778048981557011,
+        -0.014474045708723016,
+        -0.9997371435446121
+      ],
+      &quot;offset_m&quot;: 1.9511471933602085,
+      &quot;inliers&quot;: 4675,
+      &quot;sample_count&quot;: 14000,
+      &quot;rms_m&quot;: 0.007204928769282347,
+      &quot;center&quot;: [
+        1.402425883657792,
+        0.1484228878541984,
+        1.974461177147646
+      ]
+    },
+    {
+      &quot;normal&quot;: [
+        -0.025179003053517557,
+        -0.03927706564326397,
+        -0.9989110720778331
+      ],
+      &quot;offset_m&quot;: 0.10342739354069008,
+      &quot;inliers&quot;: 3719,
+      &quot;sample_count&quot;: 11586,
+      &quot;rms_m&quot;: 0.015505321128238398,
+      &quot;center&quot;: [
+        0.15359478258848608,
+        0.19422774946498758,
+        0.09223716068573638
+      ]
+    },
+    {
+      &quot;normal&quot;: [
+        -0.011912507190160293,
+        -0.9998540494046073,
+        0.012246308082575319
+      ],
+      &quot;offset_m&quot;: 1.8134790353963643,
+      &quot;inliers&quot;: 2137,
+      &quot;sample_count&quot;: 7552,
+      &quot;rms_m&quot;: 0.012438349412047005,
+      &quot;center&quot;: [
+        0.5550683219967236,
+        1.8191726725403818,
+        0.9898114180673157
+      ]
+    },
+    {
+      &quot;normal&quot;: [
+        -0.012830579546747278,
+        -0.9999159599979844,
+        -0.001857194067173884
+      ],
+      &quot;offset_m&quot;: 1.5636232879628365,
+      &quot;inliers&quot;: 1243,
+      &quot;sample_count&quot;: 5148,
+      &quot;rms_m&quot;: 0.011178656927333507,
+      &quot;center&quot;: [
+        0.17704746326130433,
+        1.561398230726836,
+        0.03081335472338252
+      ]
+    }
+  ],
+  &quot;camera_planes&quot;: [
+    {
+      &quot;normal&quot;: [
+        0.3552940659681573,
+        -0.856653263286334,
+        -0.37404720716600615
+      ],
+      &quot;offset_m&quot;: 0.7689732689492794,
+      &quot;inliers&quot;: 1345,
+      &quot;sample_count&quot;: 14000,
+      &quot;rms_m&quot;: 0.019567878664565275,
+      &quot;center&quot;: [
+        -0.0430687525750053,
+        -0.02249882206132145,
+        2.0663662675588106
+      ]
+    },
+    {
+      &quot;normal&quot;: [
+        0.997347141476637,
+        -0.016094294643610382,
+        0.07099051393183324
+      ],
+      &quot;offset_m&quot;: 1.3244928218432317,
+      &quot;inliers&quot;: 1383,
+      &quot;sample_count&quot;: 14000,
+      &quot;rms_m&quot;: 0.019573597430797784,
+      &quot;center&quot;: [
+        -1.652860952760661,
+        -0.0754339815729028,
+        4.564385959400444
+      ]
+    },
+    {
+      &quot;normal&quot;: [
+        -0.9982372899326981,
+        -0.05348098004154257,
+        0.02573126039700125
+      ],
+      &quot;offset_m&quot;: 1.4609280324782818,
+      &quot;inliers&quot;: 1608,
+      &quot;sample_count&quot;: 14000,
+      &quot;rms_m&quot;: 0.019336737937585342,
+      &quot;center&quot;: [
+        1.5991675879847922,
+        -0.4799180279818148,
+        4.312197348223397
+      ]
+    },
+    {
+      &quot;normal&quot;: [
+        -0.6540783461097683,
+        -0.5519903780016803,
+        -0.5171925557699685
+      ],
+      &quot;offset_m&quot;: 0.8882729960687735,
+      &quot;inliers&quot;: 1167,
+      &quot;sample_count&quot;: 14000,
+      &quot;rms_m&quot;: 0.01650390409955168,
+      &quot;center&quot;: [
+        -0.1875208340517542,
+        0.0719111607060272,
+        1.8760215106333231
+      ]
+    },
+    {
+      &quot;normal&quot;: [
+        0.07219975011311132,
+        -0.9957406734828304,
+        -0.05733853203181616
+      ],
+      &quot;offset_m&quot;: 0.8531622241416648,
+      &quot;inliers&quot;: 1181,
+      &quot;sample_count&quot;: 14000,
+      &quot;rms_m&quot;: 0.01792244248525567,
+      &quot;center&quot;: [
+        0.15301164231903022,
+        0.7221752836050568,
+        2.5043684563124007
+      ]
+    },
+    {
+      &quot;normal&quot;: [
+        0.9942354002408598,
+        -0.10591324540317854,
+        0.01668392507965214
+      ],
+      &quot;offset_m&quot;: 1.6097505071812184,
+      &quot;inliers&quot;: 1091,
+      &quot;sample_count&quot;: 14000,
+      &quot;rms_m&quot;: 0.01912683026051715,
+      &quot;center&quot;: [
+        -1.788222035164855,
+        -0.8388668604439308,
+        4.726871012111633
+      ]
+    }
+  ],
+  &quot;imu_up_assuming_published_imu_lidar_rotation_identity&quot;: [
+    -0.01455508706816149,
+    0.005110051411133854,
+    0.9998810113283549
+  ],
+  &quot;camera_floor_holdout&quot;: {
+    &quot;points&quot;: 4151,
+    &quot;within_5cm_ratio&quot;: 0.25102384967477714,
+    &quot;within_5cm_rms_m&quot;: 0.02488757631703506,
+    &quot;median_abs_m&quot;: 0.1712909499099322
+  },
+  &quot;lidar_floor_holdout&quot;: {
+    &quot;points&quot;: 2970,
+    &quot;within_5cm_ratio&quot;: 0.5498316498316498,
+    &quot;within_5cm_rms_m&quot;: 0.02413505635157015,
+    &quot;median_abs_m&quot;: 0.041164132028214256
+  },
+  &quot;camera_floor_tilt_deg_from_optical_up&quot;: 4.807408816441594,
+  &quot;camera_minus_lidar_height_candidate_m&quot;: 0.6348225051452716,
+  &quot;extrinsics_observability&quot;: {
+    &quot;floor_constraint_dof&quot;: 3,
+    &quot;unresolved&quot;: [
+      &quot;yaw_about_ground_normal&quot;,
+      &quot;two_translations_parallel_to_ground&quot;,
+      &quot;sensor_to_base_link_registration&quot;
+    ],
+    &quot;full_extrinsic_solved&quot;: false,
+    &quot;reason&quot;: &quot;one common ground plane constrains only normal orientation and normal translation; wall identities and body mounting are unverified&quot;,
+    &quot;actual_accepted_cross_sensor_constraints&quot;: 0
+  },
+  &quot;chair_visible_surface&quot;: {
+    &quot;method&quot;: &quot;RGB red-color mask inside inspected central-chair region; not complete semantic geometry&quot;,
+    &quot;mask_pixels&quot;: 49534,
+    &quot;stable_pixels&quot;: 18893,
+    &quot;stable_ratio&quot;: 0.38141478580369037,
+    &quot;z_quantiles_m&quot;: [
+      1.152500033378601,
+      1.2935000658035278,
+      1.5760000944137573
+    ],
+    &quot;x_range_m&quot;: [
+      -0.3086015076968239,
+      0.22237904261165772
+    ],
+    &quot;complete_boundary&quot;: false
+  },
+  &quot;clearance&quot;: {
+    &quot;certified&quot;: false,
+    &quot;minimum_safe_left_offset_m&quot;: null,
+    &quot;reason&quot;: [
+      &quot;red_chair_legs_and_occluded_surfaces_not_complete&quot;,
+      &quot;railing_gaps_return_background&quot;,
+      &quot;grey_chair_behind_left&quot;,
+      &quot;unverified_base_extrinsic_and_accessories&quot;
+    ],
+    &quot;camera_image_left_is_not_certified_robot_left&quot;: true
+  },
+  &quot;collision&quot;: {
+    &quot;factory_all_pose_bound_radius_m&quot;: 1.0998092197949325,
+    &quot;factory_model_only&quot;: true,
+    &quot;installed_accessory_extent_m&quot;: null,
+    &quot;full_collision_envelope_verified&quot;: false,
+    &quot;reason&quot;: &quot;onboard sensors do not establish complete self-geometry; missing accessories remain unknown, not zero&quot;
+  },
+  &quot;body_camera_ground&quot;: {
+    &quot;serial&quot;: &quot;233622074174&quot;,
+    &quot;frame&quot;: &quot;camera0_color_optical_frame&quot;,
+    &quot;frames&quot;: 8,
+    &quot;unique_frames&quot;: 8,
+    &quot;plane&quot;: {
+      &quot;normal&quot;: [
+        0.003497171942987624,
+        -0.4855832346737508,
+        -0.8741834429867558
+      ],
+      &quot;offset_m&quot;: 0.27238610086025816,
+      &quot;inliers&quot;: 13924,
+      &quot;sample_count&quot;: 14000,
+      &quot;rms_m&quot;: 0.001693198456356771,
+      &quot;center&quot;: [
+        0.031764736217587394,
+        -0.04110340410244486,
+        0.33454798746300785
+      ]
+    },
+    &quot;heldout&quot;: {
+      &quot;points&quot;: 63511,
+      &quot;within_5cm_ratio&quot;: 0.9962998535686731,
+      &quot;within_5cm_rms_m&quot;: 0.0025376624121530517,
+      &quot;median_abs_m&quot;: 0.001067022318218258
+    },
+    &quot;per_frame_plane&quot;: [
+      {
+        &quot;normal&quot;: [
+          0.0034459767749216723,
+          -0.48614367197944486,
+          -0.8738721047375347
+        ],
+        &quot;offset_m&quot;: 0.2722891999938234,
+        &quot;inliers&quot;: 13894,
+        &quot;sample_count&quot;: 14000,
+        &quot;rms_m&quot;: 0.0017212638145846747,
+        &quot;center&quot;: [
+          0.03349409487166401,
+          -0.04336801400990185,
+          0.3358474356292975
+        ]
+      },
+      {
+        &quot;normal&quot;: [
+          0.0026974524387205403,
+          -0.484822060092017,
+          -0.8746086517971758
+        ],
+        &quot;offset_m&quot;: 0.2725941931213236,
+        &quot;inliers&quot;: 13908,
+        &quot;sample_count&quot;: 14000,
+        &quot;rms_m&quot;: 0.0016722418487029318,
+        &quot;center&quot;: [
+          0.03201167329662587,
+          -0.0409090246878105,
+          0.3344514602181861
+        ]
+      },
+      {
+        &quot;normal&quot;: [
+          0.003569409959901896,
+          -0.4848988785751207,
+          -0.8745629404846335
+        ],
+        &quot;offset_m&quot;: 0.272507045588121,
+        &quot;inliers&quot;: 13898,
+        &quot;sample_count&quot;: 14000,
+        &quot;rms_m&quot;: 0.0017042404131997313,
+        &quot;center&quot;: [
+          0.02812337833419443,
+          -0.042802944793563266,
+          0.3354390127969519
+        ]
+      },
+      {
+        &quot;normal&quot;: [
+          0.0039895017639004675,
+          -0.48530176899241134,
+          -0.8743376217963584
+        ],
+        &quot;offset_m&quot;: 0.27237413091339746,
+        &quot;inliers&quot;: 13935,
+        &quot;sample_count&quot;: 14000,
+        &quot;rms_m&quot;: 0.0016798158366751784,
+        &quot;center&quot;: [
+          0.031166437937538243,
+          -0.04033847510843008,
+          0.33405265371175835
+        ]
+      },
+      {
+        &quot;normal&quot;: [
+          0.0025059448531704804,
+          -0.48401475553356804,
+          -0.8750562477156388
+        ],
+        &quot;offset_m&quot;: 0.27273870349411916,
+        &quot;inliers&quot;: 13896,
+        &quot;sample_count&quot;: 14000,
+        &quot;rms_m&quot;: 0.00164457237099062,
+        &quot;center&quot;: [
+          0.030703283407748715,
+          -0.04208626174184917,
+          0.335048194539293
+        ]
+      },
+      {
+        &quot;normal&quot;: [
+          0.0036361512609831234,
+          -0.4848222470632725,
+          -0.874605149285394
+        ],
+        &quot;offset_m&quot;: 0.2725526479044482,
+        &quot;inliers&quot;: 13914,
+        &quot;sample_count&quot;: 14000,
+        &quot;rms_m&quot;: 0.001618782609776497,
+        &quot;center&quot;: [
+          0.03405369724943431,
+          -0.04122048608192555,
+          0.3346208071437087
+        ]
+      },
+      {
+        &quot;normal&quot;: [
+          0.0037043921342873355,
+          -0.48575625512854165,
+          -0.8740864591574511
+        ],
+        &quot;offset_m&quot;: 0.2723550431877974,
+        &quot;inliers&quot;: 13902,
+        &quot;sample_count&quot;: 14000,
+        &quot;rms_m&quot;: 0.0016788642757903155,
+        &quot;center&quot;: [
+          0.03469001278174695,
+          -0.04144773558298028,
+          0.33476899493522666
+        ]
+      },
+      {
+        &quot;normal&quot;: [
+          0.0036039165109590394,
+          -0.4857841329772594,
+          -0.8740713860625542
+        ],
+        &quot;offset_m&quot;: 0.2722952705759403,
+        &quot;inliers&quot;: 13953,
+        &quot;sample_count&quot;: 14000,
+        &quot;rms_m&quot;: 0.0017099840378374234,
+        &quot;center&quot;: [
+          0.031629751578440404,
+          -0.042707177319006535,
+          0.33539106226356996
+        ]
+      }
+    ],
+    &quot;base_extrinsic_verified&quot;: false,
+    &quot;motion_commands&quot;: 0,
+    &quot;height_range_m&quot;: [
+      0.2722891999938234,
+      0.27273870349411916
+    ],
+    &quot;normal_repeatability_max_deg&quot;: 0.11748356068611407,
+    &quot;plane_repeatable&quot;: true
+  },
+  &quot;lidar_floor_near_body_rejection_checks&quot;: {
+    &quot;0.5&quot;: {
+      &quot;points&quot;: 5902,
+      &quot;plane&quot;: {
+        &quot;normal&quot;: [
+          0.00021581165149943803,
+          -0.001146427983511512,
+          0.9999993195638733
+        ],
+        &quot;offset_m&quot;: 0.09964113570566581,
+        &quot;inliers&quot;: 2084,
+        &quot;sample_count&quot;: 5902,
+        &quot;rms_m&quot;: 0.01274760941578383,
+        &quot;center&quot;: [
+          -0.20457197610480352,
+          -0.07443617815417711,
+          -0.09976391570424507
+        ]
+      }
+    },
+    &quot;1&quot;: {
+      &quot;points&quot;: 5902,
+      &quot;plane&quot;: {
+        &quot;normal&quot;: [
+          0.0004306030401518711,
+          -0.00017194995883299848,
+          0.999999892507111
+        ],
+        &quot;offset_m&quot;: 0.10011633801537581,
+        &quot;inliers&quot;: 2107,
+        &quot;sample_count&quot;: 5902,
+        &quot;rms_m&quot;: 0.012909779028198693,
+        &quot;center&quot;: [
+          -0.20028334043264312,
+          -0.03951589719349926,
+          -0.10001281458631646
+        ]
+      }
+    },
+    &quot;2&quot;: {
+      &quot;points&quot;: 3676,
+      &quot;plane&quot;: {
+        &quot;normal&quot;: [
+          0.006516804855639392,
+          0.0032623994243503596,
+          0.9999734436496148
+        ],
+        &quot;offset_m&quot;: 0.1269172423107268,
+        &quot;inliers&quot;: 894,
+        &quot;sample_count&quot;: 3676,
+        &quot;rms_m&quot;: 0.014359473691932115,
+        &quot;center&quot;: [
+          -0.23330536984757289,
+          0.33133221662684575,
+          -0.1256991054204353
+        ]
+      }
+    }
+  },
+  &quot;camera_floor_accepted&quot;: false,
+  &quot;lidar_floor_accepted&quot;: false,
+  &quot;cross_sensor_floor_calibration_accepted&quot;: false,
+  &quot;candidate_rejection_reason&quot;: &quot;Forward-camera floor heldout support only 25%; near-lidar plane can be body self-return. Same physical ground correspondence unverified; candidate height difference not used.&quot;,
+  &quot;body_camera_factory_orientation_check&quot;: {
+    &quot;conditional_base_up&quot;: [
+      -0.0038082122812521384,
+      -0.014987179174254543,
+      0.9998804338368142
+    ],
+    &quot;angle_to_assumed_base_up_deg&quot;: 0.8860252613467409,
+    &quot;assumptions&quot;: [
+      &quot;commented d435_Link equals current camera0_link&quot;,
+      &quot;base z is aligned with ground normal&quot;
+    ],
+    &quot;installation_verified&quot;: false
+  },
+  &quot;body_visible_self_surface&quot;: {
+    &quot;method&quot;: &quot;image-left visible wheel region, &gt;2cm above fitted ground; candidate self surface only&quot;,
+    &quot;points&quot;: 57,
+    &quot;optical_aabb_min_m&quot;: [
+      -0.15106312020771084,
+      -0.01965837752212481,
+      0.20870405435562134
+    ],
+    &quot;optical_aabb_max_m&quot;: [
+      -0.12707512604111534,
+      0.03892658485206549,
+      0.29100510478019714
+    ],
+    &quot;complete_body_or_accessories&quot;: false
+  },
+  &quot;generated_at&quot;: 1792987287.7730694
+}</pre></details>

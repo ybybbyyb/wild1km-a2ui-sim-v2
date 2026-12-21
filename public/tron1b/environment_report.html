@@ -1,0 +1,317 @@
+<!doctype html><meta charset="utf-8"><title>周围环境与阻塞检查</title><style>body{font:18px/1.65 system-ui;max-width:1100px;margin:28px auto;padding:20px;background:#111c27;color:#e6eef7}section{background:#1b2c3b;border-radius:12px;padding:20px;margin:16px 0}.warn{border:2px solid #ffb76b}img{max-width:100%}.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}td{padding:12px;border-bottom:1px solid #486071;vertical-align:top}a{color:#80dcd9}pre{white-space:pre-wrap;font-size:14px}</style><h1>周围环境与阻塞检查</h1><section><h2>最后一次确认状态</h2><p>随后主控SSH连接超时，以下为最后一次被动观测，不代表此刻仍在线。</p><p>最新6秒被动核验：状态 DAMPING；机身IMU航向变化0.002°、雷达-0.006°，雷达位置变化约2mm，当前窗口接近静止。该模式切换不是本轮软件发送的；WALK零速滑动原因仍未修复，不能恢复自动行走。</p><p>覆盖采集时段的厂商日志：29882条底盘速度和29882条遥控输入均为零，没有SDK速度输入。</p></section><section class="warn"><h2>先处理零速度下的滑动</h2><p>现场确认无人操作，WALK仍滑动。70条零速度后，约6秒机身IMU变化2.48°、雷达2.09°、雷达位置变化6.7cm。此前未通过停稳检查，所有自动运动保持阻塞。</p><p>已要求现场使用实体急停并可靠支撑。未切换模式、未修改电机参数或断联保护。</p></section><section><p>被动环境检查：58组前视RGB-D、40组机身RGB-D、366012雷达点；源帧龄0.31–1.03秒，同帧深度匹配通过。视角已变为窗边栏杆及灰椅，旧红椅ROI不能复用。WALK无人操作仍滑动，70条零速度后未通过静止检查；这优先阻塞所有自动运动。</p><p>本页图片和数字来自已保存的30秒记录，非当前实时净空。机器人采集期间移动，分析按单帧进行，未把运动点云或多帧深度直接叠成静态地图。</p><img src="environment_front_annotated.jpg"><p>图中Z为相机光轴方向表面深度的5%分位数；不是最小障碍距离，也不是底盘净空。画面左不等于已标定的机器人左。</p><div class="pair"><div><img src="environment_depth.png"><p>同帧深度：灰色为未知；未知区域未填为自由空间。</p></div><div><img src="environment_body.jpg"><p>机身相机：地面观测，不能据此确定完整机身轮廓。</p></div></div></section><section><h2>阻塞逐项核验</h2><table><tr><td>源帧过期</td><td>本轮58帧均通过2.5秒门槛，实测0.31–1.03秒；这是本轮验证，不保证未来永不过期</td></tr><tr><td>RGB与深度错配</td><td>58帧的时间戳、同帧哈希和对齐标志均匹配</td></tr><tr><td>跨相机时序</td><td>17组配对保守时差≤150ms；跨主机时钟误差界约64ms，非硬件同步</td></tr><tr><td>当前环境</td><td>窗、栏杆、灰椅及近地面；玻璃/栏杆缝隙、视野外均不算已证净空</td></tr><tr><td>实装外参</td><td>仍阻塞：当前平面法向约束退化，条件比0.005；单平面不能求全外参</td></tr><tr><td>完整碰撞轮廓</td><td>仍阻塞：机身相机主要看地面，未看全支架、线缆及WALK扫掠空间</td></tr><tr><td>底盘停稳</td><td>仍阻塞：无人操作且零速度后，IMU/雷达均检测到位姿变化；现场也确认滑动</td></tr><tr><td>旋转仲裁</td><td>仍阻塞：当前厂商固件漏判纯旋转SDK活跃；已拦截自动试转</td></tr></table></section><section><h2>实际Harness软件回环</h2><p id="loop">等待本轮只读回环结果</p><p>新增滑动与固件阻塞已写入实际Harness几何审计输入；没有清除未通过的安全条件。</p></section><details><summary>完整采集分析</summary><pre>{
+  &quot;capture_counts&quot;: {
+    &quot;front_rgbd&quot;: 58,
+    &quot;body_rgbd&quot;: 40,
+    &quot;lidar_points&quot;: 366012,
+    &quot;mid_imu&quot;: 6087,
+    &quot;odometry&quot;: 288
+  },
+  &quot;capture_finished_robot_unix&quot;: 1792990378.854911,
+  &quot;capture_errors&quot;: [],
+  &quot;source_age_s&quot;: {
+    &quot;min&quot;: 0.31301307678222656,
+    &quot;max&quot;: 1.0294294357299805,
+    &quot;all_under_2_5s&quot;: true
+  },
+  &quot;rgb_depth_alignment_all&quot;: true,
+  &quot;front_valid_ratio_range&quot;: [
+    0.80654296875,
+    0.893212890625
+  ],
+  &quot;regions&quot;: [
+    {
+      &quot;region&quot;: &quot;image_left&quot;,
+      &quot;pixels&quot;: [
+        0,
+        40,
+        213,
+        440
+      ],
+      &quot;latest&quot;: {
+        &quot;index&quot;: 57,
+        &quot;valid_ratio&quot;: 0.8615962441314554,
+        &quot;optical_z_p05_p50_p95_m&quot;: [
+          1.7040001153945923,
+          3.805000066757202,
+          5.690000057220459
+        ]
+      },
+      &quot;p05_range_during_capture_m&quot;: [
+        1.6410000324249268,
+        1.9940000772476196
+      ]
+    },
+    {
+      &quot;region&quot;: &quot;image_center&quot;,
+      &quot;pixels&quot;: [
+        213,
+        40,
+        427,
+        440
+      ],
+      &quot;latest&quot;: {
+        &quot;index&quot;: 57,
+        &quot;valid_ratio&quot;: 0.7408177570093458,
+        &quot;optical_z_p05_p50_p95_m&quot;: [
+          1.7930001020431519,
+          2.2720000743865967,
+          3.011000156402588
+        ]
+      },
+      &quot;p05_range_during_capture_m&quot;: [
+        1.0070000886917114,
+        1.8970000743865967
+      ]
+    },
+    {
+      &quot;region&quot;: &quot;image_right&quot;,
+      &quot;pixels&quot;: [
+        427,
+        40,
+        640,
+        440
+      ],
+      &quot;latest&quot;: {
+        &quot;index&quot;: 57,
+        &quot;valid_ratio&quot;: 0.7559741784037559,
+        &quot;optical_z_p05_p50_p95_m&quot;: [
+          0.8160000443458557,
+          0.8850000500679016,
+          1.9940000772476196
+        ]
+      },
+      &quot;p05_range_during_capture_m&quot;: [
+        0.8140000104904175,
+        0.9510000348091125
+      ]
+    }
+  ],
+  &quot;lidar_points_near_last_camera_80ms&quot;: 2112,
+  &quot;last_camera_planes&quot;: [
+    {
+      &quot;normal&quot;: [
+        -0.8617086277514475,
+        -0.01726178306121795,
+        -0.5071097235355133
+      ],
+      &quot;offset_m&quot;: 0.7467743640387411,
+      &quot;inliers&quot;: 2133,
+      &quot;sample_count&quot;: 9955,
+      &quot;rms_m&quot;: 0.014974208482057426,
+      &quot;center&quot;: [
+        0.0769866705304027,
+        -0.05740398927008493,
+        1.3444215418640795
+      ]
+    },
+    {
+      &quot;normal&quot;: [
+        -0.7218711961146006,
+        -0.14809531673725018,
+        -0.6759953797035669
+      ],
+      &quot;offset_m&quot;: 1.5237853723522439,
+      &quot;inliers&quot;: 1968,
+      &quot;sample_count&quot;: 7631,
+      &quot;rms_m&quot;: 0.01993832392292867,
+      &quot;center&quot;: [
+        -0.5044151718930632,
+        -0.33637020292009673,
+        2.8673639627612704
+      ]
+    },
+    {
+      &quot;normal&quot;: [
+        -0.7271906904349925,
+        -0.13148773718909956,
+        -0.6737244798235912
+      ],
+      &quot;offset_m&quot;: 1.6042899301289562,
+      &quot;inliers&quot;: 1375,
+      &quot;sample_count&quot;: 4916,
+      &quot;rms_m&quot;: 0.018688425574655016,
+      &quot;center&quot;: [
+        -0.42144155202070355,
+        -0.3499944125090358,
+        2.9034110489758578
+      ]
+    }
+  ],
+  &quot;last_camera_normal_condition_ratio&quot;: 0.004980975298831083,
+  &quot;body_single_frame_planes&quot;: [
+    {
+      &quot;frame&quot;: 0,
+      &quot;normal&quot;: [
+        0.013285923231364053,
+        -0.48597028295788003,
+        -0.8738743435561709
+      ],
+      &quot;offset_m&quot;: 0.5256502637553028,
+      &quot;inliers&quot;: 6264,
+      &quot;sample_count&quot;: 6616,
+      &quot;rms_m&quot;: 0.005124832524025837,
+      &quot;center&quot;: [
+        -0.01414215180177453,
+        0.004467505907359574,
+        0.5988175542180642
+      ]
+    },
+    {
+      &quot;frame&quot;: 5,
+      &quot;normal&quot;: [
+        0.014755664612246677,
+        -0.48466384727317013,
+        -0.8745760261453659
+      ],
+      &quot;offset_m&quot;: 0.5266701625687406,
+      &quot;inliers&quot;: 6347,
+      &quot;sample_count&quot;: 6744,
+      &quot;rms_m&quot;: 0.005220149238192207,
+      &quot;center&quot;: [
+        -0.007687566737603166,
+        -0.0035076012761022855,
+        0.6040146529852959
+      ]
+    },
+    {
+      &quot;frame&quot;: 11,
+      &quot;normal&quot;: [
+        0.010780665002453853,
+        -0.47776072176933077,
+        -0.878423855548421
+      ],
+      &quot;offset_m&quot;: 0.5247753345628036,
+      &quot;inliers&quot;: 6736,
+      &quot;sample_count&quot;: 7097,
+      &quot;rms_m&quot;: 0.005143158048778395,
+      &quot;center&quot;: [
+        0.0071962028281928134,
+        -0.016332593600827408,
+        0.6063769588649556
+      ]
+    },
+    {
+      &quot;frame&quot;: 16,
+      &quot;normal&quot;: [
+        0.010618340846613906,
+        -0.48389852455592364,
+        -0.8750596944039107
+      ],
+      &quot;offset_m&quot;: 0.5248421217289343,
+      &quot;inliers&quot;: 6943,
+      &quot;sample_count&quot;: 7323,
+      &quot;rms_m&quot;: 0.005255938786098299,
+      &quot;center&quot;: [
+        0.011206587174459439,
+        -0.009302425826832111,
+        0.6050563017658896
+      ]
+    },
+    {
+      &quot;frame&quot;: 22,
+      &quot;normal&quot;: [
+        0.013676631055843082,
+        -0.48443136754883165,
+        -0.8747223558922745
+      ],
+      &quot;offset_m&quot;: 0.5248262778046758,
+      &quot;inliers&quot;: 6990,
+      &quot;sample_count&quot;: 7445,
+      &quot;rms_m&quot;: 0.004985015621898999,
+      &quot;center&quot;: [
+        0.010290604077869248,
+        -0.005109882853946312,
+        0.602977736368882
+      ]
+    },
+    {
+      &quot;frame&quot;: 27,
+      &quot;normal&quot;: [
+        0.013041643629962648,
+        -0.4842228263239754,
+        -0.8748475124261658
+      ],
+      &quot;offset_m&quot;: 0.5253293325629371,
+      &quot;inliers&quot;: 6886,
+      &quot;sample_count&quot;: 7304,
+      &quot;rms_m&quot;: 0.005109811438909204,
+      &quot;center&quot;: [
+        0.008819551776608639,
+        0.0021844268448483325,
+        0.5994084147287946
+      ]
+    },
+    {
+      &quot;frame&quot;: 33,
+      &quot;normal&quot;: [
+        0.012880679796071758,
+        -0.4823772928111653,
+        -0.875868846042695
+      ],
+      &quot;offset_m&quot;: 0.5233908467327978,
+      &quot;inliers&quot;: 7194,
+      &quot;sample_count&quot;: 7611,
+      &quot;rms_m&quot;: 0.00520708567717079,
+      &quot;center&quot;: [
+        0.004312188580921169,
+        -0.0028090443610997717,
+        0.5991780758484025
+      ]
+    },
+    {
+      &quot;frame&quot;: 39,
+      &quot;normal&quot;: [
+        0.013832385419212528,
+        -0.48124274843422155,
+        -0.8764782268790771
+      ],
+      &quot;offset_m&quot;: 0.5237908487643832,
+      &quot;inliers&quot;: 7185,
+      &quot;sample_count&quot;: 7603,
+      &quot;rms_m&quot;: 0.005097168179036117,
+      &quot;center&quot;: [
+        -0.005223982244651952,
+        -0.0018352830250086471,
+        0.5985361386233099
+      ]
+    }
+  ],
+  &quot;clock_alignment&quot;: {
+    &quot;jetson_minus_main_s&quot;: -0.03903937339782715,
+    &quot;uncertainty_bound_s&quot;: 0.06360816952656023,
+    &quot;camera_pairs_within_150ms_bound&quot;: 17
+  },
+  &quot;capture_motion&quot;: {
+    &quot;robot_modes&quot;: [
+      &quot;WALK&quot;
+    ],
+    &quot;position_span_m&quot;: [
+      0.08064125750738577,
+      0.2716640940181997,
+      0.03618122160172803
+    ],
+    &quot;yaw_span_deg&quot;: 25.46106045888544,
+    &quot;endpoint_distance_m&quot;: 0.2846403687040153
+  },
+  &quot;operator_reports_no_manual_motion&quot;: true,
+  &quot;operator_confirms_walk_sliding&quot;: true,
+  &quot;scene_notes&quot;: [
+    &quot;Current inspected view shows windows, railing, gray chair; previous red-chair ROI invalid for this view&quot;,
+    &quot;Body camera sees near floor, not complete body/accessory outline&quot;,
+    &quot;Depth optical Z is not chassis clearance&quot;,
+    &quot;No temporal median or uncompensated lidar map used because robot moved&quot;
+  ],
+  &quot;full_extrinsic_verified&quot;: false,
+  &quot;full_collision_verified&quot;: false,
+  &quot;route_clearance_verified&quot;: false,
+  &quot;nonzero_motion_commands&quot;: 0,
+  &quot;zero_velocity_commands&quot;: 70,
+  &quot;mode_commands&quot;: 0,
+  &quot;unresolved&quot;: [
+    &quot;uncommanded_sliding_after_zero&quot;,
+    &quot;vendor_pure_yaw_arbitration_fault&quot;,
+    &quot;installed_sensor_to_base_transform&quot;,
+    &quot;complete_accessories_and_swept_footprint&quot;,
+    &quot;glass_railing_occlusion_and_out_of_view_space&quot;
+  ]
+}</pre></details><p><a href="/tron1b/index.html">返回实时视频</a> · <a href="/tron1b/rotation_diagnosis.html">旋转固件诊断</a></p><script>fetch('/environment_loop.json',{cache:'no-store'}).then(r=>r.json()).then(d=>document.getElementById('loop').textContent=d.summary).catch(()=>{})</script>

@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>材质对照 · WildIsaac</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101719;color:#e0ece9;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:1240px;margin:auto;padding:24px}header,.row,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #344448;padding-bottom:16px}b,small,output{color:#8bdcc7;letter-spacing:.06em}h1,h2,p{margin:8px 0}h1{font-size:24px}h2{font-size:26px}p{color:#baccca}button,a{font:inherit;font-size:14px;text-decoration:none;cursor:pointer;color:#cae1dc;background:#1d2a2f;padding:6px 11px;border-radius:7px;border:1px solid #36494c}button[aria-pressed=true],button:hover,a:hover{border-color:#70c6b1;color:white;background:#204440}nav{display:grid;grid-template-columns:repeat(9,1fr);margin:20px 0}nav button{padding:6px;font-size:13px}nav img{width:100%;height:58px;object-fit:cover;display:block;margin-bottom:4px;border-radius:4px}
+section{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:30px}article{padding-top:4px}#stage{background:#080c0e;display:grid;place-items:center;min-width:0;overflow:hidden;border-radius:8px;min-height:350px}#sample{width:100%;background-position:0 0;position:relative}svg{display:block;width:100%;height:100%}hr{border:0;border-top:1px solid #354748;margin:20px 0}aside{border-left:2px solid #d1a361;background:#282820;color:#e6c995;padding:10px 14px;margin:16px 0}#info{color:#afc1c0;font-variant-numeric:tabular-nums}label{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;margin-top:16px}input{width:100%;accent-color:#8bdcc7}#modes{margin:14px 0}footer{font-size:13px;color:#97aeab;margin:18px 0}#sample.guide:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.9%,#ff994c 50%,transparent 50.2%),linear-gradient(transparent 49.9%,#ff994c 50%,transparent 50.2%);pointer-events:none}
+@media(max-width:820px){main{padding:14px}section{display:block}nav{display:flex;flex-wrap:nowrap;overflow:auto;margin:12px 0}nav button{min-width:86px;font-size:12px}article{margin-top:12px}#stage{min-height:0}h1{font-size:21px}}
+#sample.guide.vertical:after{background:linear-gradient(90deg,transparent 49.9%,#ff994c 50%,transparent 50.2%)}</style><main><header><div><small>WILDISAAC　 /　 1 KM</small><h1>变电站与林地 · 材质对照</h1></div><div class=row><a href="/?scene=wild_A">返回仿真台</a><span>Gemini 生成素材 · 仅供外观参考</span></div></header>
+<nav aria-label="素材"></nav><section><div id="stage"><div id="sample"></div></div><article><b id="tag"></b><h2 id="name"></h2><div id="info"></div><div id="modes" class=row></div><div id="controls"></div><p id="stat"></p><aside id="note"></aside><a id="source" target="_blank" rel="noopener">查看原生 JPEG ↗</a><hr><b>在场景中试贴</b><p>仅混凝土 32% 与主变漆面 25% 参与混合。打开后可切换主变近景，随时还原。</p><div class=row><a href="/?scene=wild_A&materials=preview">站点 A</a><a href="/?scene=wild_B&materials=preview">站点 B</a><a href="/?scene=wild_C&materials=preview">站点 C</a></div></article></section>
+<footer>接缝比取 JPEG 两侧边界的平均绝对色差，除以内部相邻列或行平均绝对色差的中位数。数值仅辅助目视判断。生成图不参与实测、碰撞、重建或 RSI 验收。</footer></main>
+<script>
+const $=id=>document.getElementById(id)
+const data=[
+['01_concrete_wall','混凝土','小孔分布较均匀。低强度镜像采样，保留原有风化与法线。',1.176,1.132],
+['02_station_gravel','站内碎石','碎石在边界截断。保留原地坪，暂不连续铺设。',1.869,1.999],
+['03_transformer_paint','主变漆面','漆面有微弱横带，仅低强度镜像混合。',1.55,1.638],
+['04_conifer_bark','针叶树皮','树皮裂纹在接缝错位，暂不环绕树干。',1.713,1.914],
+['05_granite','花岗岩','矿脉在交界处断开。可参考单块岩体的色调与矿物质感。',1.575,1.646],
+['06_forest_floor','林下地表','松针与苔斑有截断和重复，适合小片点缀。保留原场景地面。',1.541,1.564],
+['07_rust_runoff_mask','锈水流痕','细而淡，适合单个螺栓下方。演示以灰度控制透明度，锈色由预览指定。'],
+['08_plinth_dirt_mask','基座积尘','底部飞溅可用，左右不连续。仅演示单段贴花，泥色由预览指定。'],
+['09_station_overcast','阴天参考','虚构场景。可参考散射光、地脚水痕和碎石配色。设备结构、尺寸与接线均不能据此推定。']]
+const url=i=>'preview/'+data[i][0]+'.jpeg'
+let index=0
+const buttons=data.map((d,i)=>{let b=document.createElement('button');b.innerHTML='<img alt="" src="'+url(i)+'">'+d[0].slice(0,2)+' '+d[1];b.onclick=()=>{location.hash=d[0].slice(0,2);select(i)};document.querySelector('nav').appendChild(b);return b})
+function select(i){
+ index=i;if(innerWidth<=820)buttons[i].parentNode.scrollLeft=buttons[i].offsetLeft-14;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ const [key,title,note,x,y]=data[i],mask=i===6||i===7,tile=i<6
+ $('tag').textContent=key.slice(0,2)+' / 09　'+(tile?(i===0||i===2?'可试贴':'纹理备选'):mask?'局部蒙版':'光照与配色')
+ $('name').textContent=title;$('note').textContent=note;$('source').href=url(i)
+ $('info').textContent=(tile?'2048 × 2048':i===6?'1512 × 2688':'2688 × 1512')+'　RGB · JPEG'+(mask?' · 无 Alpha':'')
+ $('stat').textContent=tile?'接缝比　左右 '+x.toFixed(2)+' ×　上下 '+y.toFixed(2)+' ×':i===6?'亮度超过 16 的像素占 1.03%。第 99 百分位为 17 / 255。':i===7?'亮度超过 16 的像素占 18.17%。左右平均亮度差 7.03，内部为 3.28。':'原始 JPEG 与 .jpg 副本逐字节一致，保持原始 16∶9 比例。'
+ const modes=tile?['3 × 3','单张','接缝原尺寸']:mask?['色层试贴','原蒙版',...(i===7?['左右拼接','接缝原尺寸']:[])]:['原图对照']
+ $('modes').replaceChildren()
+ function show(mode){
+  const s=$('sample'),native=mode==='接缝原尺寸'
+  for(let b of $('modes').children)b.setAttribute('aria-pressed',b.textContent===mode)
+  s.className='';s.replaceChildren();$('controls').replaceChildren()
+  s.style.cssText='aspect-ratio:'+(tile?'1':i===6?'9/16':'16/9')+';max-width:'+(i===6?'min(350px, 37vh)':'100%')+';background-image:url('+url(i)+');background-size:100% 100%;'
+  if(native){if(!tile)s.classList.add('vertical');s.style.backgroundSize=tile?'2048px 2048px':'2688px 1512px';s.style.backgroundPosition=tile?'calc(50% + 1024px) calc(50% + 1024px)':'calc(50% + 1344px) bottom'
+   let b=document.createElement('button');b.textContent='标出中心接缝';b.onclick=()=>b.setAttribute('aria-pressed',s.classList.toggle('guide'));$('controls').appendChild(b)}
+  if(mode==='3 × 3')s.style.backgroundSize='33.333333% 33.333333%'
+  if(mode==='左右拼接'){s.style.backgroundSize='33.333333% 33.333333%';s.style.backgroundRepeat='repeat-x';s.style.backgroundPosition='center'}
+  if(mode==='色层试贴'){
+   let rust=i===6,w=rust?1512:2688,h=rust?2688:1512,c=rust?[.45,.16,.04]:[.22,.16,.11]
+   s.style.backgroundImage='url('+url(rust?2:0)+')';s.style.backgroundSize='cover'
+   s.innerHTML='<svg viewBox="0 0 '+w+' '+h+'"><defs><filter id="tone" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="'+c.map(v=>'0 0 0 0 '+v).join(' ')+' 0.2126 0.7152 0.0722 0 0"/><feComponentTransfer><feFuncA type="linear" id="gain"/></feComponentTransfer></filter></defs><image width="'+w+'" height="'+h+'" href="'+url(i)+'" filter="url(#tone)"/></svg>'
+   $('controls').innerHTML='<label>强度<input type="range" min="0" max="6" step=".1" value="'+(rust?3.2:0.9)+'"><output></output></label>'
+   const slider=document.querySelector('input');slider.oninput=()=>{let g=Number(slider.value);$('gain').setAttribute('slope',g);$('gain').setAttribute('intercept',-4*g/255);document.querySelector('output').textContent=g.toFixed(1)+' ×'};slider.oninput()
+  }
+ }
+ for(let m of modes){let b=document.createElement('button');b.textContent=m;b.onclick=()=>show(m);$('modes').appendChild(b)}
+ show(modes[0])
+}
+function route(){let i=data.findIndex(d=>d[0].slice(0,2)===location.hash.slice(1));select(i<0?0:i)}
+if(location.protocol==='file:')for(const a of document.querySelectorAll('a[href^="/?"]'))a.href="http://127.0.0.1:5198"+a.getAttribute('href')
+window.onhashchange=()=>{if(location.hash.slice(1)!==data[index][0].slice(0,2))route()};route()
+</script></html>

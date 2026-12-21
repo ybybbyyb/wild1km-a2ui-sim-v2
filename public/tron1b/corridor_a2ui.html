@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A2UI v1.0 · TRON1A 走廊实时 SSH 感知流与重建采集台</title>
+  <style>
+    :root {
+      --bg: #F4F7FB;
+      --surface: #FFFFFF;
+      --surface-soft: #EEF4FA;
+      --navy: #00234E;
+      --navy-mid: #0F3A70;
+      --accent: #1D4ED8;
+      --accent-soft: #DBEAFE;
+      --ok: #059669;
+      --ok-soft: #D1FAE5;
+      --warn: #D97706;
+      --warn-soft: #FEF3C7;
+      --err: #DC2626;
+      --err-soft: #FEE2E2;
+      --text: #0F172A;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --radius: 12px;
+      --mono: "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #FFFFFF;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3px solid #93C5FD;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .brand-title h1 { font-size: 17px; font-weight: 700; }
+    .brand-title p { font-size: 12px; color: #DBEAFE; }
+    .status-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .pill-safe { background: #ECFDF5; color: #065F46; border: 1px solid #6EE7B7; }
+    .pill-conn { background: rgba(255,255,255,0.16); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.3); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94A3B8; display: inline-block; }
+    .dot.live { background: #10B981; box-shadow: 0 0 8px #10B981; }
+    .dot.wait { background: #F59E0B; }
+    .dot.err { background: #EF4444; }
+
+    main {
+      flex: 1;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 330px 1fr 340px;
+      gap: 14px;
+    }
+    @media (max-width: 1180px) {
+      main { grid-template-columns: 1fr 1fr; }
+      .col-center { grid-column: 1 / -1; order: -1; }
+    }
+    @media (max-width: 760px) {
+      main { grid-template-columns: 1fr; padding: 10px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .card-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .card-hd h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--navy);
+      font-weight: 600;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-family: var(--sans);
+      color: var(--text);
+      background: #F8FAFC;
+    }
+    select:focus, input[type="text"]:focus {
+      outline: 2px solid #93C5FD;
+      border-color: var(--accent);
+      background: #FFFFFF;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--sans);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--navy); color: #FFFFFF; flex: 1; }
+    .btn-primary:hover { background: var(--navy-mid); }
+    .btn-outline { background: #F8FAFC; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: var(--surface-soft); border-color: #94A3B8; }
+    .btn-rec { background: var(--ok); color: #FFFFFF; flex: 1; }
+    .btn-rec:hover { background: #047857; }
+    .btn-stop { background: var(--err); color: #FFFFFF; flex: 1; }
+    .btn-stop:hover { background: #B91C1C; }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .kv {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .kv .k { font-size: 11px; color: var(--muted); }
+    .kv .v { font-size: 14px; font-weight: 700; font-family: var(--mono); color: var(--navy); margin-top: 2px; word-break: break-all; }
+
+    .dual-stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 900px) {
+      .dual-stage { grid-template-columns: 1fr; }
+    }
+    .viewport {
+      position: relative;
+      background: #0B1324;
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      border: 1px solid #1E293B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .viewport img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+    .viewport canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .vp-overlay {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      gap: 6px;
+    }
+    .vp-chip {
+      background: rgba(11, 19, 36, 0.78);
+      color: #E2E8F0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: var(--mono);
+    }
+    .vp-empty {
+      color: #94A3B8;
+      font-size: 12px;
+      text-align: center;
+      padding: 18px;
+      max-width: 280px;
+    }
+
+    .notice {
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--navy);
+    }
+    .notice.err { background: var(--err-soft); border-color: #FCA5A5; color: #991B1B; }
+    .notice.ok { background: var(--ok-soft); border-color: #6EE7B7; color: #065F46; }
+
+    .code-box {
+      background: #0F172A;
+      color: #E2E8F0;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      border: 1px solid #334155;
+    }
+    .log-box {
+      background: #0B1324;
+      color: #CBD5E1;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .sector-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .sector-cell {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 7px;
+      padding: 6px;
+      text-align: center;
+    }
+    .sector-cell .sname { font-size: 11px; color: var(--muted); }
+    .sector-cell .sval { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--navy); }
+
+    footer {
+      background: var(--navy);
+      color: #CBD5E1;
+      font-size: 11.5px;
+      padding: 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">A2UI v1.0 · LIVE SSH</span>
+      <div class="brand-title">
+        <h1>LimX TRON1A (WF_TRON1A_077) 走廊实时感知流与重建采集台</h1>
+        <p>武汉大学 · 湖北珞珈实验室 · BRAIN Lab | R9000P 双跳 / 热点 SSH 只读感知接入</p>
+      </div>
+    </div>
+    <div class="status-strip">
+      <span class="pill pill-safe">SHADOW ONLY · hardware_output_enabled=false</span>
+      <span class="pill pill-conn" id="connBadge">
+        <span class="dot wait" id="connDot"></span>
+        <span id="connText">正在检测本地守护进程...</span>
+      </span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: R9000P SSH Link & Stream Controls -->
+    <section class="col-left" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-hd">
+          <h2>1. R9000P SSH 机器人接入配置</h2>
+          <span class="tag">robot_ssh.py</span>
+        </div>
+
+        <div>
+          <label for="r9000pHost">R9000P SSH 节点 (读取 TRON1B感知查看器 凭据)</label>
+          <input type="text" id="r9000pHost" value="r9000p" placeholder="r9000p 或 34805@100.110.43.67" />
+        </div>
+
+        <div>
+          <label for="transportMode">SSH 路由跳板策略</label>
+          <select id="transportMode">
+            <option value="via_r9000p">经 R9000P 中继 (自动识别 192.168.137.5 热点 / 100.67.198.15→10.192.1.3 双跳)</option>
+            <option value="direct_mac">Mac 本机 ProxyJump 直连 (从 R9000P 内存读密后 -J limx@100.67.198.15)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="streamKind">机载只读传感器源</label>
+          <select id="streamKind">
+            <option value="jetson_rgbd">Jetson D435i RGB-D + 点云 (:18765 共享快照 / librealsense2 243122072229)</option>
+            <option value="main_cam0">主控 ROS /camera0/color/image_raw/compressed (D435i 233622074174)</option>
+            <option value="livox_lio">Jetson Livox MID-360 点云 + FAST-LIO 里程计 + 走廊净宽测量</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="btnConnect">启动 / 切换 SSH 接入</button>
+          <button class="btn-outline" id="btnDisconnect">断开隧道</button>
+        </div>
+
+        <div class="notice" id="errorBanner">等待守护进程返回状态...</div>
+
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="k">当前活动路由</div>
+            <div class="v" id="valRoute">--</div>
+          </div>
+          <div class="kv">
+            <div class="k">实时帧率 / 帧龄</div>
+            <div class="v" id="valFps">0.00 Hz</div>
+          </div>
+          <div class="kv">
+            <div class="k">机器人模式 (ACCID)</div>
+            <div class="v" id="valRobotMode">WF_TRON1A_077</div>
+          </div>
+          <div class="kv">
+            <div class="k">SHA-256 帧校验</div>
+            <div class="v" id="valSha">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>2. 离线 NDJSON 帧包回放测试</h2>
+          <span class="tag">本地调试</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);">
+          当机器人未开机时，可导入由 <code>snapshot_stream.py</code> 或 <code>remote_bridge.py</code> 导出的 <code>.ndjson</code> 帧包验证三维点云与走廊宽度解算：
+        </p>
+        <div class="btn-row">
+          <input type="file" id="ndjsonInput" accept=".ndjson,.jsonl,.json,.txt" style="font-size:12px;width:100%;" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Column: Live Dual RGB + 3D PointCloud Viewports -->
+    <section class="col-center" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-hd">
+          <h2>实时机器人画面与三维深度/激光点云</h2>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="tag" id="sourceTag">未接收帧</span>
+            <button class="btn-outline" id="btnResetView" style="padding:3px 8px;font-size:11px;">重置 3D 视角</button>
+          </div>
+        </div>
+
+        <div class="dual-stage">
+          <!-- RGB Viewport -->
+          <div class="viewport">
+            <div class="vp-overlay">
+              <span class="vp-chip" id="rgbMetaChip">RGB · 640×480</span>
+              <span class="vp-chip" id="seqChip">SEQ #--</span>
+            </div>
+            <img id="rgbImage" alt="TRON1A Live RGB Stream" />
+            <div class="vp-empty" id="rgbPlaceholder">
+              尚未收到实时 JPEG 画面<br/>
+              <span style="font-size:11px;color:#64748B;">(livox_lio 仅传输激光点云；jetson_rgbd / main_cam0 传输实时图像)</span>
+            </div>
+          </div>
+
+          <!-- 3D PointCloud Canvas -->
+          <div class="viewport">
+            <div class="vp-overlay">
+              <span class="vp-chip" id="ptsMetaChip">3D 点云 · 0 pts</span>
+              <span class="vp-chip">拖拽旋转 · 滚轮缩放</span>
+            </div>
+            <canvas id="cloudCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="kv-grid" style="grid-template-columns: repeat(4, 1fr);">
+          <div class="kv">
+            <div class="k">FAST-LIO 位姿 (x, y, z)</div>
+            <div class="v" id="valOdomPos">0.00, 0.00, 0.00 m</div>
+          </div>
+          <div class="kv">
+            <div class="k">航向角 Yaw</div>
+            <div class="v" id="valOdomYaw">0.0°</div>
+          </div>
+          <div class="kv">
+            <div class="k">实测走廊净宽 (左+右)</div>
+            <div class="v" id="valCorridorW">-- m</div>
+          </div>
+          <div class="kv">
+            <div class="k">对齐深度有效率</div>
+            <div class="v" id="valDepthRatio">--</div>
+          </div>
+        </div>
+
+        <div>
+          <label>6 扇区水平净空监测 (measure_lateral_clearance.py · 单位: m)</label>
+          <div class="sector-grid">
+            <div class="sector-cell"><div class="sname">左前 (15°~60°)</div><div class="sval" id="secFL">--</div></div>
+            <div class="sector-cell"><div class="sname">正前 (-15°~15°)</div><div class="sval" id="secF">--</div></div>
+            <div class="sector-cell"><div class="sname">右前 (-60°~-15°)</div><div class="sval" id="secFR">--</div></div>
+            <div class="sector-cell"><div class="sname">左侧墙 (60°~120°)</div><div class="sval" id="secL">--</div></div>
+            <div class="sector-cell"><div class="sname">后方 (150°~210°)</div><div class="sval" id="secB">--</div></div>
+            <div class="sector-cell"><div class="sname">右侧墙 (-120°~-60°)</div><div class="sval" id="secR">--</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>SSH 隧道与传感器守护日志</h2>
+          <span class="tag">127.0.0.1:8788</span>
+        </div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Corridor Capture Recording & Reconstruction Pipeline Handoff -->
+    <section class="col-right" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-hd">
+          <h2>3. 走廊先采落盘 (本地直存)</h2>
+          <span class="tag" id="recStateTag">待命</span>
+        </div>
+        <p style="font-size:12px;color:var(--muted);">
+          将当前 SSH 实时帧流直接录制为 <code>01_frames/*.jpg</code>、<code>odometry.csv</code>、<code>points_sample/</code> 与 SHA-256 <code>meta.json</code>，无缝喂入云盘重建流水线。
+        </p>
+
+        <div class="btn-row">
+          <button class="btn-rec" id="btnCapStart">开始走廊先采落盘</button>
+          <button class="btn-stop" id="btnCapStop" style="display:none;">停止并写入回执</button>
+        </div>
+
+        <div class="kv-grid">
+          <div class="kv">
+            <div class="k">已落盘关键帧</div>
+            <div class="v" id="valCapFrames">0 帧</div>
+          </div>
+          <div class="kv">
+            <div class="k">执行器锁定校验</div>
+            <div class="v" style="color:var(--ok);">只读零下发</div>
+          </div>
+        </div>
+
+        <div>
+          <label>当前实采落盘目录</label>
+          <div class="code-box" id="valCapDir">~/.local/share/corridor-a2ui-live/captures/</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>4. 云盘重建板块对接命令</h2>
+          <span class="tag">pipeline_v4</span>
+        </div>
+
+        <div>
+          <label for="reconMethod">选择云盘重建方法路线</label>
+          <select id="reconMethod">
+            <option value="sharp_2dgs">路线 A · pipeline_v4 (DA3 深度门控 + 2DGS 走廊平面网格 + Sharp 视点合成)</option>
+            <option value="da3_rog">路线 B · OutdoorReal2Sim (DA3 点云 + ROG-Map 0.05m 占据栅格 + OBJ 碰撞体)</option>
+            <option value="fastlio_mesh">路线 C · Livox FAST-LIO 实时配准点云 + Poisson 走廊几何封顶</option>
+          </select>
+        </div>
+
+        <div>
+          <label>一键复制重建启动命令 (自动绑定最新实采目录)</label>
+          <div class="code-box" id="reconCmdBox"></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-outline" id="btnCopyCmd" style="width:100%;">复制重建流水线命令</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>武汉大学 · 湖北珞珈实验室 (Hubei Luojia Laboratory) · BRAIN Lab</span>
+    <span>A2UI v1.0 Offline-Ready Console · ~/.local/bin/corridor-live</span>
+  </footer>
+
+  <script>
+    (function () {
+      const el = (id) => document.getElementById(id);
+
+      const state = {
+        connected: false,
+        recording: false,
+        captureDir: "~/.local/share/corridor-a2ui-live/captures/<待录制>",
+        lastSeq: null,
+        points: [],
+        axes: "x right, y down, z forward",
+        yawRot: -0.45,
+        pitchRot: 0.32,
+        zoom: 1.0,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        replayTimer: null
+      };
+
+      function updateReconCommand() {
+        const dir = state.captureDir || "~/.local/share/corridor-a2ui-live/captures/corridor_tron_latest";
+        const mode = el("reconMethod").value;
+        let cmd = "";
+        if (mode === "sharp_2dgs") {
+          cmd = "python3 pipeline_v4/run_pipeline.py \\\n  --frames_dir \"" + dir + "/01_frames\" \\\n  --odom_csv \"" + dir + "/odometry.csv\" \\\n  --stages 1,2,3,4,5,6 --scene_type indoor_corridor --voxel_size 0.03";
+        } else if (mode === "da3_rog") {
+          cmd = "python3 20261202_OutdoorReal2Sim/run_da3_rogmap.py \\\n  --input \"" + dir + "/01_frames\" \\\n  --meta \"" + dir + "/meta.json\" \\\n  --res 0.05 --export_usd \"" + dir + "/corridor_collision.usd\"";
+        } else {
+          cmd = "python3 tools/fuse_livox_corridor.py \\\n  --samples \"" + dir + "/points_sample\" \\\n  --odom \"" + dir + "/odometry.csv\" \\\n  --out_mesh \"" + dir + "/corridor_fastlio_mesh.ply\"";
+        }
+        el("reconCmdBox").textContent = cmd;
+      }
+
+      el("reconMethod").addEventListener("change", updateReconCommand);
+      updateReconCommand();
+
+      el("btnCopyCmd").addEventListener("click", function () {
+        const text = el("reconCmdBox").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+        function fallbackCopy() {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+        el("btnCopyCmd").textContent = "已复制到剪贴板";
+        setTimeout(() => { el("btnCopyCmd").textContent = "复制重建流水线命令"; }, 1400);
+      });
+
+      // SSH Bridge Controls
+      el("btnConnect").addEventListener("click", async function () {
+        stopLocalReplay();
+        try {
+          const rsp = await fetch("/api/connect", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              r9000p_host: el("r9000pHost").value.trim() || "r9000p",
+              transport_mode: el("transportMode").value,
+              stream_kind: el("streamKind").value
+            })
+          });
+          if (rsp.ok) {
+            const st = await rsp.json();
+            applyStatus(st);
+          }
+        } catch (err) {
+          showError("本地守护进程未响应: 请在终端执行 ~/.local/bin/corridor-live");
+        }
+      });
+
+      el("btnDisconnect").addEventListener("click", async function () {
+        stopLocalReplay();
+        try {
+          const rsp = await fetch("/api/disconnect", { method: "POST" });
+          if (rsp.ok) applyStatus(await rsp.json());
+        } catch (e) {}
+      });
+
+      el("btnCapStart").addEventListener("click", async function () {
+        try {
+          const rsp = await fetch("/api/capture/start", { method: "POST" });
+          if (rsp.ok) {
+            const res = await rsp.json();
+            state.recording = res.recording;
+            state.captureDir = res.capture_dir;
+            syncCaptureUI(res.recording, res.captured_frames, res.capture_dir);
+          }
+        } catch (e) {}
+      });
+
+      el("btnCapStop").addEventListener("click", async function () {
+        try {
+          const rsp = await fetch("/api/capture/stop", { method: "POST" });
+          if (rsp.ok) {
+            const res = await rsp.json();
+            state.recording = res.recording;
+            if (res.capture_dir) state.captureDir = res.capture_dir;
+            syncCaptureUI(false, res.captured_frames, res.capture_dir);
+          }
+        } catch (e) {}
+      });
+
+      function syncCaptureUI(recording, count, dir) {
+        el("btnCapStart").style.display = recording ? "none" : "inline-flex";
+        el("btnCapStop").style.display = recording ? "inline-flex" : "none";
+        el("recStateTag").textContent = recording ? "正在落盘 ●" : "已就绪";
+        el("recStateTag").style.background = recording ? "#FEE2E2" : "#EEF4FA";
+        el("recStateTag").style.color = recording ? "#991B1B" : "#00234E";
+        el("valCapFrames").textContent = (count || 0) + " 帧";
+        if (dir) {
+          state.captureDir = dir;
+          el("valCapDir").textContent = dir;
+          updateReconCommand();
+        }
+      }
+
+      function showError(msg, isOk) {
+        const b = el("errorBanner");
+        b.textContent = msg;
+        b.className = "notice " + (isOk ? "ok" : "err");
+      }
+
+      function applyPacketMeta(meta) {
+        if (!meta) return;
+        if (meta.source) el("sourceTag").textContent = meta.source;
+        if (meta.sequence !== undefined) el("seqChip").textContent = "SEQ #" + meta.sequence;
+        if (meta.width && meta.height) {
+          el("rgbMetaChip").textContent = "RGB · " + meta.width + "×" + meta.height;
+        }
+        if (meta.sha256) {
+          el("valSha").textContent = String(meta.sha256).slice(0, 12) + "…";
+        }
+        if (meta.robot_mode || meta.robot_accid) {
+          el("valRobotMode").textContent = (meta.robot_accid || "TRON1A") + " · " + (meta.robot_mode || "SHADOW");
+        }
+        if (meta.depth_valid_ratio !== undefined && meta.depth_valid_ratio !== null) {
+          el("valDepthRatio").textContent = (Number(meta.depth_valid_ratio) * 100).toFixed(1) + "%";
+        }
+
+        const od = meta.odometry;
+        if (od && typeof od === "object") {
+          const x = Number(od.x ?? 0).toFixed(2);
+          const y = Number(od.y ?? 0).toFixed(2);
+          const z = Number(od.z ?? 0).toFixed(2);
+          el("valOdomPos").textContent = x + ", " + y + ", " + z + " m";
+          if (od.yaw !== undefined) {
+            el("valOdomYaw").textContent = (Number(od.yaw) * 180 / Math.PI).toFixed(1) + "°";
+          }
+        }
+
+        const sec = meta.sectors_m;
+        if (sec) {
+          el("secFL").textContent = sec.front_left != null ? sec.front_left + "m" : "--";
+          el("secF").textContent = sec.front != null ? sec.front + "m" : "--";
+          el("secFR").textContent = sec.front_right != null ? sec.front_right + "m" : "--";
+          el("secL").textContent = sec.left != null ? sec.left + "m" : "--";
+          el("secB").textContent = sec.rear != null ? sec.rear + "m" : "--";
+          el("secR").textContent = sec.right != null ? sec.right + "m" : "--";
+        }
+        if (meta.corridor_width_m != null) {
+          el("valCorridorW").textContent = Number(meta.corridor_width_m).toFixed(2) + " m";
+        }
+      }
+
+      function applyStatus(st) {
+        state.connected = Boolean(st.connected);
+        const dot = el("connDot");
+        if (st.connected) {
+          dot.className = "dot live";
+          el("connText").textContent = "实时在线 · " + (st.route || st.transport_mode);
+          showError("SSH 只读感知流正常传输中 (" + (st.route || "") + ")", true);
+        } else if (st.running) {
+          dot.className = "dot wait";
+          el("connText").textContent = "SSH 握手/重连中...";
+          showError(st.error || "正在连接 R9000P 与机器人节点...", false);
+        } else {
+          dot.className = "dot err";
+          el("connText").textContent = "隧道已停止";
+          showError(st.error || "隧道未启动，点击“启动 / 切换 SSH 接入”连接", false);
+        }
+
+        el("valRoute").textContent = st.route || "--";
+        const ageStr = st.age_seconds != null ? " (" + st.age_seconds.toFixed(1) + "s)" : "";
+        el("valFps").textContent = Number(st.fps || 0).toFixed(2) + " Hz" + ageStr;
+
+        syncCaptureUI(Boolean(st.recording), st.captured_frames, st.capture_dir);
+        applyPacketMeta(st.packet_meta);
+
+        if (Array.isArray(st.logs)) {
+          const lb = el("logBox");
+          lb.innerHTML = "";
+          st.logs.forEach((line) => {
+            const d = document.createElement("div");
+            d.textContent = line;
+            lb.appendChild(d);
+          });
+          lb.scrollTop = lb.scrollHeight;
+        }
+
+        const seq = st.packet_meta ? st.packet_meta.sequence : null;
+        if (st.has_rgb && seq !== state.lastSeq) {
+          const img = el("rgbImage");
+          img.onload = function () {
+            img.style.display = "block";
+            el("rgbPlaceholder").style.display = "none";
+          };
+          img.src = "/api/rgb.jpg?t=" + Date.now();
+        }
+        if (seq !== null && seq !== state.lastSeq) {
+          state.lastSeq = seq;
+          fetchPoints();
+        }
+      }
+
+      async function fetchPoints() {
+        try {
+          const rsp = await fetch("/api/points", { cache: "no-store" });
+          if (!rsp.ok) return;
+          const pkt = await rsp.json();
+          ingestPointPacket(pkt);
+        } catch (e) {}
+      }
+
+      function ingestPointPacket(pkt) {
+        const pts = Array.isArray(pkt.points) ? pkt.points : [];
+        state.points = pts;
+        state.axes = pkt.coordinate_axes || "x right, y down, z forward";
+        el("ptsMetaChip").textContent = "3D 点云 · " + pts.length + " pts";
+
+        // Estimate corridor width from optical depth points if Livox sectors absent
+        if (pkt.corridor_width_m == null && pts.length > 20 && state.axes.indexOf("z forward") !== -1) {
+          let leftMin = null, rightMin = null, frontMin = null;
+          for (let i = 0; i < pts.length; i++) {
+            const x = pts[i][0], y = pts[i][1], z = pts[i][2];
+            if (y < -0.6 || y > 0.6) continue;
+            if (z > 0.25 && z < 4.5 && Math.abs(x) < 0.25) {
+              if (frontMin === null || z < frontMin) frontMin = z;
+            }
+            if (z > 0.4 && z < 2.2) {
+              if (x < -0.15) {
+                const dL = Math.abs(x);
+                if (leftMin === null || dL < leftMin) leftMin = dL;
+              } else if (x > 0.15) {
+                if (rightMin === null || x < rightMin) rightMin = x;
+              }
+            }
+          }
+          if (leftMin !== null) el("secL").textContent = leftMin.toFixed(2) + "m";
+          if (rightMin !== null) el("secR").textContent = rightMin.toFixed(2) + "m";
+          if (frontMin !== null) el("secF").textContent = frontMin.toFixed(2) + "m";
+          if (leftMin !== null && rightMin !== null) {
+            el("valCorridorW").textContent = (leftMin + rightMin).toFixed(2) + " m";
+          }
+        }
+      }
+
+      // Offline NDJSON Packet Replay
+      function stopLocalReplay() {
+        if (state.replayTimer) {
+          clearInterval(state.replayTimer);
+          state.replayTimer = null;
+        }
+      }
+
+      el("ndjsonInput").addEventListener("change", function (ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          const lines = String(reader.result || "").split(/\r?\n/).filter((l) => l.trim().startsWith("{"));
+          const frames = [];
+          lines.forEach((l) => {
+            try { frames.push(JSON.parse(l)); } catch (e) {}
+          });
+          if (!frames.length) {
+            showError("所选文件未解析出有效 NDJSON 传感器帧包", false);
+            return;
+          }
+          stopLocalReplay();
+          let idx = 0;
+          showError("本地 NDJSON 回放模式: 共载入 " + frames.length + " 帧", true);
+          state.replayTimer = setInterval(() => {
+            const f = frames[idx % frames.length];
+            idx++;
+            applyPacketMeta(f);
+            ingestPointPacket(f);
+            if (f.jpeg_base64) {
+              const img = el("rgbImage");
+              img.style.display = "block";
+              el("rgbPlaceholder").style.display = "none";
+              img.src = "data:image/jpeg;base64," + f.jpeg_base64;
+            }
+          }, 350);
+        };
+        reader.readAsText(file);
+      });
+
+      // Poll /api/status every 450ms
+      async function pollLoop() {
+        if (!state.replayTimer) {
+          try {
+            const rsp = await fetch("/api/status", { cache: "no-store" });
+            if (rsp.ok) {
+              applyStatus(await rsp.json());
+            }
+          } catch (e) {
+            el("connDot").className = "dot err";
+            el("connText").textContent = "守护进程离线";
+          }
+        }
+        setTimeout(pollLoop, 450);
+      }
+
+      // Custom Offline 3D Perspective Canvas Renderer (Zero CDN Dependency)
+      const canvas = el("cloudCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.max(200, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(150, Math.floor(rect.height * dpr));
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      canvas.addEventListener("mousedown", (e) => {
+        state.dragging = true;
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+      });
+      window.addEventListener("mouseup", () => { state.dragging = false; });
+      window.addEventListener("mousemove", (e) => {
+        if (!state.dragging) return;
+        state.yawRot += (e.clientX - state.lastX) * 0.008;
+        state.pitchRot = Math.max(-1.3, Math.min(1.3, state.pitchRot + (e.clientY - state.lastY) * 0.008));
+        state.lastX = e.clientX;
+        state.lastY = e.clientY;
+      });
+      canvas.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        state.zoom = Math.max(0.35, Math.min(3.5, state.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+      }, { passive: false });
+
+      el("btnResetView").addEventListener("click", () => {
+        state.yawRot = -0.45;
+        state.pitchRot = 0.32;
+        state.zoom = 1.0;
+      });
+
+      function project3D(wx, wy, wz, w, h) {
+        // World convention for rendering: wx = right, wy = up, wz = forward
+        const cy = Math.cos(state.yawRot), sy = Math.sin(state.yawRot);
+        const cp = Math.cos(state.pitchRot), sp = Math.sin(state.pitchRot);
+        const x1 = wx * cy - (wz - 2.2) * sy;
+        const z1 = wx * sy + (wz - 2.2) * cy;
+        const y2 = wy * cp - z1 * sp;
+        const z2 = wy * sp + z1 * cp + 4.8;
+        if (z2 <= 0.15) return null;
+        const f = Math.min(w, h) * 0.85 * state.zoom;
+        return [w * 0.5 + (x1 / z2) * f, h * 0.52 - (y2 / z2) * f, z2];
+      }
+
+      function renderCloud() {
+        const w = canvas.width, h = canvas.height;
+        ctx.fillStyle = "#080F1E";
+        ctx.fillRect(0, 0, w, h);
+
+        // Draw reference corridor floor grid (0..6m forward, -2..2m lateral)
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+        ctx.lineWidth = 1;
+        for (let gz = 0; gz <= 6; gz += 1) {
+          const a = project3D(-2.0, -0.5, gz, w, h);
+          const b = project3D(2.0, -0.5, gz, w, h);
+          if (a && b) {
+            ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          }
+        }
+        for (let gx = -2; gx <= 2; gx += 1) {
+          const a = project3D(gx, -0.5, 0, w, h);
+          const b = project3D(gx, -0.5, 6, w, h);
+          if (a && b) {
+            ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          }
+        }
+
+        // Robot origin marker
+        const orig = project3D(0, -0.35, 0, w, h);
+        if (orig) {
+          ctx.fillStyle = "#10B981";
+          ctx.beginPath();
+          ctx.arc(orig[0], orig[1], 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const pts = state.points;
+        const isLivox = state.axes.indexOf("x forward") !== -1;
+        const r = Math.max(1.6, (window.devicePixelRatio || 1) * 1.6);
+
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          let wx, wy, wz;
+          if (isLivox) {
+            // Livox: x forward, y left, z up -> wx = -y, wy = z, wz = x
+            wx = -p[1]; wy = p[2]; wz = p[0];
+          } else {
+            // Optical RGB-D: x right, y down, z forward -> wx = x, wy = -y, wz = z
+            wx = p[0]; wy = -p[1]; wz = p[2];
+          }
+          const pr = project3D(wx, wy, wz, w, h);
+          if (!pr) continue;
+          const dist = Math.min(1.0, Math.max(0.0, wz / 6.5));
+          const hue = Math.round(195 - dist * 165); // cyan near -> warm amber far
+          ctx.fillStyle = "hsl(" + hue + ", 88%, 58%)";
+          ctx.fillRect(pr[0] - r * 0.5, pr[1] - r * 0.5, r, r);
+        }
+
+        requestAnimationFrame(renderCloud);
+      }
+
+      requestAnimationFrame(renderCloud);
+      pollLoop();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+{
+  "usd": "90b99dd9c1866f36c6e1ac28cd82d8a10427e82bc898d884fd512ba59e0f3979",
+  "runs": [
+    {
+      "seed": 73,
+      "owner": "agy",
+      "device": "cpu",
+      "gates": {
+        "all_8_envs_upright": true,
+        "direct_impacts_passed": true,
+        "closed_loop_detours_passed": false,
+        "zero_unknown_contacts": true,
+        "zero_inter_robot_contacts": true,
+        "all_passed": false
+      },
+      "envs": [
+        {
+          "env": 4,
+          "target": "/World/Field/terrain/Scatter/Shrubs/Prototypes/Proto_00_shrub_Plane_024#idx=1955",
+          "observed": [
+            "/World/Field/terrain/Scatter/Shrubs/Prototypes/Proto_00_shrub_Plane_024#idx=1955"
+          ],
+          "paired_steps": 201,
+          "forward": 2.15,
+          "outcome": "impact_blocked_verified",
+          "passed": true
+        },
+        {
+          "env": 5,
+          "target": "/World/Field/terrain/Scatter/Outcrops/Prototypes/Proto_05_rock_mesh1_geometry_001#idx=1945",
+          "observed": [
+            "/World/Field/terrain/Scatter/Outcrops/Prototypes/Proto_05_rock_mesh1_geometry_001#idx=1945"
+          ],
+          "paired_steps": 240,
+          "forward": 1.877,
+          "outcome": "impact_blocked_verified",
+          "passed": true
+        },
+        {
+          "env": 6,
+          "target": "/World/Field/terrain/Scatter/Canopy/Prototypes/Proto_08_tree_NurbsPath_010#idx=350",
+          "observed": [
+            "/World/Field/terrain/Scatter/Regrowth_Colliding/Prototypes/Proto_00_sapling_NurbsPath_002#idx=1047"
+          ],
+          "paired_steps": 0,
+          "forward": 0.0,
+          "outcome": "detour_failed_or_stalled",
+          "passed": false
+        },
+        {
+          "env": 7,
+          "target": "/World/Field/terrain/Scatter/Outcrops/Prototypes/Proto_00_rock_modelShape_001#idx=2884",
+          "observed": [],
+          "paired_steps": 0,
+          "forward": 3.8,
+          "outcome": "detour_clean",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "seed": 137,
+      "owner": "independent",
+      "device": "cpu",
+      "gates": {
+        "all_8_envs_upright": true,
+        "direct_impacts_passed": true,
+        "closed_loop_detours_passed": true,
+        "zero_unknown_contacts": true,
+        "zero_inter_robot_contacts": true,
+        "all_passed": true
+      },
+      "envs": [
+        {
+          "env": 4,
+          "target": "/World/Field/terrain/Scatter/Deadwood/Prototypes/Proto_00_log_dead_tree#idx=414",
+          "observed": [
+            "/World/Field/terrain/Scatter/Deadwood/Prototypes/Proto_00_log_dead_tree#idx=414"
+          ],
+          "paired_steps": 96,
+          "forward": 2.781,
+          "outcome": "impact_blocked_verified",
+          "passed": true
+        },
+        {
+          "env": 5,
+          "target": "/World/Field/terrain/Scatter/Outcrops/Prototypes/Proto_02_rock_modelShape_006#idx=4341",
+          "observed": [
+            "/World/Field/terrain/Scatter/Outcrops/Prototypes/Proto_02_rock_modelShape_006#idx=4341"
+          ],
+          "paired_steps": 271,
+          "forward": 1.555,
+          "outcome": "impact_blocked_verified",
+          "passed": true
+        },
+        {
+          "env": 6,
+          "target": "/World/Field/terrain/Scatter/Regrowth_Colliding/Prototypes/Proto_00_sapling_NurbsPath_002#idx=7246",
+          "observed": [],
+          "paired_steps": 0,
+          "forward": 3.806,
+          "outcome": "detour_clean",
+          "passed": true
+        },
+        {
+          "env": 7,
+          "target": "/World/Field/terrain/Scatter/Canopy/Prototypes/Proto_07_tree_NurbsPath_004#idx=2415",
+          "observed": [],
+          "paired_steps": 0,
+          "forward": 4.088,
+          "outcome": "detour_clean",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "independent_material_warning_lines": 5267727,
+  "g7": {
+    "passed_lt_10pct": true,
+    "visual_area_m2": 48100.44,
+    "physics_area_m2": 50521.38,
+    "intersection_area_m2": 47285.31,
+    "union_area_m2": 51336.5,
+    "miss_block_area_m2": 815.12,
+    "false_block_area_m2": 3236.06,
+    "miss_block_rate": 0.0159,
+    "false_block_rate": 0.063,
+    "mismatch_ratio": 0.0789
+  },
+  "starts": {
+    "readme_claimed_starts": 1600,
+    "actual_starts_count": 1600,
+    "count_matches_1600": true,
+    "checked_fraction": 1.0,
+    "min_clearance_to_tri_col_m": 2.3727,
+    "failed_starts_lt_2p15m": 0,
+    "clearance_ge_2p15m_all": true
+  }
+}

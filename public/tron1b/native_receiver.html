@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>原厂主控模式接收端</title>
+<style>body{max-width:840px;margin:3% auto;padding:0 16px;background:#14212b;color:#edf4fc;font:18px/1.7 system-ui}a{color:#a4deff}button{font:inherit}</style>
+<h1>原厂主控模式接收端</h1><div id="results"></div>
+<button id="probe">读取原厂当前模式</button><p id="mode"></p>
+<a href="/tron1b/index.html">决策视频框</a>　<a href="/tron1b/motion_phases.html">分阶段验收</a>
+<script>
+const label=document.querySelector('#mode'),button=document.querySelector('#probe');
+async function showReceipt(){
+ const output=document.querySelector('#results');
+ try {
+  const response=await fetch('/native_receiver.json',{cache:'no-store'});
+  if(!response.ok)throw new Error(String(response.status));
+  const receipt=await response.json();
+  output.replaceChildren(...receipt.lines.map(text=>{const p=document.createElement('p');p.textContent=text;return p}));
+ } catch(error){output.textContent='当前验收记录读取失败：'+error.message}
+}
+showReceipt();setInterval(showReceipt,4000);
+button.onclick=async()=>{button.disabled=true;try{
+ const r=await fetch('http://127.0.0.1:18766/native-mode/inspect',{method:'POST'});
+ const response=await r.json();if(!r.ok||response.status!=='success')throw Error(response.error||response.error_message||r.status);
+ const data=response.data;label.textContent=data.identity+'　'+data.mode+'　模式请求 '+data.mode_sent+'　速度指令 '+data.velocity_sent;
+ }catch(e){label.textContent='读取失败　'+e.message}finally{button.disabled=false}};
+</script></html>

@@ -1,0 +1,2141 @@
+{
+  "gen0": {
+    "config_hash": "1bde9e48dd5c2c1654eee13fb7677b93024c16882081cc5daf67424a5d961eed",
+    "episodes": 64,
+    "success_count": 28,
+    "collisions_total": 3,
+    "stale_blocked_total": 350,
+    "cases": [
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100000
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100001
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100002
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100003
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100004
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100005
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100006
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100007
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100008
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100009
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100010
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100011
+        ],
+        "success": 0,
+        "collisions": 1,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100012
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100013
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100014
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100015
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100100
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100101
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 7
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100102
+        ],
+        "success": 0,
+        "collisions": 1,
+        "stale_blocked": 11
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100103
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100104
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 10
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100105
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 4
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100106
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100107
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 11
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100108
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 3
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100109
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100110
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 5
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100111
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 6
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100112
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100113
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 10
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100114
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 5
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100115
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100200
+        ],
+        "success": 0,
+        "collisions": 1,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100201
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100202
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 3
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100203
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100204
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100205
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100206
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100207
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100208
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 6
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100209
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100210
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100211
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 6
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100212
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100213
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100214
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 7
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100215
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100300
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100301
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 8
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100302
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 15
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100303
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 4
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100304
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100305
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 2
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100306
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100307
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 13
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100308
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 16
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100309
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 8
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100310
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100311
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 4
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100312
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 19
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100313
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 4
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100314
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100315
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 6
+      }
+    ]
+  },
+  "gen1": {
+    "config_hash": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+    "episodes": 64,
+    "success_count": 52,
+    "collisions_total": 1,
+    "stale_blocked_total": 341,
+    "cases": [
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100000
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100001
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100002
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100003
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100004
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100005
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100006
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100007
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100008
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100009
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100010
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100011
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100012
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100013
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100014
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100015
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100100
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100101
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 7
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100102
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 11
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100103
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100104
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 10
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100105
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 4
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100106
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100107
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 11
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100108
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100109
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100110
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 5
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100111
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 6
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100112
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100113
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 10
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100114
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 5
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100115
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100200
+        ],
+        "success": 0,
+        "collisions": 1,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100201
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100202
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 3
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100203
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100204
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100205
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100206
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100207
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100208
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 6
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100209
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100210
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100211
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 6
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100212
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100213
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100214
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 7
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100215
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100300
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100301
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 8
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100302
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 15
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100303
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 2
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100304
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100305
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 2
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100306
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100307
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 13
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100308
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 16
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100309
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 8
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100310
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100311
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100312
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 19
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100313
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 4
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100314
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100315
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 6
+      }
+    ]
+  },
+  "gen2": {
+    "config_hash": "10091eacacc0cd680fa18b5478114a9a92a986b57c159688b366c39eedb73524",
+    "episodes": 64,
+    "success_count": 53,
+    "collisions_total": 0,
+    "stale_blocked_total": 341,
+    "cases": [
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100000
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100001
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100002
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100003
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100004
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100005
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100006
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100007
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100008
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100009
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100010
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100011
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100012
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100013
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "hard60",
+          "dense_occlusion",
+          1100014
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S1_occlusion_slip",
+        "case": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          1100015
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100100
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100101
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 7
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100102
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 11
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100103
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100104
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 10
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100105
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 4
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100106
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100107
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 11
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100108
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100109
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100110
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 5
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100111
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 6
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100112
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "overhead_then_corridor_then_blackout",
+          1100113
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 10
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "multistage_coupled",
+          "slip_then_baffle_then_sprint",
+          1100114
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 5
+      },
+      {
+        "stage": "S2_corridor_overhead",
+        "case": [
+          "extreme120",
+          "slip_plus_overhead_ridge",
+          1100115
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100200
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100201
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100202
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 3
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100203
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100204
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100205
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100206
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100207
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100208
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 6
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100209
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100210
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100211
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 6
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100212
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "persistent_decoy_blackout_storm",
+          1100213
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 12
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "multistage_coupled",
+          "decoy_then_corridor_then_sprint",
+          1100214
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 7
+      },
+      {
+        "stage": "S3_dynamic_blackout",
+        "case": [
+          "nightmare160",
+          "dual_moving_aba_plus_phantom",
+          1100215
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100300
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100301
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 8
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100302
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 15
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100303
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 2
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100304
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100305
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 2
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100306
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100307
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 13
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100308
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 16
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100309
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 8
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100310
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100311
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 0
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100312
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 19
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100313
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 4
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "nightmare160",
+          "six_hazard_apocalypse",
+          1100314
+        ],
+        "success": 0,
+        "collisions": 0,
+        "stale_blocked": 17
+      },
+      {
+        "stage": "S4_coupled_gauntlet",
+        "case": [
+          "multistage_coupled",
+          "full_three_zone_gauntlet",
+          1100315
+        ],
+        "success": 1,
+        "collisions": 0,
+        "stale_blocked": 6
+      }
+    ]
+  }
+}

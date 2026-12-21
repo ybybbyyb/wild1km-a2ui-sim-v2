@@ -1,0 +1,1570 @@
+{
+  "catalog_version": "1.0",
+  "world_frame": "Z-up metres",
+  "units": "metres",
+  "hardware_output_enabled": false,
+  "simulation_only": true,
+  "scene_count": 6,
+  "validation_suite": "five official checks per scene",
+  "scenes": {
+    "stump": {
+      "scene_id": "stump",
+      "provenance_complete": true,
+      "provenance_missing_keys": [],
+      "source_format": "3dgs_binary_ply",
+      "source_file": "stump.ply",
+      "alignment_method": "camera_gravity_hint+ransac_ground_plane",
+      "alignment_rotation_matrix": [
+        [
+          0.999877,
+          0.014585,
+          -0.0058
+        ],
+        [
+          0.014585,
+          -0.726787,
+          0.686708
+        ],
+        [
+          0.0058,
+          -0.686708,
+          -0.726911
+        ]
+      ],
+      "applied_metric_scale": 1.0,
+      "metric_scale_rule": "catalog alignment is metric; a uniform factor is applied and recorded only when the walkable extent leaves the 8 m to 24 m contract",
+      "gravity_levelling": {
+        "ground_normal": [
+          -0.10185986398022157,
+          0.1804429163310478,
+          0.9782969498347
+        ],
+        "residual_m": 1.2036677670873412,
+        "scene_tilt_deg": 11.958772966826803,
+        "rotation_matrix": [
+          [
+            0.943679144554908,
+            0.07104622250816288,
+            0.32314409541168754
+          ],
+          [
+            0.08637537783497849,
+            0.8899036476115308,
+            -0.44789596121371444
+          ],
+          [
+            -0.3193884253318863,
+            0.45058177086408313,
+            0.833646868601451
+          ]
+        ],
+        "passes": 3
+      },
+      "gravity_levelling_recorded": true,
+      "terrain": {
+        "grid_m": 0.07999999999999999,
+        "grid_shape": [
+          162,
+          206
+        ],
+        "valid_cells": 15441,
+        "valid_ratio": 0.4678382063323739,
+        "valid_area_m2": 98.82239999999996,
+        "core_extent_m": [
+          15.919999999999996,
+          12.56
+        ],
+        "height_field_blocks": 16,
+        "cell_area_m2": 0.006399999999999998,
+        "slope_limit_deg": 25.0,
+        "surface_extractor": "10th percentile lower envelope, 1.2 m local minimum canopy filter",
+        "gap_close_m": 0.24,
+        "smoothing_sigma_m": 1.0,
+        "friction_mu": 0.85,
+        "contract_keys": [
+          "x",
+          "y",
+          "z",
+          "valid_cells"
+        ]
+      },
+      "obstacles": {
+        "count": 18,
+        "elevation_threshold_m": 0.22,
+        "local_window_m": 1.2,
+        "free_space_budget_fraction": 0.35,
+        "reference_surface": "reconstructed_ground_surface",
+        "kinds": [
+          "barrier_wall",
+          "rigid_entity",
+          "tree_or_pole"
+        ],
+        "excluded_rect_count": 18
+      },
+      "validation": {
+        "checks": {
+          "drop_test": true,
+          "route": true,
+          "walk": true,
+          "hunter": true,
+          "bridge": true
+        },
+        "scene_pass": true,
+        "drop_test": {
+          "probe_count": 12,
+          "contact_count": 35475,
+          "max_penetration_m": 0.01799971525146586,
+          "nan_detected": false,
+          "all_resting": true,
+          "dt_s": 0.002,
+          "duration_s": 2.0
+        },
+        "route": {
+          "reachable": true,
+          "length_3d_m": 1.768523004229907,
+          "waypoint_count": 23,
+          "route_kind": "searched_official_walk_pose",
+          "grid_m": 0.08,
+          "max_slope_deg": 15.0,
+          "clearance_m": 0.45
+        },
+        "walk": {
+          "forward_m": 0.8571167380377911,
+          "lateral_m": 0.11140007014514867,
+          "max_tilt_deg": 16.487708847287692,
+          "torso_ground_contact": false,
+          "support_fraction": 1.0,
+          "foot_contact_fractions": [
+            0.584,
+            0.4633333333333333,
+            0.6606666666666666,
+            0.43766666666666665
+          ]
+        },
+        "hunter": {
+          "max_pitch_deg": 9.839926018355902,
+          "max_roll_deg": 4.848780931983469,
+          "min_clearance_m": 0.1681010402061499,
+          "sample_count": 67,
+          "route_length_m": 1.7600000000000007
+        },
+        "bridge": {
+          "smoke_episode": true,
+          "planner": "sensor_only_bounded_smoke",
+          "hardware_output_enabled": false,
+          "dynamic_obstacle_performed": true,
+          "hash_restored_on_withdrawal": true,
+          "goal_error_m": 0.04999999999999982,
+          "terrain_npz_sha256": "fa8ee6beee8925f4053bdcf9383a2f8cb614db0d288b3f8d4b8058df4eac73ab"
+        }
+      },
+      "usd": {
+        "file": "assets/scene_physics.usdc",
+        "up_axis": "Z",
+        "meters_per_unit": 1.0,
+        "gravity_magnitude": 9.8100004196167,
+        "ground_approximation": "none",
+        "ground_static_friction": 0.8500000238418579,
+        "obstacle_body_count": 18,
+        "pass_usdc": true
+      },
+      "render": {
+        "video": "videos/stump_physics_walk.mp4",
+        "video_bytes": 1958643,
+        "frames": 200,
+        "fps": 24,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "resolution": [
+          1280,
+          720
+        ],
+        "contact_sheet": "contact_sheets/stump_physics_contact_sheet.png",
+        "four_panel": "contact_sheets/stump_physics_4panel.png",
+        "all_non_black": true,
+        "pass_render": true
+      },
+      "artefacts": {
+        "collision.obj": {
+          "bytes": 1401636,
+          "sha256": "de819214f4aa558af4a67bcbbd3b44d2aba0119f7bb58539b94881766192475c"
+        },
+        "field_harness_terrain.json": {
+          "bytes": 2203,
+          "sha256": "e24944daf1452ebf3934c3ffb48c2db4792311c2e65b3445edfe6f26ccc8f182"
+        },
+        "ground_000.bin": {
+          "bytes": 9296,
+          "sha256": "3618441df3a56780318867e22f748804d6e04134373c1758feecd1fb4a224eef"
+        },
+        "ground_001.bin": {
+          "bytes": 9296,
+          "sha256": "e4bb9b76b91dcd20bf8e44847db81e26631d5a4ea761f0f3e225cfc2b891732e"
+        },
+        "ground_002.bin": {
+          "bytes": 9296,
+          "sha256": "5ba39becdd00a97210cb03431230f0dc0f0f911d571e72c73b215bd48c5c847a"
+        },
+        "ground_003.bin": {
+          "bytes": 9296,
+          "sha256": "857231804bebf3edc64128a6a29f033f5e68e54a0d11c2b77e159cc0a4abd438"
+        },
+        "ground_004.bin": {
+          "bytes": 9296,
+          "sha256": "4b007658b65addb7ee66fe1d952dea41c59ab9181e5acb44d29446e3ef2ca165"
+        },
+        "ground_005.bin": {
+          "bytes": 9468,
+          "sha256": "ef0067d20c64f88c3c66edd6186a93549f028dd229f9655fc8c249e14998427e"
+        },
+        "ground_006.bin": {
+          "bytes": 9296,
+          "sha256": "81ebb443d28cde505953fcab9024ef317fc41827ce60f45e7ce8ab5209785b99"
+        },
+        "ground_007.bin": {
+          "bytes": 9468,
+          "sha256": "6d2b5ec85346043a7de6f3c3c9847b139cfa5fcea5f2f03b901f6af069168173"
+        },
+        "ground_008.bin": {
+          "bytes": 9296,
+          "sha256": "ac025c8738908caa9ba70d21db65cd2816d768f6ec4ae0edc3e4dd38ef6104f5"
+        },
+        "ground_009.bin": {
+          "bytes": 9296,
+          "sha256": "c4e0834f8bab20699ff51149cd4330966cc1fbc13c9484c367d0ce4439b4af02"
+        },
+        "ground_010.bin": {
+          "bytes": 9512,
+          "sha256": "36d0db468b46aa3f52f687fd0117cfa389115e285b69a2e834f5b0b33f583619"
+        },
+        "ground_011.bin": {
+          "bytes": 9512,
+          "sha256": "badc569ea9b890a194877b0f0e931a980f41df8c41798e3e2d2ce69ff17471aa"
+        },
+        "ground_012.bin": {
+          "bytes": 9296,
+          "sha256": "5d36cc03b675e6a94ae769bee3cb9b09a22d1313a00f6265aabb8511ae0e6d5c"
+        },
+        "ground_013.bin": {
+          "bytes": 9468,
+          "sha256": "1b34e78154327b2916776106785362373d1eac04610cc08bdb5307fc1c311d5b"
+        },
+        "ground_014.bin": {
+          "bytes": 9512,
+          "sha256": "ae3dae3adcd1524248adbbc0457c37e3fc97ec366684e31602aab37161c1a68d"
+        },
+        "ground_015.bin": {
+          "bytes": 9688,
+          "sha256": "b000e939e0bd72623d3fa250989447bc71585d8872226531aab52007c5605c4f"
+        },
+        "obstacles.json": {
+          "bytes": 19823,
+          "sha256": "69ff6954afffe8f8636c00647e5afd19b782acbf8cae226ffd827551913b951a"
+        },
+        "scene_physics.usdc": {
+          "bytes": 602454,
+          "sha256": "254d0377571f18ad739c5d2b18b8410743982fcc1230e2bcbab1de803b168136"
+        },
+        "scene_physics.xml": {
+          "bytes": 9765,
+          "sha256": "0626035b02f97823f1b3d53765476e2f38ca7e88443cc08e317aa926101cd80b"
+        },
+        "terrain.npz": {
+          "bytes": 131245,
+          "sha256": "fa8ee6beee8925f4053bdcf9383a2f8cb614db0d288b3f8d4b8058df4eac73ab"
+        },
+        "terrain.xml": {
+          "bytes": 3892,
+          "sha256": "f862a998acb14abcbaccee95326a934fababc561ed04732382b0f2886a6292dd"
+        },
+        "transform.json": {
+          "bytes": 2248,
+          "sha256": "299f1d1853ecb0874d5e7c5cc2bf3ace5876766d0d4e27d0ea0e1fefa58f750d"
+        },
+        "visual.glb": {
+          "bytes": 629200,
+          "sha256": "fc1ba42333e375c3c870444d1703443df7977201b01cf420ce4e6d528d883f0f"
+        },
+        "visual.obj": {
+          "bytes": 1389886,
+          "sha256": "173208ce98746044a0613b4ab053b8085a22564d4a103ec0f4a37657c1e064c8"
+        },
+        "visual_texture.png": {
+          "bytes": 1485219,
+          "sha256": "8014103ca7a2abdc13737c99ab1327ce46b1fb6892f5ae5107a3a34f44ccd6d9"
+        },
+        "visual_textured.mtl": {
+          "bytes": 132,
+          "sha256": "67d39b17c98105259ce9714b6307e5993c75e6e82e3c851563c4d1d7785041ed"
+        },
+        "visual_textured.obj": {
+          "bytes": 5682714,
+          "sha256": "132e91b26606cbdadfe86c490fe7478670348e1d4b2f61666ca790091ac1cfe8"
+        }
+      }
+    },
+    "bicycle": {
+      "scene_id": "bicycle",
+      "provenance_complete": true,
+      "provenance_missing_keys": [],
+      "source_format": "3dgs_binary_ply",
+      "source_file": "bicycle.ply",
+      "alignment_method": "camera_gravity_hint+ransac_ground_plane",
+      "alignment_rotation_matrix": [
+        [
+          0.999709,
+          -0.018946,
+          0.014962
+        ],
+        [
+          -0.018946,
+          -0.231562,
+          0.972636
+        ],
+        [
+          -0.014962,
+          -0.972636,
+          -0.231854
+        ]
+      ],
+      "applied_metric_scale": 1.0,
+      "metric_scale_rule": "catalog alignment is metric; a uniform factor is applied and recorded only when the walkable extent leaves the 8 m to 24 m contract",
+      "gravity_levelling": {
+        "ground_normal": [
+          -0.05468866917000562,
+          -0.05571955279892431,
+          0.9969475818217834
+        ],
+        "residual_m": 0.6588946324683915,
+        "scene_tilt_deg": 4.477856568382446,
+        "rotation_matrix": [
+          [
+            0.9883475071932083,
+            -0.012246271802965688,
+            0.15172090776125305
+          ],
+          [
+            -0.011965671827295452,
+            0.987422880458974,
+            0.1576479554064187
+          ],
+          [
+            -0.15174329547855558,
+            -0.15762640633165054,
+            0.9757704075776623
+          ]
+        ],
+        "passes": 3
+      },
+      "gravity_levelling_recorded": true,
+      "terrain": {
+        "grid_m": 0.09999999999999999,
+        "grid_shape": [
+          148,
+          125
+        ],
+        "valid_cells": 7445,
+        "valid_ratio": 0.4084375685758174,
+        "valid_area_m2": 74.44999999999999,
+        "core_extent_m": [
+          11.8,
+          14.1
+        ],
+        "height_field_blocks": 4,
+        "cell_area_m2": 0.009999999999999998,
+        "slope_limit_deg": 25.0,
+        "surface_extractor": "10th percentile lower envelope, 1.2 m local minimum canopy filter",
+        "gap_close_m": 0.24,
+        "smoothing_sigma_m": 1.2,
+        "friction_mu": 0.85,
+        "contract_keys": [
+          "x",
+          "y",
+          "z",
+          "valid_cells"
+        ]
+      },
+      "obstacles": {
+        "count": 14,
+        "elevation_threshold_m": 0.22,
+        "local_window_m": 1.2,
+        "free_space_budget_fraction": 0.35,
+        "reference_surface": "reconstructed_ground_surface",
+        "kinds": [
+          "rigid_entity",
+          "tree_or_pole"
+        ],
+        "excluded_rect_count": 14
+      },
+      "validation": {
+        "checks": {
+          "drop_test": true,
+          "route": true,
+          "walk": true,
+          "hunter": true,
+          "bridge": true
+        },
+        "scene_pass": true,
+        "drop_test": {
+          "probe_count": 12,
+          "contact_count": 35979,
+          "max_penetration_m": 0.01933926313264524,
+          "nan_detected": false,
+          "all_resting": true,
+          "dt_s": 0.002,
+          "duration_s": 2.0
+        },
+        "route": {
+          "reachable": true,
+          "length_3d_m": 1.801745372304648,
+          "waypoint_count": 19,
+          "route_kind": "searched_official_walk_pose",
+          "grid_m": 0.1,
+          "max_slope_deg": 15.0,
+          "clearance_m": 0.45
+        },
+        "walk": {
+          "forward_m": 0.7914353311788754,
+          "lateral_m": 0.02630450865089045,
+          "max_tilt_deg": 11.336593085010788,
+          "torso_ground_contact": false,
+          "support_fraction": 1.0,
+          "foot_contact_fractions": [
+            0.5596666666666666,
+            0.498,
+            0.5373333333333333,
+            0.509
+          ]
+        },
+        "hunter": {
+          "max_pitch_deg": 3.7282324739177937,
+          "max_roll_deg": 2.7010287173657614,
+          "min_clearance_m": 0.17805308286541272,
+          "sample_count": 45,
+          "route_length_m": 1.8000000000000007
+        },
+        "bridge": {
+          "smoke_episode": true,
+          "planner": "sensor_only_bounded_smoke",
+          "hardware_output_enabled": false,
+          "dynamic_obstacle_performed": true,
+          "hash_restored_on_withdrawal": true,
+          "goal_error_m": 0.050000000000000044,
+          "terrain_npz_sha256": "c050c6282e751031a51a1fee6f3ab02ab40bf2152374f3a293ae6e0581ac2ae7"
+        }
+      },
+      "usd": {
+        "file": "assets/scene_physics.usdc",
+        "up_axis": "Z",
+        "meters_per_unit": 1.0,
+        "gravity_magnitude": 9.8100004196167,
+        "ground_approximation": "none",
+        "ground_static_friction": 0.8500000238418579,
+        "obstacle_body_count": 14,
+        "pass_usdc": true
+      },
+      "render": {
+        "video": "videos/bicycle_physics_walk.mp4",
+        "video_bytes": 4411625,
+        "frames": 200,
+        "fps": 24,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "resolution": [
+          1280,
+          720
+        ],
+        "contact_sheet": "contact_sheets/bicycle_physics_contact_sheet.png",
+        "four_panel": "contact_sheets/bicycle_physics_4panel.png",
+        "all_non_black": true,
+        "pass_render": true
+      },
+      "artefacts": {
+        "collision.obj": {
+          "bytes": 668863,
+          "sha256": "72eb514a6604041b047f45bc8ce138d2f6120093619446b264b5074ee7af0c09"
+        },
+        "field_harness_terrain.json": {
+          "bytes": 1774,
+          "sha256": "794db8f709b7786996e54a7646406efff943f01772cb3896583cb5a3cdc034b8"
+        },
+        "ground_000.bin": {
+          "bytes": 19768,
+          "sha256": "c9b5a30cef5fe823e4a0b1401a6ec4882b1e826022f2bf51278d56484e7a5f1e"
+        },
+        "ground_001.bin": {
+          "bytes": 19768,
+          "sha256": "98aa6d619e710a5676af1ba29390aebad16e73a968b3f347a5dacb7e91eac71f"
+        },
+        "ground_002.bin": {
+          "bytes": 20028,
+          "sha256": "f34d3f315330583968c8b4cbea04d45829ebf7cde2b91a47b58b0f4b7b8641aa"
+        },
+        "ground_003.bin": {
+          "bytes": 20028,
+          "sha256": "5459dc8aca6f2ffd31c97089711811571b586f193a35acf78af123fd2f327301"
+        },
+        "obstacles.json": {
+          "bytes": 16402,
+          "sha256": "1273e44aba69bbf8506e340fee221cd812dfcd394b514ac733787a49f709f6af"
+        },
+        "scene_physics.usdc": {
+          "bytes": 307010,
+          "sha256": "9a08dcf47a114e2d8ee938b4b9150152c5993e365cdab7f1249a8aa303785771"
+        },
+        "scene_physics.xml": {
+          "bytes": 6040,
+          "sha256": "2ea0613334e772e951f3054579f6a2ac3cd8d03dad0314086f1536d458bfcebc"
+        },
+        "terrain.npz": {
+          "bytes": 65559,
+          "sha256": "c050c6282e751031a51a1fee6f3ab02ab40bf2152374f3a293ae6e0581ac2ae7"
+        },
+        "terrain.xml": {
+          "bytes": 1169,
+          "sha256": "cb95b05cf792f3468d103502a0aaa5f6250f93f7ffba224c4879e7f49d3d2776"
+        },
+        "transform.json": {
+          "bytes": 2254,
+          "sha256": "7b3a31afba0660e96b2aced133bb9a50f2b3019e271977a8cc19e4a8efb1fe77"
+        },
+        "visual.glb": {
+          "bytes": 308092,
+          "sha256": "63648764e0ab1a5a60ec5b2b5b8ef7145357879f1d9721952c63cf9e50f4a54f"
+        },
+        "visual.obj": {
+          "bytes": 660217,
+          "sha256": "32906c4d814cee5ae79f02314d427b5b0fa3db7ac826fd910327db8ba87c778e"
+        },
+        "visual_texture.png": {
+          "bytes": 1445586,
+          "sha256": "aeae9f01e8f19904948e6c98c03e45524b032fe5eecdc748979c2fa7da61ed7d"
+        },
+        "visual_textured.mtl": {
+          "bytes": 132,
+          "sha256": "67d39b17c98105259ce9714b6307e5993c75e6e82e3c851563c4d1d7785041ed"
+        },
+        "visual_textured.obj": {
+          "bytes": 2707572,
+          "sha256": "07890ce62f4e7f57a961e183ff5f28cc0b04a243660b0e2bdda44da5072b392a"
+        }
+      }
+    },
+    "garden": {
+      "scene_id": "garden",
+      "provenance_complete": false,
+      "provenance_missing_keys": [
+        "transform.gravity_levelling",
+        "transform.gap_close_m",
+        "obstacles.free_space_budget_fraction",
+        "obstacles.reference_surface"
+      ],
+      "source_format": "3dgs_binary_ply",
+      "source_file": "garden.ply",
+      "alignment_method": "plane_ransac_free",
+      "alignment_rotation_matrix": [
+        [
+          0.988115,
+          -0.13038,
+          0.081422
+        ],
+        [
+          -0.13038,
+          -0.430299,
+          0.893221
+        ],
+        [
+          -0.081422,
+          -0.893221,
+          -0.442184
+        ]
+      ],
+      "applied_metric_scale": 1.7045454545454548,
+      "metric_scale_rule": "catalog alignment is metric; a uniform factor is applied and recorded only when the walkable extent leaves the 8 m to 24 m contract",
+      "gravity_levelling": null,
+      "gravity_levelling_recorded": false,
+      "terrain": {
+        "grid_m": 0.08,
+        "grid_shape": [
+          104,
+          140
+        ],
+        "valid_cells": 7753,
+        "valid_ratio": 0.5415240623035552,
+        "valid_area_m2": 49.6192,
+        "core_extent_m": [
+          7.04,
+          5.12
+        ],
+        "height_field_blocks": 4,
+        "cell_area_m2": 0.0064,
+        "slope_limit_deg": 25.0,
+        "surface_extractor": "10th percentile lower envelope with a 1.2 m local minimum filter",
+        "gap_close_m": null,
+        "smoothing_sigma_m": 0.32,
+        "friction_mu": 0.85,
+        "contract_keys": [
+          "x",
+          "y",
+          "z",
+          "valid_cells"
+        ]
+      },
+      "obstacles": {
+        "count": 21,
+        "elevation_threshold_m": 0.22,
+        "local_window_m": 1.2,
+        "free_space_budget_fraction": null,
+        "reference_surface": null,
+        "kinds": [
+          "barrier_wall",
+          "rigid_entity",
+          "tree_or_pole"
+        ],
+        "excluded_rect_count": 21
+      },
+      "validation": {
+        "checks": {
+          "drop_test": true,
+          "route": true,
+          "walk": true,
+          "hunter": true,
+          "bridge": true
+        },
+        "scene_pass": true,
+        "drop_test": {
+          "probe_count": 12,
+          "contact_count": 33106,
+          "max_penetration_m": 0.016293859642063514,
+          "nan_detected": false,
+          "all_resting": true,
+          "dt_s": 0.002,
+          "duration_s": 2.0
+        },
+        "route": {
+          "reachable": true,
+          "length_3d_m": 3.6856682174873883,
+          "waypoint_count": 47,
+          "route_kind": "axis_aligned_corridor",
+          "grid_m": 0.08,
+          "max_slope_deg": 15.0,
+          "clearance_m": 0.45
+        },
+        "walk": {
+          "forward_m": 0.6011333872605572,
+          "lateral_m": -0.26407131174905296,
+          "max_tilt_deg": 20.582870478225253,
+          "torso_ground_contact": false,
+          "support_fraction": 0.9666666666666667,
+          "foot_contact_fractions": [
+            0.2793333333333333,
+            0.6516666666666666,
+            0.29233333333333333,
+            0.6846666666666666
+          ]
+        },
+        "hunter": {
+          "max_pitch_deg": 4.6520463209215945,
+          "max_roll_deg": 6.041128108930773,
+          "min_clearance_m": 0.17665898152186002,
+          "sample_count": 128,
+          "route_length_m": 3.6799999475479126
+        },
+        "bridge": {
+          "smoke_episode": true,
+          "planner": "sensor_only_bounded_smoke",
+          "hardware_output_enabled": false,
+          "dynamic_obstacle_performed": true,
+          "hash_restored_on_withdrawal": true,
+          "goal_error_m": 0.0,
+          "terrain_npz_sha256": "fbbe270933f8629c9867548edccee4ddfb89a4d700b627250845d29112d017ad"
+        }
+      },
+      "usd": {
+        "file": "assets/scene_physics.usdc",
+        "up_axis": "Z",
+        "meters_per_unit": 1.0,
+        "gravity_magnitude": 9.8100004196167,
+        "ground_approximation": "none",
+        "ground_static_friction": 0.8500000238418579,
+        "obstacle_body_count": 21,
+        "pass_usdc": true
+      },
+      "render": {
+        "video": "videos/garden_physics_walk.mp4",
+        "video_bytes": 3045779,
+        "frames": 200,
+        "fps": 24,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "resolution": [
+          1280,
+          720
+        ],
+        "contact_sheet": "contact_sheets/garden_physics_contact_sheet.png",
+        "four_panel": "contact_sheets/garden_physics_4panel.png",
+        "all_non_black": true,
+        "pass_render": true
+      },
+      "artefacts": {
+        "collision.obj": {
+          "bytes": 702908,
+          "sha256": "67a52d039bde69d27128ac7a0f5cb659a0ee71f01b42261833b82dbef1abcb6e"
+        },
+        "field_harness_terrain.json": {
+          "bytes": 2230,
+          "sha256": "a906f2d84f4a8e793bfa80f68ffadc3726e6c600f69cf1bc5d151d9ca5fb790a"
+        },
+        "ground_000.bin": {
+          "bytes": 15560,
+          "sha256": "f109e6538e09b7067245ed9c489c42d80afa32ec2058a701e9ad1f03eee84361"
+        },
+        "ground_001.bin": {
+          "bytes": 15776,
+          "sha256": "acfd85684e731d0a04a793e24bd731df6d7590b41662f014f6f82d16acb79a90"
+        },
+        "ground_002.bin": {
+          "bytes": 15848,
+          "sha256": "d780e9acf31bfd76c741c2c916f5819877c409b7e57b0aa7bf87d20095328483"
+        },
+        "ground_003.bin": {
+          "bytes": 16068,
+          "sha256": "be711b634c0c54341ce6ebe1f8d99f5a7cdd4d15e50b7e699976d33e7aba6ab8"
+        },
+        "obstacles.json": {
+          "bytes": 21775,
+          "sha256": "043c1f1c80bd46aea255ba30a91304a67367aaf022a4c0aabd4ab87a6191fa37"
+        },
+        "scene_physics.usdc": {
+          "bytes": 324837,
+          "sha256": "55c5274005d71f9f6407a96d797e25ab1f270ebf95fe26daa324ec99f586f819"
+        },
+        "scene_physics.xml": {
+          "bytes": 7585,
+          "sha256": "7520e8d74b1a012788a14451407400e2a49c554aa7c90ff0a5e46f53a253d637"
+        },
+        "terrain.npz": {
+          "bytes": 67566,
+          "sha256": "fbbe270933f8629c9867548edccee4ddfb89a4d700b627250845d29112d017ad"
+        },
+        "terrain.xml": {
+          "bytes": 1169,
+          "sha256": "c72506c115dd34dd4cd3ecfc9aa5c70d6f04a3b067630cc4aafbb628598eb16e"
+        },
+        "transform.json": {
+          "bytes": 1369,
+          "sha256": "0457a82f86ce5af7e4baca3306bc7942f75ac86a39931552ddf8e77e1a4f4b96"
+        },
+        "visual.glb": {
+          "bytes": 322112,
+          "sha256": "ffa45f934261d1cf3e772aeb3d69f9c657847ab1f69c01ad2328fb87c6ae2acd"
+        },
+        "visual.obj": {
+          "bytes": 689998,
+          "sha256": "6246c6fe106d1a9d2449951be7a9bc3eedeb5ab24f05796504ee09bb783ba842"
+        },
+        "visual_texture.png": {
+          "bytes": 1360774,
+          "sha256": "336e6c6a2029ffdcd6dc11399c1a9a97619a9fac691a4a5c4372651f32547bd4"
+        },
+        "visual_textured.mtl": {
+          "bytes": 132,
+          "sha256": "67d39b17c98105259ce9714b6307e5993c75e6e82e3c851563c4d1d7785041ed"
+        },
+        "visual_textured.obj": {
+          "bytes": 2812415,
+          "sha256": "57afd6c1f375ed45f642706785f912b3954c031e7bda92d90ebe32f7517174da"
+        }
+      }
+    },
+    "train": {
+      "scene_id": "train",
+      "provenance_complete": true,
+      "provenance_missing_keys": [],
+      "source_format": "3dgs_binary_ply",
+      "source_file": "train.ply",
+      "alignment_method": "plane_ransac_free",
+      "alignment_rotation_matrix": [
+        [
+          0.999853,
+          -0.012036,
+          0.012244
+        ],
+        [
+          -0.012036,
+          0.017189,
+          0.99978
+        ],
+        [
+          -0.012244,
+          -0.99978,
+          0.017042
+        ]
+      ],
+      "applied_metric_scale": 1.0,
+      "metric_scale_rule": "catalog alignment is metric; a uniform factor is applied and recorded only when the walkable extent leaves the 8 m to 24 m contract",
+      "gravity_levelling": {
+        "ground_normal": [
+          -0.008558293624134378,
+          0.07193609577985852,
+          0.9973725250548032
+        ],
+        "residual_m": 0.3910963558755223,
+        "scene_tilt_deg": 4.15434021086507,
+        "rotation_matrix": [
+          [
+            0.9996543075072194,
+            0.002797357726123156,
+            0.026142690603951045
+          ],
+          [
+            0.0028755889705708976,
+            0.9767261380875065,
+            -0.21447093547783389
+          ],
+          [
+            -0.02613420116120143,
+            0.2144719701182813,
+            0.9763804471430432
+          ]
+        ],
+        "passes": 3
+      },
+      "gravity_levelling_recorded": true,
+      "terrain": {
+        "grid_m": 0.08,
+        "grid_shape": [
+          169,
+          186
+        ],
+        "valid_cells": 9590,
+        "valid_ratio": 0.30855855855855857,
+        "valid_area_m2": 61.376000000000005,
+        "core_extent_m": [
+          14.320000000000002,
+          12.96
+        ],
+        "height_field_blocks": 4,
+        "cell_area_m2": 0.0064,
+        "slope_limit_deg": 25.0,
+        "surface_extractor": "10th percentile lower envelope, 1.2 m local minimum canopy filter",
+        "gap_close_m": 0.24,
+        "smoothing_sigma_m": 0.5,
+        "friction_mu": 0.85,
+        "contract_keys": [
+          "x",
+          "y",
+          "z",
+          "valid_cells"
+        ]
+      },
+      "obstacles": {
+        "count": 5,
+        "elevation_threshold_m": 0.22,
+        "local_window_m": 1.2,
+        "free_space_budget_fraction": 0.35,
+        "reference_surface": "reconstructed_ground_surface",
+        "kinds": [
+          "rigid_entity"
+        ],
+        "excluded_rect_count": 5
+      },
+      "validation": {
+        "checks": {
+          "drop_test": true,
+          "route": true,
+          "walk": true,
+          "hunter": true,
+          "bridge": true
+        },
+        "scene_pass": true,
+        "drop_test": {
+          "probe_count": 12,
+          "contact_count": 31962,
+          "max_penetration_m": 0.018074841119970972,
+          "nan_detected": false,
+          "all_resting": true,
+          "dt_s": 0.002,
+          "duration_s": 2.0
+        },
+        "route": {
+          "reachable": true,
+          "length_3d_m": 0.9600807652102641,
+          "waypoint_count": 13,
+          "route_kind": "flatness_ranked_official_walk_pose",
+          "grid_m": 0.08,
+          "max_slope_deg": 15.0,
+          "clearance_m": 0.45
+        },
+        "walk": {
+          "forward_m": 0.7895348022779656,
+          "lateral_m": 0.048437750246337785,
+          "max_tilt_deg": 9.350617273058138,
+          "torso_ground_contact": false,
+          "support_fraction": 1.0,
+          "foot_contact_fractions": [
+            0.5276666666666666,
+            0.502,
+            0.515,
+            0.5483333333333333
+          ]
+        },
+        "hunter": {
+          "max_pitch_deg": 0.519264969537431,
+          "max_roll_deg": 0.9896852828697595,
+          "min_clearance_m": 0.1756784537087065,
+          "sample_count": 37,
+          "route_length_m": 0.9600000000000009
+        },
+        "bridge": {
+          "smoke_episode": true,
+          "planner": "sensor_only_bounded_smoke",
+          "hardware_output_enabled": false,
+          "dynamic_obstacle_performed": true,
+          "hash_restored_on_withdrawal": true,
+          "goal_error_m": 0.0,
+          "terrain_npz_sha256": "2887c64642f6809b71939d0c419a0737a81612c7abe612da7e2ad07b29de978c"
+        }
+      },
+      "usd": {
+        "file": "assets/scene_physics.usdc",
+        "up_axis": "Z",
+        "meters_per_unit": 1.0,
+        "gravity_magnitude": 9.8100004196167,
+        "ground_approximation": "none",
+        "ground_static_friction": 0.8500000238418579,
+        "obstacle_body_count": 5,
+        "pass_usdc": true
+      },
+      "render": {
+        "video": "videos/train_physics_walk.mp4",
+        "video_bytes": 6163454,
+        "frames": 200,
+        "fps": 24,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "resolution": [
+          1280,
+          720
+        ],
+        "contact_sheet": "contact_sheets/train_physics_contact_sheet.png",
+        "four_panel": "contact_sheets/train_physics_4panel.png",
+        "all_non_black": true,
+        "pass_render": true
+      },
+      "artefacts": {
+        "collision.obj": {
+          "bytes": 868171,
+          "sha256": "8bffa67d3c64a158c6b9f2f01ec03a9dd1f65f2b6dbc5b511c9f94cc23cc9063"
+        },
+        "field_harness_terrain.json": {
+          "bytes": 1367,
+          "sha256": "cbb8488643c2d9233778e56a6717fa93bc6128f82e70026954c03c448a276f25"
+        },
+        "ground_000.bin": {
+          "bytes": 33068,
+          "sha256": "98e267600876555b5c2b1d3120ab5bdf6f63a7b2aafdc6a892555cc953843e06"
+        },
+        "ground_001.bin": {
+          "bytes": 33416,
+          "sha256": "78db11ae50d77fdb791c5cfa90b4f3894cb86b5085399f13d71d34d55d04101a"
+        },
+        "ground_002.bin": {
+          "bytes": 33068,
+          "sha256": "b0a4b197f83c0a291637ae6587f85390b19a673f5ddf33a579136684c7546fdd"
+        },
+        "ground_003.bin": {
+          "bytes": 33416,
+          "sha256": "292d119180d5eb571a27443f0eafaa5c85fa311e6f34ced73ed7df9f5f7cfa15"
+        },
+        "obstacles.json": {
+          "bytes": 6736,
+          "sha256": "7c5056b3b3312eb2090171ddd8fd89b8e9c302bd680bdf2078c56e15d42eadc4"
+        },
+        "scene_physics.usdc": {
+          "bytes": 394956,
+          "sha256": "38bbd332d472626cd27be5084269ca4734ab330c537a11aec757005d973ab507"
+        },
+        "scene_physics.xml": {
+          "bytes": 4045,
+          "sha256": "773a2e9853403d73b562b7b4a86d7d3675a2913ea3c26c1e22a49131dc476fb5"
+        },
+        "terrain.npz": {
+          "bytes": 81741,
+          "sha256": "2887c64642f6809b71939d0c419a0737a81612c7abe612da7e2ad07b29de978c"
+        },
+        "terrain.xml": {
+          "bytes": 1169,
+          "sha256": "817f2efa58ac94864d563b248ed2083ef23b5919a70c4b3fa6981bfb34eb82a2"
+        },
+        "transform.json": {
+          "bytes": 2212,
+          "sha256": "a43fe874bc3c848e5c497734b056d3ab0da93d5fcedab33d68d8f7b350ce1499"
+        },
+        "visual.glb": {
+          "bytes": 397688,
+          "sha256": "5f95677c946d289742fa135ec2cdeb939b3697d3769e3766f943996e49c05c3a"
+        },
+        "visual.obj": {
+          "bytes": 864893,
+          "sha256": "578ab850bb62cb411dc55cb56e662c467394192e2ca41c52c03d957ef33926e3"
+        },
+        "visual_texture.png": {
+          "bytes": 1723773,
+          "sha256": "f1ca9cee58ea222972bcb6a31aafab7c399d174f0d47d74c3d040be18b7700f6"
+        },
+        "visual_textured.mtl": {
+          "bytes": 132,
+          "sha256": "67d39b17c98105259ce9714b6307e5993c75e6e82e3c851563c4d1d7785041ed"
+        },
+        "visual_textured.obj": {
+          "bytes": 3530753,
+          "sha256": "0de02d10ade3cf8894ac79db7dc70c0868f594f7fc23b5a592258bb7b525c3fd"
+        }
+      }
+    },
+    "truck": {
+      "scene_id": "truck",
+      "provenance_complete": true,
+      "provenance_missing_keys": [],
+      "source_format": "3dgs_binary_ply",
+      "source_file": "truck.ply",
+      "alignment_method": "plane_ransac_free",
+      "alignment_rotation_matrix": [
+        [
+          0.999427,
+          -0.028651,
+          0.018017
+        ],
+        [
+          -0.028651,
+          -0.432847,
+          0.901012
+        ],
+        [
+          -0.018017,
+          -0.901012,
+          -0.43342
+        ]
+      ],
+      "applied_metric_scale": 1.0,
+      "metric_scale_rule": "catalog alignment is metric; a uniform factor is applied and recorded only when the walkable extent leaves the 8 m to 24 m contract",
+      "gravity_levelling": {
+        "ground_normal": [
+          0.1741821790814887,
+          0.2705234287765533,
+          0.9468250329249861
+        ],
+        "residual_m": 2.0272164045342564,
+        "scene_tilt_deg": 18.768724187643425,
+        "rotation_matrix": [
+          [
+            0.8696000209377367,
+            -0.195743259171657,
+            -0.45329943753985097
+          ],
+          [
+            -0.2002443897895052,
+            0.6993638626059233,
+            -0.6861431133799653
+          ],
+          [
+            0.45132913482614484,
+            0.687440735023595,
+            0.56897034007697
+          ]
+        ],
+        "passes": 3
+      },
+      "gravity_levelling_recorded": true,
+      "terrain": {
+        "grid_m": 0.09999999999999999,
+        "grid_shape": [
+          180,
+          167
+        ],
+        "valid_cells": 12616,
+        "valid_ratio": 0.4245810055865922,
+        "valid_area_m2": 126.15999999999998,
+        "core_extent_m": [
+          15.999999999999996,
+          17.3
+        ],
+        "height_field_blocks": 4,
+        "cell_area_m2": 0.009999999999999998,
+        "slope_limit_deg": 25.0,
+        "surface_extractor": "10th percentile lower envelope, 1.2 m local minimum canopy filter",
+        "gap_close_m": 0.55,
+        "smoothing_sigma_m": 1.2,
+        "friction_mu": 0.85,
+        "contract_keys": [
+          "x",
+          "y",
+          "z",
+          "valid_cells"
+        ]
+      },
+      "obstacles": {
+        "count": 5,
+        "elevation_threshold_m": 0.22,
+        "local_window_m": 1.2,
+        "free_space_budget_fraction": 0.35,
+        "reference_surface": "reconstructed_ground_surface",
+        "kinds": [
+          "rigid_entity",
+          "tree_or_pole"
+        ],
+        "excluded_rect_count": 5
+      },
+      "validation": {
+        "checks": {
+          "drop_test": true,
+          "route": true,
+          "walk": true,
+          "hunter": true,
+          "bridge": true
+        },
+        "scene_pass": true,
+        "drop_test": {
+          "probe_count": 12,
+          "contact_count": 31874,
+          "max_penetration_m": 0.017733876076834992,
+          "nan_detected": false,
+          "all_resting": true,
+          "dt_s": 0.002,
+          "duration_s": 2.0
+        },
+        "route": {
+          "reachable": true,
+          "length_3d_m": 1.8000974028206118,
+          "waypoint_count": 19,
+          "route_kind": "searched_official_walk_pose",
+          "grid_m": 0.1,
+          "max_slope_deg": 15.0,
+          "clearance_m": 0.45
+        },
+        "walk": {
+          "forward_m": 0.8160119468185454,
+          "lateral_m": 0.11169607613590676,
+          "max_tilt_deg": 13.62886672876038,
+          "torso_ground_contact": false,
+          "support_fraction": 1.0,
+          "foot_contact_fractions": [
+            0.7233333333333334,
+            0.3233333333333333,
+            0.7436666666666667,
+            0.421
+          ]
+        },
+        "hunter": {
+          "max_pitch_deg": 0.829487170300761,
+          "max_roll_deg": 5.621258363071793,
+          "min_clearance_m": 0.17925583917370558,
+          "sample_count": 55,
+          "route_length_m": 1.8000000000000003
+        },
+        "bridge": {
+          "smoke_episode": true,
+          "planner": "sensor_only_bounded_smoke",
+          "hardware_output_enabled": false,
+          "dynamic_obstacle_performed": true,
+          "hash_restored_on_withdrawal": true,
+          "goal_error_m": 0.04999999999999993,
+          "terrain_npz_sha256": "bd13c05dd5cc46f65e0c72e02751a61e1b6d4a5158c1591fa1bc29b5fceeae2c"
+        }
+      },
+      "usd": {
+        "file": "assets/scene_physics.usdc",
+        "up_axis": "Z",
+        "meters_per_unit": 1.0,
+        "gravity_magnitude": 9.8100004196167,
+        "ground_approximation": "none",
+        "ground_static_friction": 0.8500000238418579,
+        "obstacle_body_count": 5,
+        "pass_usdc": true
+      },
+      "render": {
+        "video": "videos/truck_physics_walk.mp4",
+        "video_bytes": 3400901,
+        "frames": 200,
+        "fps": 24,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "resolution": [
+          1280,
+          720
+        ],
+        "contact_sheet": "contact_sheets/truck_physics_contact_sheet.png",
+        "four_panel": "contact_sheets/truck_physics_4panel.png",
+        "all_non_black": true,
+        "pass_render": true
+      },
+      "artefacts": {
+        "collision.obj": {
+          "bytes": 1129355,
+          "sha256": "9b97f4b78c5d04864098297f413a638c4252c28b808cbf29c484ec3b0290b54b"
+        },
+        "field_harness_terrain.json": {
+          "bytes": 1140,
+          "sha256": "9ab077efd79adfc09be6682f96b809e7f2e9fc96f9c6f8e234363ff96a0e4eba"
+        },
+        "ground_000.bin": {
+          "bytes": 31656,
+          "sha256": "fca51e4ba19e89f80cd56718db3ea35ccc700c18113725a48d5706dd2ff87c21"
+        },
+        "ground_001.bin": {
+          "bytes": 31656,
+          "sha256": "82f68c2a822a74df446da2f755cb35ec8dabb3b1bb6ed4408be1d3e9678445f9"
+        },
+        "ground_002.bin": {
+          "bytes": 32000,
+          "sha256": "16718166ff9c7353e5b34ab9cb0dfee237ad8226cb6f754d4dff394b19215599"
+        },
+        "ground_003.bin": {
+          "bytes": 32000,
+          "sha256": "e45dcb839aaf5a4653fc7a2a241e6d69a1dd69145b6d6149ea39b7aa34216ba1"
+        },
+        "obstacles.json": {
+          "bytes": 5773,
+          "sha256": "2ac938437ae10ec62fca03f37534cf0981bb89719b207aa4129f3ac787199d25"
+        },
+        "scene_physics.usdc": {
+          "bytes": 491339,
+          "sha256": "d74a42b072b61a227b38e31f86b14b2a925e831651789bf63360474a7733bdc9"
+        },
+        "scene_physics.xml": {
+          "bytes": 4047,
+          "sha256": "7d60880f208abdaa5c53eed889c4cf248b3ced6e9f2cb85d6063a73fb4c80822"
+        },
+        "terrain.npz": {
+          "bytes": 112067,
+          "sha256": "bd13c05dd5cc46f65e0c72e02751a61e1b6d4a5158c1591fa1bc29b5fceeae2c"
+        },
+        "terrain.xml": {
+          "bytes": 1169,
+          "sha256": "837616d7d562dfae3ba061c74ab493265d5d1b9f66f5a9b7c87b373c0f7fc701"
+        },
+        "transform.json": {
+          "bytes": 2232,
+          "sha256": "9f2beb74723e7ee7bd63c6140aa2798579de3d1825083bba5c7ef00416f9a70a"
+        },
+        "visual.glb": {
+          "bytes": 514472,
+          "sha256": "8c1b3d0f2137f5e97b9097491d1b8577e922876066d8f08e2396ea76ded7eb14"
+        },
+        "visual.obj": {
+          "bytes": 1126049,
+          "sha256": "09dcaba310788994268b02560f67940f66720e5274888176439503d2da7a50f1"
+        },
+        "visual_texture.png": {
+          "bytes": 1601240,
+          "sha256": "b4e39e1bafb661aa2ffaae45cae89cdba86ae0a4b14b279b250ef519a84b2a41"
+        },
+        "visual_textured.mtl": {
+          "bytes": 132,
+          "sha256": "67d39b17c98105259ce9714b6307e5993c75e6e82e3c851563c4d1d7785041ed"
+        },
+        "visual_textured.obj": {
+          "bytes": 4646347,
+          "sha256": "bad97f4c443ecfe7b35e20529335f60ba88115a8efff1bcba17e61bfd17041f9"
+        }
+      }
+    },
+    "pondicherry_nurec": {
+      "scene_id": "pondicherry_nurec",
+      "provenance_complete": true,
+      "provenance_missing_keys": [],
+      "source_format": "nurec_usdz_mesh_layer",
+      "source_file": "pondicherry_mesh.obj",
+      "alignment_method": "nurec_usdz_zup_metre",
+      "alignment_rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "applied_metric_scale": 1.0,
+      "metric_scale_rule": "one explicit uniform factor is applied to the already metric NuRec mesh layer so the traversable core lands inside the 8 m to 24 m band; the value is recorded so the frame stays reversible",
+      "gravity_levelling": {
+        "ground_normal": [
+          -0.0683306621248861,
+          -0.016359633847293515,
+          0.9975285875572475
+        ],
+        "residual_m": 2.4378230398032663,
+        "scene_tilt_deg": 4.029022833303959,
+        "rotation_matrix": [
+          [
+            0.9858996031386865,
+            -0.0070323731756229925,
+            0.16719006626740487
+          ],
+          [
+            -0.004676296778261297,
+            0.9975685220260232,
+            0.06953543061819263
+          ],
+          [
+            -0.16727254640084271,
+            -0.06933678381879733,
+            0.9834695245050775
+          ]
+        ],
+        "passes": 3
+      },
+      "gravity_levelling_recorded": true,
+      "terrain": {
+        "grid_m": 0.1,
+        "grid_shape": [
+          243,
+          198
+        ],
+        "valid_cells": 29213,
+        "valid_ratio": 0.612765868188111,
+        "valid_area_m2": 292.13000000000005,
+        "core_extent_m": [
+          19.700000000000003,
+          24.0
+        ],
+        "height_field_blocks": 16,
+        "cell_area_m2": 0.010000000000000002,
+        "slope_limit_deg": 25.0,
+        "surface_extractor": "10th percentile lower envelope, 1.2 m local minimum canopy filter",
+        "gap_close_m": 1.1,
+        "smoothing_sigma_m": 2.8,
+        "friction_mu": 0.85,
+        "contract_keys": [
+          "x",
+          "y",
+          "z",
+          "valid_cells"
+        ]
+      },
+      "obstacles": {
+        "count": 26,
+        "elevation_threshold_m": 0.22,
+        "local_window_m": 1.2,
+        "free_space_budget_fraction": 0.35,
+        "reference_surface": "reconstructed_ground_surface",
+        "kinds": [
+          "structure",
+          "tree_or_pole"
+        ],
+        "excluded_rect_count": 26
+      },
+      "validation": {
+        "checks": {
+          "drop_test": true,
+          "route": true,
+          "walk": true,
+          "hunter": true,
+          "bridge": true
+        },
+        "scene_pass": true,
+        "drop_test": {
+          "probe_count": 12,
+          "contact_count": 32065,
+          "max_penetration_m": 0.01830037606182103,
+          "nan_detected": false,
+          "all_resting": true,
+          "dt_s": 0.002,
+          "duration_s": 2.0
+        },
+        "route": {
+          "reachable": true,
+          "length_3d_m": 14.566951256290873,
+          "waypoint_count": 146,
+          "route_kind": "axis_aligned_straight_run",
+          "grid_m": 0.1,
+          "max_slope_deg": 15.0,
+          "clearance_m": 0.45
+        },
+        "walk": {
+          "forward_m": 0.8170471027568631,
+          "lateral_m": 0.012884250936308345,
+          "max_tilt_deg": 7.863511774289073,
+          "torso_ground_contact": false,
+          "support_fraction": 0.9996666666666667,
+          "foot_contact_fractions": [
+            0.537,
+            0.5443333333333333,
+            0.49633333333333335,
+            0.4666666666666667
+          ]
+        },
+        "hunter": {
+          "max_pitch_deg": 8.096244229372905,
+          "max_roll_deg": 8.59276532983322,
+          "min_clearance_m": 0.17188248561109054,
+          "sample_count": 436,
+          "route_length_m": 14.5
+        },
+        "bridge": {
+          "smoke_episode": true,
+          "planner": "sensor_only_bounded_smoke",
+          "hardware_output_enabled": false,
+          "dynamic_obstacle_performed": true,
+          "hash_restored_on_withdrawal": true,
+          "goal_error_m": 1.1986424564952127e-15,
+          "terrain_npz_sha256": "773f3605a2a6c381b7dbcce538471e2f04d10d4aa666e8f81a06ab080fd5b7ea"
+        }
+      },
+      "usd": {
+        "file": "assets/scene_physics.usdc",
+        "up_axis": "Z",
+        "meters_per_unit": 1.0,
+        "gravity_magnitude": 9.8100004196167,
+        "ground_approximation": "none",
+        "ground_static_friction": 0.8500000238418579,
+        "obstacle_body_count": 26,
+        "pass_usdc": true
+      },
+      "render": {
+        "video": "videos/pondicherry_nurec_physics_walk.mp4",
+        "video_bytes": 1762193,
+        "frames": 200,
+        "fps": 24,
+        "codec": "h264",
+        "pix_fmt": "yuv420p",
+        "resolution": [
+          1280,
+          720
+        ],
+        "contact_sheet": "contact_sheets/pondicherry_nurec_physics_contact_sheet.png",
+        "four_panel": "contact_sheets/pondicherry_nurec_physics_4panel.png",
+        "all_non_black": true,
+        "pass_render": true
+      },
+      "artefacts": {
+        "collision.obj": {
+          "bytes": 2660076,
+          "sha256": "89428d8e2a34131ffa3170cdf60f654836c279c7057857940d45e28e071abe6b"
+        },
+        "field_harness_terrain.json": {
+          "bytes": 2590,
+          "sha256": "d4244b09ac196461f0ae83ed1e94b67624c97ce755ed39e3c0cd7db0dea0ea85"
+        },
+        "ground_000.bin": {
+          "bytes": 13112,
+          "sha256": "6b5a1789ff58c112afc733500ee590352cc1aa74e608aaf7000ccf0a8c546f6a"
+        },
+        "ground_001.bin": {
+          "bytes": 13112,
+          "sha256": "b7c2e106f28bd53ccf7f43c0de8ecce48bdaad30f79a129a104fc3350fc4bb14"
+        },
+        "ground_002.bin": {
+          "bytes": 13320,
+          "sha256": "b1e1cc1f169a48d1690984ba349adb2a499c4486afb6a150585aff037942ab99"
+        },
+        "ground_003.bin": {
+          "bytes": 13320,
+          "sha256": "ad68d8179ba6a3d87395dd488a2093fcb5227adaf6de438d8fd970bc9be84611"
+        },
+        "ground_004.bin": {
+          "bytes": 13112,
+          "sha256": "bc00dd505610b10d6428a8763e72e06c7da43b38f69a21a9854d93afe77f0b64"
+        },
+        "ground_005.bin": {
+          "bytes": 13364,
+          "sha256": "678c4fc5e19855cf71dfb042ad2d3faac1a6bbc54b0db019cba9d1879262a674"
+        },
+        "ground_006.bin": {
+          "bytes": 13320,
+          "sha256": "698fc80472cf4607a9c311701ed45b5515b6de1917e13a6ab170ec2a0883dbab"
+        },
+        "ground_007.bin": {
+          "bytes": 13576,
+          "sha256": "b1fac2fb53d8a2e4f9081a57ba7fd7be57ab308b969e862186677232bc434f51"
+        },
+        "ground_008.bin": {
+          "bytes": 13112,
+          "sha256": "d94d8ac99ca75e2750a5c7513cbaddbe83afda57b3f059da949cbe945077cf14"
+        },
+        "ground_009.bin": {
+          "bytes": 13112,
+          "sha256": "82a8dc71008f254e28c68bc114caf95f80440d40b2e0a8907080e6c0c6f8bd9d"
+        },
+        "ground_010.bin": {
+          "bytes": 13320,
+          "sha256": "a058095ad9f9d7b34959c04c9ab35b874a46017c3ec80c4a73ab586874a28369"
+        },
+        "ground_011.bin": {
+          "bytes": 13320,
+          "sha256": "c9eb7b87ab85d3824a6bd4f61743edcdada8fe42d28b46cd1681e573af33fb15"
+        },
+        "ground_012.bin": {
+          "bytes": 13112,
+          "sha256": "dbc1b9cbd0c1b4e8e40a4301c0d080af7b2041cc31cfa8b38f4ef4210c4f7476"
+        },
+        "ground_013.bin": {
+          "bytes": 13364,
+          "sha256": "ddc50dc70aa9a63cef4482030c3db5e1b42e4f1be7cf708b3fe358c9c9b341ea"
+        },
+        "ground_014.bin": {
+          "bytes": 13320,
+          "sha256": "9be403306a444c4e743e08bd610a66470dc0afe8f32487368d2060c332911f7a"
+        },
+        "ground_015.bin": {
+          "bytes": 13576,
+          "sha256": "d6204d2383b83c68fde5a4f042c297e98a55f2326c8f66a5769363e4c157b7fc"
+        },
+        "obstacles.json": {
+          "bytes": 44928,
+          "sha256": "6ea8a3bcafb2a81548aaa7d7d04178c9f6de3abd8485ae29732d403d58935bb2"
+        },
+        "scene_physics.usdc": {
+          "bytes": 1106776,
+          "sha256": "80ec7c079c79663c3843591be4742a1c7ebc522b43438f45e6ca6bb1fadb891a"
+        },
+        "scene_physics.xml": {
+          "bytes": 11526,
+          "sha256": "80183d5c23a08b1c9edf08af15fa259b30a83f0c421b1988c144a826fa154081"
+        },
+        "terrain.npz": {
+          "bytes": 219201,
+          "sha256": "773f3605a2a6c381b7dbcce538471e2f04d10d4aa666e8f81a06ab080fd5b7ea"
+        },
+        "terrain.xml": {
+          "bytes": 3886,
+          "sha256": "5f11d5ab4e25462fb63f40f0cb1851f83afeca8d42170762828f7fa3d6c4907e"
+        },
+        "transform.json": {
+          "bytes": 3043,
+          "sha256": "34ff9dc6446473d63a457644847afcde604bbc7cbe219c00782ecc86cda0823b"
+        },
+        "visual.glb": {
+          "bytes": 1183540,
+          "sha256": "741e752ef911f4b7a2522e2579a50534fb26292487f6e8c4c9abaa19437e2560"
+        },
+        "visual.obj": {
+          "bytes": 2643254,
+          "sha256": "52cc5db5c911182b6f46f9656e3b4e589f0f5956ea470df0c9f90894162e2198"
+        },
+        "visual_texture.png": {
+          "bytes": 718455,
+          "sha256": "9dd9b44a5db5b1efcad21d126ab42fa35a42ded83839295a37f2e52a8ed51b68"
+        },
+        "visual_textured.mtl": {
+          "bytes": 132,
+          "sha256": "67d39b17c98105259ce9714b6307e5993c75e6e82e3c851563c4d1d7785041ed"
+        },
+        "visual_textured.obj": {
+          "bytes": 10775762,
+          "sha256": "40efb351a4ad75842b8b76ca59bedb1675c0406c6c0635d54c4ed980228c65e1"
+        }
+      }
+    }
+  },
+  "all_scenes_pass": true
+}

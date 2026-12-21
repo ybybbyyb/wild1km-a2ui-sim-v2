@@ -1,0 +1,8 @@
+{
+  "text": "里程计直行测试：以起始机身朝向为正前方，在 WALK 模式低速前进 0.50 米，以实测纵向位移判定到达；停车并确认停稳、机身有安全支撑后切换 DAMPING。",
+  "task": "straight_half_metre",
+  "revision": "41d45ac3af7a4cdb9fc9b289c4ab3b98",
+  "updated_at": 1793588491.2607107,
+  "execution_enabled": false,
+  "automatic_damping": false
+}

@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>TRON 分阶段判定</title>
+<style>body{max-width:900px;margin:3% auto;padding:0 16px;background:#14212b;color:#edf4fc;font:17px/1.6 system-ui}section{padding:12px 18px;margin:12px 0;border:1px solid #526577;border-radius:8px}button{font:inherit;padding:4px 12px}a{color:#a4deff}section p{margin:.3em 0}</style>
+<h1>TRON 分阶段判定</h1><p>每项显示独立调试口最近一次实机复核的时间和反馈帧。复核只读取传感器和监督器状态。</p><main></main>
+<p><a href="/tron1b/index.html">决策视频框</a>　<a href="/tron1b/install_recheck.html">安装资料</a></p>
+<script>
+const phases={rise:'原地进入 WALK',straight:'直行 0.5 米',lower:'停稳下蹲'};
+const names={rise_space:'起身空间',path_space:'路径空间',lower_space:'下蹲空间',support:'机体支撑',drift_margin:'可控漂移余量',disconnect_stop:'接收端断联停车',low_speed_stop:'低速停车',distance_feedback:'距离反馈',standstill:'已停稳',health:'主控健康',start_mode:'起始模式',fresh_robot_identity:'主控身份和时效'};
+const state={ready:'通过',unknown:'待验证',blocked:'受阻'};
+async function show(key,output){
+  const reply=await fetch('/motion_phase_'+key+'.json',{cache:'no-store'});
+  if(!reply.ok){output.textContent='等待首次复核';return}
+  const r=await reply.json(),d=r.decision;
+  output.textContent=[new Date(r.timestamp*1000).toLocaleString(),r.mode,state[d.status],
+    '反馈帧 '+r.feedback_frame,'运动指令 '+r.motor_messages,
+    d.blocked.length?'阻塞项 '+d.blocked.map(x=>names[x]||x).join('、'):'',
+    d.missing.length?'待验证项 '+d.missing.map(x=>names[x]||x).join('、'):'',
+    r.feedback_faults.length?'反馈异常 '+r.feedback_faults.join('、'):''].filter(Boolean).join('　');
+}
+for(const [key,label] of Object.entries(phases)){
+ const section=document.createElement('section'),title=document.createElement('strong'),output=document.createElement('p'),button=document.createElement('button');
+ title.textContent=label;button.textContent='读取实机并复核';section.append(title,output,button);document.querySelector('main').append(section);
+ show(key,output).catch(()=>output.textContent='读取失败');
+ button.onclick=async()=>{button.disabled=true;try{const r=await fetch('http://127.0.0.1:18766/inspect?phase='+key,{method:'POST'});if(!r.ok)throw Error(r.status);await show(key,output)}catch(e){output.textContent='调试口返回 '+e.message}finally{button.disabled=false}};
+}
+</script></html>

@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>旋转采集试验记录</title><style>body{font:18px/1.7 system-ui;max-width:1000px;margin:30px auto;padding:20px;background:#111923;color:#e7edf5}a{color:#70d6c2}pre{font-size:13px;white-space:pre-wrap}section{background:#1b2a36;padding:20px;border-radius:10px}</style><h1>旋转采集试验：未完成整圈</h1><section><p>360°采集未完成：已进入 WALK，低速试转8秒累计约1.4°后保护中止；已发送零速度，未自动加速重试。</p><p>状态仍为 WALK；停止指令后独立LIO窗口航向波动约0.24°、位置波动约6mm。已保存38组前视RGB-D、26组机身RGB-D、23万雷达点及三路IMU相关记录。未修改断联保护，未发送DAMPING。</p><p>现场净空、看护及急停条件由操作者确认。低速试转使用机身四元数累计角度，并以LIO交叉检查；没有用云端模型直接控制电机。</p><p>6项软件保护测试通过不等于完成物理验收。本次280条非零角速度指令均为z=0.1，线速度x=y=0；之后已发零速度。原定小角度试转停车阶段尚未达到，整圈试验因此失败。</p><p>本轮主控IMU实测四元数已落盘，后续可用于底盘方向与雷达/相机的对齐分析；小转角数据不等于完整标定。</p><p>协议参考：<a href="https://support.limxdynamics.com/en/docs/tron-1-sdk/upper-level-development">TRON 1官方高层接口</a>。当前固件的指令响应比例仍需确认，不能从通用文档直接假设。</p></section><pre>{
+  &quot;result&quot;: {
+    &quot;success&quot;: false,
+    &quot;error&quot;: &quot;RuntimeError:rotation_not_responding&quot;,
+    &quot;measured_body_yaw_deg&quot;: 1.4050743459309452,
+    &quot;commands&quot;: {
+      &quot;mode&quot;: 2,
+      &quot;nonzero_twist&quot;: 280,
+      &quot;zero_twist&quot;: 104
+    },
+    &quot;last_robot_state&quot;: {
+      &quot;imu&quot;: &quot;OK&quot;,
+      &quot;camera&quot;: &quot;UNKNOW&quot;,
+      &quot;motor&quot;: &quot;OK&quot;,
+      &quot;sw_version&quot;: &quot;robot-tron1-r-3.4.9.20250708095546&quot;,
+      &quot;battery&quot;: &quot;60&quot;,
+      &quot;status&quot;: &quot;WALK&quot;
+    },
+    &quot;vendor_protection_modified&quot;: false,
+    &quot;damping_command_sent&quot;: false
+  },
+  &quot;post_stop_imu&quot;: {
+    &quot;samples&quot;: 600,
+    &quot;yaw_span_deg&quot;: 0.9455474468216287,
+    &quot;yaw_net_deg&quot;: 0.7544880350380614,
+    &quot;yaw_rate_p95_rad_s&quot;: 0.03128796238452195,
+    &quot;mode&quot;: &quot;WALK&quot;
+  },
+  &quot;post_stop_lio_yaw_span_deg&quot;: 0.23832808354284965,
+  &quot;capture_counts&quot;: {
+    &quot;front_rgbd&quot;: 38,
+    &quot;body_rgbd&quot;: 26,
+    &quot;lidar_points&quot;: 234228,
+    &quot;lidar_imu&quot;: 3936,
+    &quot;lio&quot;: 185,
+    &quot;camera_imu&quot;: 3962
+  },
+  &quot;full_turn_completed&quot;: false,
+  &quot;automatic_retry&quot;: false,
+  &quot;diagnosis&quot;: &quot;Command response below the bounded pilot threshold. Cause not established; do not infer deadband or increase command blindly.&quot;
+}</pre><p style="padding:16px;background:#263549;color:#fff"><a style="color:#9cdeff" href="/tron1b/rotation_diagnosis.html">最新：旋转响应过小的根因与固件修复阻塞</a></p>

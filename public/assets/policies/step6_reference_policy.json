@@ -1,0 +1,139 @@
+{
+  "schema": "agl_symbolic_policy_v1",
+  "artifact_kind": "synthetic_example",
+  "is_synthetic_example": true,
+  "description": "Synthetic multi-predicate reference example (NOT evolved); retained for schema & regression checks only.",
+  "policy_source": "python_export",
+  "version": "step6_synthetic_example_v1",
+  "arm": "A5_full_rsi",
+  "seed": 0,
+  "parent_hash": null,
+  "effective_depth": 0,
+  "python_config_fingerprint": "2b7c7dcff90b86b7cbbf65f36c45fc358dffb9ab547fc63d6245f6781174ee3c",
+  "units": {
+    "distance": "m",
+    "speed": "m/s",
+    "angle": "rad",
+    "slope": "deg",
+    "time": "s",
+    "percentage": "0..100"
+  },
+  "profile": {
+    "default_backend": "guarded_pursuit",
+    "uses_regime_router": true,
+    "uses_symbolic_rules": true,
+    "max_cruise_speed_mps": 1.4,
+    "arc_turn_threshold_rad": 1.15,
+    "arc_clearance_margin_m": 0.33,
+    "route_open_clearance_m": 1.15
+  },
+  "params": {
+    "margin_bonus_m": 0.0,
+    "review_cadence": 1.0,
+    "speed_bonus_mps": 0.0
+  },
+  "guard_rules": [
+    {
+      "predicate": "blackout_active",
+      "action": "cruise_speed:0.80"
+    },
+    {
+      "predicate": "contact_loss_seen",
+      "action": "stat_trav:0.55"
+    },
+    {
+      "predicate": "noisy_scan",
+      "action": "stat_trav:0.40"
+    },
+    {
+      "predicate": "occluded_cue",
+      "action": "route:guarded_arc"
+    },
+    {
+      "predicate": "recent_blocks",
+      "action": "bypass_replan:on"
+    },
+    {
+      "predicate": "recovery_mode",
+      "action": "arc_margin:0.38"
+    },
+    {
+      "predicate": "tight_clearance",
+      "action": "extended_survey:on"
+    },
+    {
+      "predicate": "tight_clearance",
+      "action": "route:guarded_arc"
+    }
+  ],
+  "lineage": [],
+  "training_record": null,
+  "scaffold_config": {
+    "review_event_stall_steps": 1,
+    "wilson_z": 1.96,
+    "review_min_samples": 4,
+    "review_max_interval": 6,
+    "review_cooldown": 3,
+    "detour_hold_steps": 1,
+    "near_goal_radius_m": 0.3,
+    "zero_displacement_m": 0.005,
+    "stop_trigger_radius_m": 5.5,
+    "min_semantic_confidence": 0.85,
+    "memory_clear_margin_m": 0.2,
+    "memory_anchor_radius_m": 0.25,
+    "memory_reobserve_max_m": 4.0,
+    "backend_routes": [
+      [
+        "*",
+        "guarded_pursuit"
+      ]
+    ],
+    "statistical_traversability_enabled": false,
+    "trav_lambda": 1.0,
+    "tau_trav": 0.5,
+    "cue_particle_memory_enabled": false,
+    "route_open_clearance_m": 1.15,
+    "max_cruise_speed_mps": 0.8,
+    "arc_turn_threshold_rad": 0.55,
+    "arc_clearance_margin_m": 0.27,
+    "extended_survey_enabled": false,
+    "bypass_replan_enabled": false,
+    "regime_overrides": [],
+    "guard_rules": [
+      [
+        "blackout_active",
+        "cruise_speed:0.80"
+      ],
+      [
+        "contact_loss_seen",
+        "stat_trav:0.55"
+      ],
+      [
+        "noisy_scan",
+        "stat_trav:0.40"
+      ],
+      [
+        "occluded_cue",
+        "route:guarded_arc"
+      ],
+      [
+        "recent_blocks",
+        "bypass_replan:on"
+      ],
+      [
+        "recovery_mode",
+        "arc_margin:0.38"
+      ],
+      [
+        "tight_clearance",
+        "extended_survey:on"
+      ],
+      [
+        "tight_clearance",
+        "route:guarded_arc"
+      ]
+    ]
+  },
+  "policy_hash": "a6d585478e61604f7032651bc0c8742a32c8f6c92b3affab90f74a4e9b670be0",
+  "signature_sha256": "98eca1fb256bcdf3d352a6e4f1be75b8d4bd103df1c93d73514aece25f0a9a09"
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WildIsaac · 12 月 20 日独立复测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e5eef9;font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main,nav{max-width:984px;margin:auto;padding:0 24px}header{border-bottom:1px solid #2a3b50;background:#101b2b}nav,footer,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px}nav{padding-block:16px}nav b{margin-right:auto}a{color:#7edcff;text-underline-offset:4px;text-decoration-thickness:1px}h1{font-size:clamp(26px,4vw,40px);line-height:1.25;margin:12px 0}h2{font-size:22px;margin:4px 0 14px}p{color:#bdccdd;margin:12px 0}.k{margin-top:38px;color:#98b0ca;letter-spacing:1.4px;font-size:13px;font-weight:600}section{padding:26px 0;border-bottom:1px solid #28384d}small,th{color:#99b1cc}small{display:block;margin:12px 0}.bad{color:#ffb47e}.good{color:#6ee2bc}.row{gap:12px}.row>div{flex:1 1 170px;border:1px solid #2e4259;border-radius:12px;background:#111e30;padding:16px}.row strong{display:block;font-size:28px;line-height:1.4;font-variant-numeric:tabular-nums}table{border-collapse:collapse;width:100%;margin:15px 0;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:9px 6px;border-bottom:1px solid #26384f}th{font-size:14px;font-weight:500}th:first-child,td:first-child{text-align:left}.bar{display:flex;height:15px;width:100%;border-radius:4px;overflow:hidden;margin-top:16px}.bar span{background:#567895}.bar i{background:#f6ad70}.bar b{background:#ed7687}footer{padding-top:12px;font-size:14px}.button{border:1px solid #387393;background:#12374c;border-radius:8px;padding:7px 14px;text-decoration:none}body{overflow-wrap:anywhere}main{padding-bottom:56px}details{margin:16px 0}summary{cursor:pointer;color:#abcae8}@media(max-width:600px){main,nav{padding-inline:16px}nav{gap:12px;font-size:14px}nav b{width:100%}td,th{font-size:13px;padding:8px 2px}.row>div{flex-basis:135px;padding:10px}.row strong{font-size:23px}}
+</style>
+<header><nav><b>WildIsaac　/　独立复测</b><a href="#scene">C 场景</a><a href="#gate">A 站门</a><a href="#rsi">RSI</a><a href="/?scene=wild_A">回到仿真台 ↗</a></nav></header>
+<main>
+<div class="k">2026.12.20　·　HiPAN CPU　/　A2UI 1.0</div>
+<h1>C 场景的细网格仍有额外碰撞</h1>
+<p>本轮已接入 A 站门的两种固定状态，并收紧 RSI 的动作判定。C 场景保留原资产。</p>
+<section id="scene">
+<h2>C · 雨后混交林　<span class="bad">v3 未通过</span></h2>
+<div class="row"><div>12.5 cm 错配<strong class="bad">10.77%</strong>目标低于 10%</div><div>额外碰撞<strong>3,490.47 m²</strong>物理独占 223,390 格</div><div>漏碰<strong>712.97 m²</strong>视觉独占 45,630 格</div></div>
+<div class="bar" role="img" aria-label="并集内重合 89.23%，额外碰撞 8.94%，漏碰 1.83%"><span style="width:89.23%"></span><i style="width:8.94%"></i><b style="width:1.83%"></b></div>
+<small>蓝灰为重合 89.23%　橙色为额外碰撞 8.94%　红色为漏碰 1.83%</small>
+<table><thead><tr><th>格宽</th><th>并集格数</th><th>错配格数</th><th>错配率</th></tr></thead><tbody><tr><td>25 cm</td><td>907,521</td><td>72,872</td><td>8.03%</td></tr><tr><td>12.5 cm</td><td>2,497,652</td><td>269,020</td><td class="bad">10.77%</td></tr></tbody></table>
+<p>同一 USD 各测一次。范围为东西、南北各 ±500 m，按离地 15–45 cm 的三角形投影计算。错配率为视觉或物理单方占据的格数除以两者并集。剔除仅展示的低矮植被。1,600 个出生点均符合净距要求，最小净距 2.3881 m。</p>
+<p><strong class="bad">v4 候选退回。</strong> 单独取四个幼树原型各 64 个真实 USD 实例，用相同网格对照重拟合前后。样本错配从 16.84% 降至 10.37%，漏碰从 4.09 增至 11.75 m²，其中 Proto_02 占 8.97 m²。此抽样只评估 256 个实例的几何，未替换全图。</p>
+<details><summary>查看主要错配层及整改顺序</summary>
+<table><thead><tr><th>层</th><th>额外 m²</th><th>漏碰 m²</th><th>层内错配</th></tr></thead><tbody><tr><td>再生植被</td><td>1,585.58</td><td>149.56</td><td>16.87%</td></tr><tr><td>林下植被</td><td>657.41</td><td>75.05</td><td>14.74%</td></tr><tr><td>露岩</td><td>486.88</td><td>291.22</td><td>5.31%</td></tr></tbody></table>
+<p>先查再生植被 Proto_02、00、01、03 的碰撞体。不同层会重叠，各层面积不能直接相加。A、B 的 25 cm 独立值分别为 7.89%、6.40%，本轮未重跑其细网格。</p></details>
+<footer><a href="sceneC.json">全图统计与哈希</a><a href="paired.json">v4 配对抽样</a><a href="layers.csv">各层 CSV</a><a href="prototypes.csv">原型 CSV</a><a href="/?scene=wild_C">查看当前 C 场景 ↗</a></footer>
+</section>
+<section id="gate"><h2>A · 变电站门　<span class="good">两种固定状态通过</span></h2>
+<div class="row"><div>关门拦截<strong>3 / 3</strong></div><div>开门通过<strong>3 / 3</strong></div><div>门扇侧撞拦截<strong>2 / 2</strong></div><div>开启净宽<strong>6.34 m</strong></div></div>
+<p>用 A 场景 v3 和前端站址 (160, −30) 生成独立 USD，运行 Go2 的 Isaac Sim 4.5 CPU 测试。每种状态 8 个环境，各 420 个控制步、1,680 个物理子步。关门三路均有门扇配对接触，开门三路均越过门线 1.39 m 以上。</p>
+<p>前端使用相同平面尺寸的碰撞盒。切换会重置回合，尚未测试门扇运动中碰撞。门内约 2.9 m 即为控制楼。未替换原 USD。</p>
+<details><summary>设备与日志限制</summary><p>最高接触深度 0.079 mm。每次启动出现 21 条无 GPU 设备相关错误。两次运行分别记录约 399 万、398 万条 PhysX 材质查询警告。CPU 完成全部子步，按障碍路径、传感器配对、机身位置和姿态确认结果。未验证摩擦材质或 GPU 表现。</p></details>
+<footer><a class="button" href="/?scene=wild_A&amp;gate=open&amp;focus=gate">查看开门</a><a class="button" href="/?scene=wild_A&amp;gate=closed&amp;focus=gate">查看关门</a><a href="gate.json">接触与位置记录</a></footer>
+</section>
+<section id="rsi"><h2>RSI · 两代自动晋升　<span class="bad">第一代在默认路由下冗余</span></h2>
+<p>Python A5 严格复跑使用 seed 0，筛选 24 个候选，调用仿真 348 次。两次自动晋升都保存后重载，并在各 4 个回合发现控制值差异。4 个 CEGIS 修复提案均未晋升。</p>
+<p>另取 64 个未参与筛选的 Python 回合。基线、第一代和第二代依次成功 28、52 和 53 次，碰撞计数依次为 3、1 和 0。仅覆盖一个随机种子。</p>
+<p>仿真台左侧「复测第 2 代 · Python 训练参数」加载巡航速度 0.80 m/s、转角阈值 0.55 rad、避障余量 0.27 m。原策略的前端配置分别为 1.40、1.15、0.33。新配置在 24 次开发路线回放中全部抵达且无碰撞。两端的传感器与动力学仍有区别。</p>
+<table><thead><tr><th>单独去掉的规则</th><th>有噪声时变化步数</th><th>关闭噪声</th></tr></thead><tbody><tr><td>contact_loss_seen</td><td>0</td><td>0</td></tr><tr><td>noisy_scan</td><td>2,307</td><td>0</td></tr></tbody></table>
+<p>A、B、C 各取前 4 条开发路线。默认路由下，第一代单独命中 840 步，实际控制差异为零。仅在 A 的诊断对照中关闭工况路由器后，第一代产生 752 步差异。保留默认路由与原策略。</p>
+<p>前端现按共同步上未舍入的线速度或角速度变化大于 0.000001 判定。只改标签、改重规划标记或轨迹变长均不计入。动作差异仅证明规则参与控制，未证明泛化性能提升。</p>
+<footer><a href="holdout.json">保留集明细</a><a href="training.json">训练参数对照</a><a href="controls.json">逐条消融</a><a href="router.json">路由器对照</a><a href="reload.json">策略重载</a><a href="promotions.json">自动晋升记录</a><a href="/acceptance/index.html">历史验收 ↗</a></footer>
+</section></main></html>

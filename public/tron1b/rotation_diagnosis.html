@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>旋转响应诊断</title><style>body{background:#101824;color:#e7edf6;font:18px/1.65 system-ui;max-width:1000px;margin:36px auto;padding:20px}h1{font-size:30px}section{background:#192638;padding:20px;margin:18px 0;border-radius:12px}strong{color:#ffca70}a{color:#83c9ff}pre{white-space:pre-wrap;font:15px/1.6 system-ui}small{color:#a6bad2}</style><h1>旋转响应过小：已定位固件仲裁缺陷</h1><p><strong>360° 未完成；本轮未下发运动指令。厂商固件修复仍待完成。</strong></p><section><h2>记录中的控制链路</h2><p>WebSocket z=0.1 → SDK 280 条 → 缩放后的角速度 0.05 → 被 5593 条零速度覆盖</p><p>5490 条遥控输入全部为零。非零指令中位保持 0.843 ms，话题层非零保持占比 3.33%。</p></section><section><h2>问题位置</h2><p>厂商程序判断 SDK 活跃时检查 linear.x/y/z，却遗漏 angular.z。纯旋转不能刷新活跃时间，空闲遥控因此持续写入零速度。</p><p>已添加受影响固件的启动拦截；停车、断联、遥控接管保护保留。当前状态 WALK，IMU/MOTOR OK。</p></section><section><h2>下一步</h2><p>取得适配当前主控的修复源码或固件；验证纯旋转、遥控接管、超时停车后，先小角度试转，再低速完成整圈采集。</p><p>未改厂商二进制，未禁用保护，未用线速度或增大转速规避。</p></section><section><h2>最新姿态核验</h2><p>最新同步6秒核验：机身IMU航向变化 2.41°，雷达里程计 2.58°，雷达位置变化 4.4 cm。仍为 WALK，不能标记静止；这不构成自主旋转采集成功。</p><p>已将固件拦截部署到采集控制入口，本地和 Jetson 的 7 项保护测试均通过；该测试不代表厂商固件已修复。</p></section><details><summary>完整诊断与证据限定</summary><pre># 纯旋转指令响应过小：定位结果
+
+当前未完成 360°。本轮没有下发模式或速度指令。已修复采集入口的误重试风险，厂商固件尚未修复。
+
+## 原始记录
+
+- 主控：WF_TRON1A_077；固件：robot-tron1-r-3.4.9.20250708095546。
+- 原始 bag：/home/limx/bigdata/bag/2026-10-26-12-35-35_21.bag，使用机器人单调时间，不能按 Unix 时间过滤。
+- 384 条 SDK 指令中，280 条 angular.z=0.1，104 条为零；全部线速度为零。
+- 最终 cmd_vel：280 条 angular.z=0.05，5593 条零速度。
+- 5490 条遥控消息全部轴、按钮为零，未见操作者输入。
+- 非零命令被下一条输出替换的中位间隔 0.843 ms；非零占用时间约 3.33%（话题层保持时间，并非电机执行占空比）。
+- 当前实测状态：WALK，IMU/MOTOR OK，电量 60%；6 秒机身 IMU 600 帧，净航向变化 5.692°。
+
+## 固件实现与日志交叉证据
+
+tron::EventTriggler::handleSdkTwist_ 首先把 SDK 输出乘以运行时 SDK_VEL_RATE=0.5。随后在 0x59c15、0x59c28、0x59c3b 检查栈上 0xa0、0xa8、0xb0 三个字段，即输出 linear.x/y/z；实际 angular.z 存在 0xf0，未被检查。纯旋转不更新 0x410 的 SDK 活跃时间，日志连续出现 sdk twist stopped!!。
+
+pubTwist_ 在遥控归零且距上次 SDK 活跃超过约一秒时仍发布零速度（0x23888–0x238e7）。这与原始 bag 的零速度覆盖相符。当前没有出现 sdk twist ignored 的证据。
+
+tron SHA256：26b2f3329da922e5962aed393761e62008845405ad8bfa0ad89795dc76952c66。
+
+## 已做与未做
+
+已在 rotation_capture_control 的 armed=True 之前拦截该受影响固件；7 项保护测试本地通过。未修改厂商二进制、固件配置、遥控接管、断联保护或电机进程。没有通过加大转速、添加前进量、抢占 cmd_vel 来规避缺陷。
+
+## 精确修复与验收条件
+
+需要对应厂商源码或适配此机的修复固件，把 SDK 活跃条件修正为包含角速度 angular.z；不能删除遥控优先分支或延长/关闭断联计时。零指令仍立即输出，过期指令仍停车。机上未找到 event_triggler.h 源码，当前不能把反汇编分析当成已部署修复。
+
+新构建须验证：纯角速度持续时空闲遥控不会刷零；遥控有效输入仍优先；SDK 停发后按原超时归零；显式零指令立即归零；模式变化、IMU/LIO 过期、记录中断、电脑断联仍中止。之后重新核实速度缩放，先小角度试转与停车，再累计 360°。现有 z=0.1 经 0.5 缩放即 0.05 rad/s，理论整圈约 126 秒，不能继续假定它会在 105 秒控制预算内完成；需按验证后的有效低速制定预算。
+
+协议对 z 的定义及至少 30Hz 要求见 [厂商文档](https://support.limxdynamics.com/en/docs/tron-1-sdk/upper-level-development)；本次发送约35Hz，频率符合该要求。固件缺陷结论来自本机记录与反汇编，不是文档所声明的结论。
+</pre></details><p><a href="/tron1b/index.html">返回实时视频</a> · <a href="https://support.limxdynamics.com/en/docs/tron-1-sdk/upper-level-development">厂商接口文档</a></p><small>记录时刻：2026-10-26 12:49:35</small><p><a href="/tron1b/environment_report.html" style="color:#70d6c2">最新：周围环境检查与零速滑动阻塞</a></p>

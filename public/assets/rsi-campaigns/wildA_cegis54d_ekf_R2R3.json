@@ -1,0 +1,239 @@
+{
+  "schema": "a2ui_rsi_campaign_v1",
+  "campaignId": "wildA_cegis54d_ekf_R2R3",
+  "timestamp": "2026-12-16T16:36:50.147Z",
+  "elapsedSec": 12.78,
+  "totalRolloutSteps": 57835,
+  "config": {
+    "sceneId": "wild_A",
+    "sceneName": "A · 冷杉苔岩",
+    "robotId": "go2",
+    "slamId": "ekf_odom_lidar_2d",
+    "mappingId": "coremem_dual",
+    "rsiNavModuleId": "regime_cegis_54d",
+    "moduleName": "Regime-CEGIS 54D",
+    "asyncLatencyNoise": true,
+    "dynamicObstacles": true,
+    "generationsRequested": 4
+  },
+  "reproduceCmd": "npm run rsi:campaign -- --scene wild_A --module regime_cegis_54d --robot go2 --slam ekf_odom_lidar_2d --mapping coremem_dual --generations 4 --latency --dynamic",
+  "baseline": {
+    "policyHash": "c0a681f29abb9d950a82f3c33300fc07f5d36b80617265851338ab1ad840f810",
+    "dev": {
+      "routes": 8,
+      "steps": 1339,
+      "successRate": 0.5,
+      "meanSpl": 0.5,
+      "collisions": 4,
+      "contactEvents": 4,
+      "meanSimTimeSec": 16.738
+    },
+    "protection": {
+      "routes": 8,
+      "steps": 720,
+      "successRate": 0.125,
+      "meanSpl": 0.125,
+      "collisions": 7,
+      "contactEvents": 7,
+      "meanSimTimeSec": 9
+    },
+    "confirm": {
+      "routes": 8,
+      "steps": 791,
+      "successRate": 0.125,
+      "meanSpl": 0.125,
+      "collisions": 7,
+      "contactEvents": 7,
+      "meanSimTimeSec": 9.888
+    }
+  },
+  "final": {
+    "versionLabel": "v1 (wildA_cegis54d_ekf)",
+    "policyHash": "778c6282f1a1931100968acdc9bae75d702ee325594d01a8cae8039a3d814ce7",
+    "params": {
+      "marginBonusM": 0.05,
+      "reviewCadence": 1.1,
+      "speedBonusMps": 0.12
+    },
+    "guardRules": [],
+    "dev": {
+      "routes": 8,
+      "steps": 1324,
+      "successRate": 0.5,
+      "meanSpl": 0.5,
+      "collisions": 4,
+      "contactEvents": 4,
+      "meanSimTimeSec": 16.55
+    },
+    "protection": {
+      "routes": 8,
+      "steps": 947,
+      "successRate": 0.25,
+      "meanSpl": 0.25,
+      "collisions": 6,
+      "contactEvents": 6,
+      "meanSimTimeSec": 11.838
+    },
+    "confirm": {
+      "routes": 8,
+      "steps": 973,
+      "successRate": 0.25,
+      "meanSpl": 0.2495,
+      "collisions": 6,
+      "contactEvents": 6,
+      "meanSimTimeSec": 12.163
+    }
+  },
+  "deltas": {
+    "devDeltaSr": 0,
+    "devDeltaSpl": 0,
+    "devDeltaTimeSec": -0.188,
+    "protDeltaSr": 0.125,
+    "protDeltaSpl": 0.125,
+    "protDeltaTimeSec": 2.838,
+    "confirmDeltaSr": 0.125,
+    "confirmDeltaSpl": 0.1245,
+    "confirmDeltaTimeSec": 2.275,
+    "confirmDeltaCollisions": -1,
+    "confirmDeltaContacts": -1
+  },
+  "stats": {
+    "promotedCount": 1,
+    "rejectedCount": 3,
+    "cegisRepairs": 1
+  },
+  "generations": [
+    {
+      "generation": 1,
+      "proposalType": "cegis_repair",
+      "candidateLabel": "Balanced+0.05m/+0.12mps",
+      "policyHash": "778c6282f1a1931100968acdc9bae75d702ee325594d01a8cae8039a3d814ce7",
+      "actionDiffCount": 2066,
+      "dev": {
+        "routes": 8,
+        "steps": 1324,
+        "successRate": 0.5,
+        "meanSpl": 0.5,
+        "collisions": 4,
+        "contactEvents": 4,
+        "meanSimTimeSec": 16.55
+      },
+      "protection": {
+        "routes": 8,
+        "steps": 947,
+        "successRate": 0.25,
+        "meanSpl": 0.25,
+        "collisions": 6,
+        "contactEvents": 6,
+        "meanSimTimeSec": 11.838
+      },
+      "devDeltaSr": 0,
+      "protDeltaSr": 0.125,
+      "devDeltaSpl": 0,
+      "protDeltaSpl": 0.125,
+      "devDeltaTimeSec": -0.188,
+      "protDeltaTimeSec": 2.838,
+      "status": "PROMOTED",
+      "reason": "双集零退化门通过 (actionDiff=2066, Dev ΔSR=0.0%, ΔSPL=+0.0000, Δt=-0.19s)"
+    },
+    {
+      "generation": 2,
+      "proposalType": "cegis_repair",
+      "candidateLabel": "Balanced+0.05m/+0.12mps",
+      "policyHash": "247a0b212cc145183ab92ec86adc9d1cbb733805a09f348fb246127be5ae2d33",
+      "actionDiffCount": 1249,
+      "dev": {
+        "routes": 8,
+        "steps": 1320,
+        "successRate": 0.5,
+        "meanSpl": 0.5,
+        "collisions": 4,
+        "contactEvents": 4,
+        "meanSimTimeSec": 16.5
+      },
+      "protection": {
+        "routes": 8,
+        "steps": 944,
+        "successRate": 0.25,
+        "meanSpl": 0.25,
+        "collisions": 6,
+        "contactEvents": 6,
+        "meanSimTimeSec": 11.8
+      },
+      "devDeltaSr": 0,
+      "protDeltaSr": 0,
+      "devDeltaSpl": 0,
+      "protDeltaSpl": 0,
+      "devDeltaTimeSec": -0.05,
+      "protDeltaTimeSec": -0.038,
+      "status": "REJECTED",
+      "reason": "Dev 集无净收益 (ΔSPL=0.0000, Δt=-0.05s)"
+    },
+    {
+      "generation": 3,
+      "proposalType": "cegis_repair",
+      "candidateLabel": "Balanced+0.05m/+0.12mps",
+      "policyHash": "247a0b212cc145183ab92ec86adc9d1cbb733805a09f348fb246127be5ae2d33",
+      "actionDiffCount": 1249,
+      "dev": {
+        "routes": 8,
+        "steps": 1320,
+        "successRate": 0.5,
+        "meanSpl": 0.5,
+        "collisions": 4,
+        "contactEvents": 4,
+        "meanSimTimeSec": 16.5
+      },
+      "protection": {
+        "routes": 8,
+        "steps": 944,
+        "successRate": 0.25,
+        "meanSpl": 0.25,
+        "collisions": 6,
+        "contactEvents": 6,
+        "meanSimTimeSec": 11.8
+      },
+      "devDeltaSr": 0,
+      "protDeltaSr": 0,
+      "devDeltaSpl": 0,
+      "protDeltaSpl": 0,
+      "devDeltaTimeSec": -0.05,
+      "protDeltaTimeSec": -0.038,
+      "status": "REJECTED",
+      "reason": "Dev 集无净收益 (ΔSPL=0.0000, Δt=-0.05s)"
+    },
+    {
+      "generation": 4,
+      "proposalType": "cegis_repair",
+      "candidateLabel": "Balanced+0.05m/+0.12mps",
+      "policyHash": "247a0b212cc145183ab92ec86adc9d1cbb733805a09f348fb246127be5ae2d33",
+      "actionDiffCount": 1249,
+      "dev": {
+        "routes": 8,
+        "steps": 1320,
+        "successRate": 0.5,
+        "meanSpl": 0.5,
+        "collisions": 4,
+        "contactEvents": 4,
+        "meanSimTimeSec": 16.5
+      },
+      "protection": {
+        "routes": 8,
+        "steps": 944,
+        "successRate": 0.25,
+        "meanSpl": 0.25,
+        "collisions": 6,
+        "contactEvents": 6,
+        "meanSimTimeSec": 11.8
+      },
+      "devDeltaSr": 0,
+      "protDeltaSr": 0,
+      "devDeltaSpl": 0,
+      "protDeltaSpl": 0,
+      "devDeltaTimeSec": -0.05,
+      "protDeltaTimeSec": -0.038,
+      "status": "REJECTED",
+      "reason": "Dev 集无净收益 (ΔSPL=0.0000, Δt=-0.05s)"
+    }
+  ]
+}

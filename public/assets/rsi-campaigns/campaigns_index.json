@@ -1,0 +1,691 @@
+{
+  "schema": "a2ui_rsi_campaigns_index_v1",
+  "updatedAt": "2026-12-16T16:38:20.972Z",
+  "campaigns": [
+    {
+      "campaignId": "miami_sym56_livo2_R3",
+      "timestamp": "2026-12-16T16:38:20.972Z",
+      "file": "/assets/rsi-campaigns/miami_sym56_livo2_R3.json",
+      "config": {
+        "sceneId": "ashara_miami",
+        "sceneName": "Ashara · 迈阿密 3-Way",
+        "robotId": "go2",
+        "slamId": "fast_livo2",
+        "mappingId": "coremem_dual",
+        "rsiNavModuleId": "symbolic_guard_56",
+        "moduleName": "Symbolic Guard 56",
+        "asyncLatencyNoise": false,
+        "dynamicObstacles": true,
+        "generationsRequested": 4
+      },
+      "totalRolloutSteps": 48980,
+      "elapsedSec": 9.88,
+      "stats": {
+        "promotedCount": 0,
+        "rejectedCount": 4,
+        "cegisRepairs": 0
+      },
+      "baseline": {
+        "policyHash": "09d861fcacd535917e31c0615370d6952228f37d2654c09be9538da52531c3c7",
+        "dev": {
+          "routes": 6,
+          "steps": 886,
+          "successRate": 0.6667,
+          "meanSpl": 0.6667,
+          "collisions": 2,
+          "contactEvents": 2,
+          "meanSimTimeSec": 14.767
+        },
+        "protection": {
+          "routes": 3,
+          "steps": 433,
+          "successRate": 0.6667,
+          "meanSpl": 0.6667,
+          "collisions": 1,
+          "contactEvents": 1,
+          "meanSimTimeSec": 14.433
+        },
+        "confirm": {
+          "routes": 3,
+          "steps": 325,
+          "successRate": 0.3333,
+          "meanSpl": 0.3333,
+          "collisions": 2,
+          "contactEvents": 2,
+          "meanSimTimeSec": 10.833
+        }
+      },
+      "final": {
+        "versionLabel": "v0 (miami_sym56_livo2_)",
+        "policyHash": "09d861fcacd535917e31c0615370d6952228f37d2654c09be9538da52531c3c7",
+        "params": {
+          "marginBonusM": 0,
+          "reviewCadence": 1,
+          "speedBonusMps": 0
+        },
+        "guardRules": [
+          {
+            "predicate": "tight_clearance",
+            "action": "route:guarded_arc"
+          },
+          {
+            "predicate": "noisy_scan",
+            "action": "stat_trav:0.40"
+          },
+          {
+            "predicate": "recovery_mode",
+            "action": "arc_margin:0.38"
+          },
+          {
+            "predicate": "open_corridor",
+            "action": "cruise_speed:1.40"
+          }
+        ],
+        "dev": {
+          "routes": 6,
+          "steps": 886,
+          "successRate": 0.6667,
+          "meanSpl": 0.6667,
+          "collisions": 2,
+          "contactEvents": 2,
+          "meanSimTimeSec": 14.767
+        },
+        "protection": {
+          "routes": 3,
+          "steps": 433,
+          "successRate": 0.6667,
+          "meanSpl": 0.6667,
+          "collisions": 1,
+          "contactEvents": 1,
+          "meanSimTimeSec": 14.433
+        },
+        "confirm": {
+          "routes": 3,
+          "steps": 325,
+          "successRate": 0.3333,
+          "meanSpl": 0.3333,
+          "collisions": 2,
+          "contactEvents": 2,
+          "meanSimTimeSec": 10.833
+        }
+      },
+      "deltas": {
+        "devDeltaSr": 0,
+        "devDeltaSpl": 0,
+        "devDeltaTimeSec": 0,
+        "protDeltaSr": 0,
+        "protDeltaSpl": 0,
+        "protDeltaTimeSec": 0,
+        "confirmDeltaSr": 0,
+        "confirmDeltaSpl": 0,
+        "confirmDeltaTimeSec": 0,
+        "confirmDeltaCollisions": 0,
+        "confirmDeltaContacts": 0
+      },
+      "reproduceCmd": "npm run rsi:campaign -- --scene ashara_miami --module symbolic_guard_56 --robot go2 --slam fast_livo2 --mapping coremem_dual --generations 4 --dynamic"
+    },
+    {
+      "campaignId": "pondicherry_sym56_ekf_R2R3",
+      "timestamp": "2026-12-16T16:38:10.693Z",
+      "file": "/assets/rsi-campaigns/pondicherry_sym56_ekf_R2R3.json",
+      "config": {
+        "sceneId": "pondicherry_nurec",
+        "sceneName": "Pondicherry (292m²)",
+        "robotId": "go2",
+        "slamId": "ekf_odom_lidar_2d",
+        "mappingId": "coremem_dual",
+        "rsiNavModuleId": "symbolic_guard_56",
+        "moduleName": "Symbolic Guard 56",
+        "asyncLatencyNoise": true,
+        "dynamicObstacles": true,
+        "generationsRequested": 4
+      },
+      "totalRolloutSteps": 69583,
+      "elapsedSec": 17.53,
+      "stats": {
+        "promotedCount": 1,
+        "rejectedCount": 3,
+        "cegisRepairs": 0
+      },
+      "baseline": {
+        "policyHash": "09d861fcacd535917e31c0615370d6952228f37d2654c09be9538da52531c3c7",
+        "dev": {
+          "routes": 10,
+          "steps": 1344,
+          "successRate": 0.6,
+          "meanSpl": 0.5797,
+          "collisions": 4,
+          "contactEvents": 4,
+          "meanSimTimeSec": 13.44
+        },
+        "protection": {
+          "routes": 4,
+          "steps": 404,
+          "successRate": 0,
+          "meanSpl": 0,
+          "collisions": 3,
+          "contactEvents": 3,
+          "meanSimTimeSec": 10.1
+        },
+        "confirm": {
+          "routes": 6,
+          "steps": 1083,
+          "successRate": 0.6667,
+          "meanSpl": 0.6472,
+          "collisions": 1,
+          "contactEvents": 1,
+          "meanSimTimeSec": 18.05
+        }
+      },
+      "final": {
+        "versionLabel": "v1 (pondicherry_sym56_)",
+        "policyHash": "1fa7ec4f9156a2afd52d85494e336fe2288d25012f12c964aba3ad64499ac67a",
+        "params": {
+          "marginBonusM": 0,
+          "reviewCadence": 1,
+          "speedBonusMps": 0
+        },
+        "guardRules": [
+          {
+            "predicate": "tight_clearance",
+            "action": "route:guarded_arc"
+          },
+          {
+            "predicate": "noisy_scan",
+            "action": "stat_trav:0.40"
+          },
+          {
+            "predicate": "recovery_mode",
+            "action": "arc_margin:0.38"
+          },
+          {
+            "predicate": "open_corridor",
+            "action": "cruise_speed:1.40"
+          },
+          {
+            "predicate": "tight_clearance",
+            "action": "extended_survey:on"
+          }
+        ],
+        "dev": {
+          "routes": 10,
+          "steps": 1319,
+          "successRate": 0.6,
+          "meanSpl": 0.5806,
+          "collisions": 4,
+          "contactEvents": 4,
+          "meanSimTimeSec": 13.19
+        },
+        "protection": {
+          "routes": 4,
+          "steps": 404,
+          "successRate": 0,
+          "meanSpl": 0,
+          "collisions": 3,
+          "contactEvents": 3,
+          "meanSimTimeSec": 10.1
+        },
+        "confirm": {
+          "routes": 6,
+          "steps": 1084,
+          "successRate": 0.6667,
+          "meanSpl": 0.6469,
+          "collisions": 1,
+          "contactEvents": 1,
+          "meanSimTimeSec": 18.067
+        }
+      },
+      "deltas": {
+        "devDeltaSr": 0,
+        "devDeltaSpl": 0.0009,
+        "devDeltaTimeSec": -0.25,
+        "protDeltaSr": 0,
+        "protDeltaSpl": 0,
+        "protDeltaTimeSec": 0,
+        "confirmDeltaSr": 0,
+        "confirmDeltaSpl": -0.0003,
+        "confirmDeltaTimeSec": 0.017,
+        "confirmDeltaCollisions": 0,
+        "confirmDeltaContacts": 0
+      },
+      "reproduceCmd": "npm run rsi:campaign -- --scene pondicherry_nurec --module symbolic_guard_56 --robot go2 --slam ekf_odom_lidar_2d --mapping coremem_dual --generations 4 --latency --dynamic"
+    },
+    {
+      "campaignId": "stump_3dgs_arc_ekf_R2R3",
+      "timestamp": "2026-12-16T16:37:29.092Z",
+      "file": "/assets/rsi-campaigns/stump_3dgs_arc_ekf_R2R3.json",
+      "config": {
+        "sceneId": "stump",
+        "sceneName": "Stump (98.8m²)",
+        "robotId": "go2",
+        "slamId": "ekf_odom_lidar_2d",
+        "mappingId": "coremem_dual",
+        "rsiNavModuleId": "guarded_arc",
+        "moduleName": "GuardedArc 弧线",
+        "asyncLatencyNoise": true,
+        "dynamicObstacles": true,
+        "generationsRequested": 4
+      },
+      "totalRolloutSteps": 39851,
+      "elapsedSec": 13.53,
+      "stats": {
+        "promotedCount": 4,
+        "rejectedCount": 0,
+        "cegisRepairs": 4
+      },
+      "baseline": {
+        "policyHash": "c0a681f29abb9d950a82f3c33300fc07f5d36b80617265851338ab1ad840f810",
+        "dev": {
+          "routes": 10,
+          "steps": 797,
+          "successRate": 0.4,
+          "meanSpl": 0.3797,
+          "collisions": 6,
+          "contactEvents": 6,
+          "meanSimTimeSec": 7.97
+        },
+        "protection": {
+          "routes": 4,
+          "steps": 115,
+          "successRate": 0,
+          "meanSpl": 0,
+          "collisions": 4,
+          "contactEvents": 4,
+          "meanSimTimeSec": 2.875
+        },
+        "confirm": {
+          "routes": 6,
+          "steps": 942,
+          "successRate": 0.8333,
+          "meanSpl": 0.7777,
+          "collisions": 1,
+          "contactEvents": 1,
+          "meanSimTimeSec": 15.7
+        }
+      },
+      "final": {
+        "versionLabel": "v4 (stump_3dgs_arc_ekf)",
+        "policyHash": "be5f5e8707cf3b721c214ac43040fed28e72d24af5860c590e28a8ac9c74424b",
+        "params": {
+          "marginBonusM": 0.35,
+          "reviewCadence": 1.65,
+          "speedBonusMps": -0.13
+        },
+        "guardRules": [],
+        "dev": {
+          "routes": 10,
+          "steps": 1398,
+          "successRate": 0.8,
+          "meanSpl": 0.7093,
+          "collisions": 2,
+          "contactEvents": 2,
+          "meanSimTimeSec": 13.98
+        },
+        "protection": {
+          "routes": 4,
+          "steps": 246,
+          "successRate": 0.25,
+          "meanSpl": 0.1292,
+          "collisions": 3,
+          "contactEvents": 3,
+          "meanSimTimeSec": 6.15
+        },
+        "confirm": {
+          "routes": 6,
+          "steps": 1201,
+          "successRate": 1,
+          "meanSpl": 0.9347,
+          "collisions": 0,
+          "contactEvents": 0,
+          "meanSimTimeSec": 20.017
+        }
+      },
+      "deltas": {
+        "devDeltaSr": 0.4,
+        "devDeltaSpl": 0.3296,
+        "devDeltaTimeSec": 6.01,
+        "protDeltaSr": 0.25,
+        "protDeltaSpl": 0.1292,
+        "protDeltaTimeSec": 3.275,
+        "confirmDeltaSr": 0.1667,
+        "confirmDeltaSpl": 0.157,
+        "confirmDeltaTimeSec": 4.317,
+        "confirmDeltaCollisions": -1,
+        "confirmDeltaContacts": -1
+      },
+      "reproduceCmd": "npm run rsi:campaign -- --scene stump --module guarded_arc --robot go2 --slam ekf_odom_lidar_2d --mapping coremem_dual --generations 4 --latency --dynamic"
+    },
+    {
+      "campaignId": "miami_cegis54d_ekf_R3",
+      "timestamp": "2026-12-16T16:37:15.169Z",
+      "file": "/assets/rsi-campaigns/miami_cegis54d_ekf_R3.json",
+      "config": {
+        "sceneId": "ashara_miami",
+        "sceneName": "Ashara · 迈阿密 3-Way",
+        "robotId": "go2",
+        "slamId": "ekf_odom_lidar_2d",
+        "mappingId": "coremem_dual",
+        "rsiNavModuleId": "regime_cegis_54d",
+        "moduleName": "Regime-CEGIS 54D",
+        "asyncLatencyNoise": false,
+        "dynamicObstacles": true,
+        "generationsRequested": 4
+      },
+      "totalRolloutSteps": 20767,
+      "elapsedSec": 5.3,
+      "stats": {
+        "promotedCount": 0,
+        "rejectedCount": 4,
+        "cegisRepairs": 0
+      },
+      "baseline": {
+        "policyHash": "c0a681f29abb9d950a82f3c33300fc07f5d36b80617265851338ab1ad840f810",
+        "dev": {
+          "routes": 6,
+          "steps": 657,
+          "successRate": 0.3333,
+          "meanSpl": 0.3333,
+          "collisions": 4,
+          "contactEvents": 4,
+          "meanSimTimeSec": 10.95
+        },
+        "protection": {
+          "routes": 3,
+          "steps": 170,
+          "successRate": 0,
+          "meanSpl": 0,
+          "collisions": 3,
+          "contactEvents": 3,
+          "meanSimTimeSec": 5.667
+        },
+        "confirm": {
+          "routes": 3,
+          "steps": 300,
+          "successRate": 0.3333,
+          "meanSpl": 0.3333,
+          "collisions": 2,
+          "contactEvents": 2,
+          "meanSimTimeSec": 10
+        }
+      },
+      "final": {
+        "versionLabel": "v0 (miami_cegis54d_ekf)",
+        "policyHash": "c0a681f29abb9d950a82f3c33300fc07f5d36b80617265851338ab1ad840f810",
+        "params": {
+          "marginBonusM": 0,
+          "reviewCadence": 1,
+          "speedBonusMps": 0
+        },
+        "guardRules": [],
+        "dev": {
+          "routes": 6,
+          "steps": 657,
+          "successRate": 0.3333,
+          "meanSpl": 0.3333,
+          "collisions": 4,
+          "contactEvents": 4,
+          "meanSimTimeSec": 10.95
+        },
+        "protection": {
+          "routes": 3,
+          "steps": 170,
+          "successRate": 0,
+          "meanSpl": 0,
+          "collisions": 3,
+          "contactEvents": 3,
+          "meanSimTimeSec": 5.667
+        },
+        "confirm": {
+          "routes": 3,
+          "steps": 300,
+          "successRate": 0.3333,
+          "meanSpl": 0.3333,
+          "collisions": 2,
+          "contactEvents": 2,
+          "meanSimTimeSec": 10
+        }
+      },
+      "deltas": {
+        "devDeltaSr": 0,
+        "devDeltaSpl": 0,
+        "devDeltaTimeSec": 0,
+        "protDeltaSr": 0,
+        "protDeltaSpl": 0,
+        "protDeltaTimeSec": 0,
+        "confirmDeltaSr": 0,
+        "confirmDeltaSpl": 0,
+        "confirmDeltaTimeSec": 0,
+        "confirmDeltaCollisions": 0,
+        "confirmDeltaContacts": 0
+      },
+      "reproduceCmd": "npm run rsi:campaign -- --scene ashara_miami --module regime_cegis_54d --robot go2 --slam ekf_odom_lidar_2d --mapping coremem_dual --generations 4 --dynamic"
+    },
+    {
+      "campaignId": "wildB_sym56_ekf_R2R3",
+      "timestamp": "2026-12-16T16:37:09.464Z",
+      "file": "/assets/rsi-campaigns/wildB_sym56_ekf_R2R3.json",
+      "config": {
+        "sceneId": "wild_B",
+        "sceneName": "B · 松林碎石",
+        "robotId": "go2",
+        "slamId": "ekf_odom_lidar_2d",
+        "mappingId": "coremem_dual",
+        "rsiNavModuleId": "symbolic_guard_56",
+        "moduleName": "Symbolic Guard 56",
+        "asyncLatencyNoise": true,
+        "dynamicObstacles": true,
+        "generationsRequested": 4
+      },
+      "totalRolloutSteps": 88775,
+      "elapsedSec": 18.78,
+      "stats": {
+        "promotedCount": 1,
+        "rejectedCount": 3,
+        "cegisRepairs": 1
+      },
+      "baseline": {
+        "policyHash": "09d861fcacd535917e31c0615370d6952228f37d2654c09be9538da52531c3c7",
+        "dev": {
+          "routes": 8,
+          "steps": 1339,
+          "successRate": 0.5,
+          "meanSpl": 0.5,
+          "collisions": 4,
+          "contactEvents": 4,
+          "meanSimTimeSec": 16.738
+        },
+        "protection": {
+          "routes": 8,
+          "steps": 719,
+          "successRate": 0.125,
+          "meanSpl": 0.125,
+          "collisions": 7,
+          "contactEvents": 7,
+          "meanSimTimeSec": 8.988
+        },
+        "confirm": {
+          "routes": 8,
+          "steps": 790,
+          "successRate": 0.125,
+          "meanSpl": 0.125,
+          "collisions": 7,
+          "contactEvents": 7,
+          "meanSimTimeSec": 9.875
+        }
+      },
+      "final": {
+        "versionLabel": "v1 (wildB_sym56_ekf_R2)",
+        "policyHash": "b24ca756e80a3a15522736c2727311ccd27820672988452e88c6ddda6732915b",
+        "params": {
+          "marginBonusM": 0.05,
+          "reviewCadence": 1.1,
+          "speedBonusMps": 0.12
+        },
+        "guardRules": [
+          {
+            "predicate": "tight_clearance",
+            "action": "route:guarded_arc"
+          },
+          {
+            "predicate": "noisy_scan",
+            "action": "stat_trav:0.40"
+          },
+          {
+            "predicate": "recovery_mode",
+            "action": "arc_margin:0.38"
+          },
+          {
+            "predicate": "open_corridor",
+            "action": "cruise_speed:1.40"
+          }
+        ],
+        "dev": {
+          "routes": 8,
+          "steps": 1324,
+          "successRate": 0.5,
+          "meanSpl": 0.5,
+          "collisions": 4,
+          "contactEvents": 4,
+          "meanSimTimeSec": 16.55
+        },
+        "protection": {
+          "routes": 8,
+          "steps": 947,
+          "successRate": 0.25,
+          "meanSpl": 0.25,
+          "collisions": 6,
+          "contactEvents": 6,
+          "meanSimTimeSec": 11.838
+        },
+        "confirm": {
+          "routes": 8,
+          "steps": 973,
+          "successRate": 0.25,
+          "meanSpl": 0.2495,
+          "collisions": 6,
+          "contactEvents": 6,
+          "meanSimTimeSec": 12.163
+        }
+      },
+      "deltas": {
+        "devDeltaSr": 0,
+        "devDeltaSpl": 0,
+        "devDeltaTimeSec": -0.188,
+        "protDeltaSr": 0.125,
+        "protDeltaSpl": 0.125,
+        "protDeltaTimeSec": 2.85,
+        "confirmDeltaSr": 0.125,
+        "confirmDeltaSpl": 0.1245,
+        "confirmDeltaTimeSec": 2.288,
+        "confirmDeltaCollisions": -1,
+        "confirmDeltaContacts": -1
+      },
+      "reproduceCmd": "npm run rsi:campaign -- --scene wild_B --module symbolic_guard_56 --robot go2 --slam ekf_odom_lidar_2d --mapping coremem_dual --generations 4 --latency --dynamic"
+    },
+    {
+      "campaignId": "wildA_cegis54d_ekf_R2R3",
+      "timestamp": "2026-12-16T16:36:50.147Z",
+      "file": "/assets/rsi-campaigns/wildA_cegis54d_ekf_R2R3.json",
+      "config": {
+        "sceneId": "wild_A",
+        "sceneName": "A · 冷杉苔岩",
+        "robotId": "go2",
+        "slamId": "ekf_odom_lidar_2d",
+        "mappingId": "coremem_dual",
+        "rsiNavModuleId": "regime_cegis_54d",
+        "moduleName": "Regime-CEGIS 54D",
+        "asyncLatencyNoise": true,
+        "dynamicObstacles": true,
+        "generationsRequested": 4
+      },
+      "totalRolloutSteps": 57835,
+      "elapsedSec": 12.78,
+      "stats": {
+        "promotedCount": 1,
+        "rejectedCount": 3,
+        "cegisRepairs": 1
+      },
+      "baseline": {
+        "policyHash": "c0a681f29abb9d950a82f3c33300fc07f5d36b80617265851338ab1ad840f810",
+        "dev": {
+          "routes": 8,
+          "steps": 1339,
+          "successRate": 0.5,
+          "meanSpl": 0.5,
+          "collisions": 4,
+          "contactEvents": 4,
+          "meanSimTimeSec": 16.738
+        },
+        "protection": {
+          "routes": 8,
+          "steps": 720,
+          "successRate": 0.125,
+          "meanSpl": 0.125,
+          "collisions": 7,
+          "contactEvents": 7,
+          "meanSimTimeSec": 9
+        },
+        "confirm": {
+          "routes": 8,
+          "steps": 791,
+          "successRate": 0.125,
+          "meanSpl": 0.125,
+          "collisions": 7,
+          "contactEvents": 7,
+          "meanSimTimeSec": 9.888
+        }
+      },
+      "final": {
+        "versionLabel": "v1 (wildA_cegis54d_ekf)",
+        "policyHash": "778c6282f1a1931100968acdc9bae75d702ee325594d01a8cae8039a3d814ce7",
+        "params": {
+          "marginBonusM": 0.05,
+          "reviewCadence": 1.1,
+          "speedBonusMps": 0.12
+        },
+        "guardRules": [],
+        "dev": {
+          "routes": 8,
+          "steps": 1324,
+          "successRate": 0.5,
+          "meanSpl": 0.5,
+          "collisions": 4,
+          "contactEvents": 4,
+          "meanSimTimeSec": 16.55
+        },
+        "protection": {
+          "routes": 8,
+          "steps": 947,
+          "successRate": 0.25,
+          "meanSpl": 0.25,
+          "collisions": 6,
+          "contactEvents": 6,
+          "meanSimTimeSec": 11.838
+        },
+        "confirm": {
+          "routes": 8,
+          "steps": 973,
+          "successRate": 0.25,
+          "meanSpl": 0.2495,
+          "collisions": 6,
+          "contactEvents": 6,
+          "meanSimTimeSec": 12.163
+        }
+      },
+      "deltas": {
+        "devDeltaSr": 0,
+        "devDeltaSpl": 0,
+        "devDeltaTimeSec": -0.188,
+        "protDeltaSr": 0.125,
+        "protDeltaSpl": 0.125,
+        "protDeltaTimeSec": 2.838,
+        "confirmDeltaSr": 0.125,
+        "confirmDeltaSpl": 0.1245,
+        "confirmDeltaTimeSec": 2.275,
+        "confirmDeltaCollisions": -1,
+        "confirmDeltaContacts": -1
+      },
+      "reproduceCmd": "npm run rsi:campaign -- --scene wild_A --module regime_cegis_54d --robot go2 --slam ekf_odom_lidar_2d --mapping coremem_dual --generations 4 --latency --dynamic"
+    }
+  ]
+}

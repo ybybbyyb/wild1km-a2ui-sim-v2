@@ -1,0 +1,748 @@
+{
+  "manifest_version": "1.0",
+  "generated_at": "2026-12-16T22:36:19+08:00",
+  "seed": 42,
+  "devices": {
+    "gpu0": "NVIDIA GeForce RTX 3080 (MVS, 2DGS-MVS)",
+    "gpu1": "NVIDIA GeForce RTX 3080 (Apple SHARP, 2DGS-Enhanced)"
+  },
+  "inputs": {
+    "raw_sequence": "/data/argo/d/64724064-6472-6472-6472-764725145600",
+    "sensor_audit": {
+      "ring_front_center": {
+        "count": 890,
+        "bad_frames": 0,
+        "t_start_s": 0.0,
+        "t_end_s": 29.6037,
+        "dt_ms_min_med_max": [
+          33.3,
+          33.3,
+          33.3
+        ],
+        "nearest_pose_max_ms": 9.48
+      },
+      "ring_front_left": {
+        "count": 890,
+        "bad_frames": 0,
+        "t_start_s": -0.0,
+        "t_end_s": 29.6037,
+        "dt_ms_min_med_max": [
+          33.3,
+          33.3,
+          33.3
+        ],
+        "nearest_pose_max_ms": 9.48
+      },
+      "ring_front_right": {
+        "count": 890,
+        "bad_frames": 0,
+        "t_start_s": -0.0,
+        "t_end_s": 29.6037,
+        "dt_ms_min_med_max": [
+          33.3,
+          33.3,
+          33.3
+        ],
+        "nearest_pose_max_ms": 9.481
+      },
+      "ring_side_left": {
+        "count": 890,
+        "bad_frames": 0,
+        "t_start_s": -0.0,
+        "t_end_s": 29.6037,
+        "dt_ms_min_med_max": [
+          33.3,
+          33.3,
+          33.3
+        ],
+        "nearest_pose_max_ms": 9.48
+      },
+      "ring_side_right": {
+        "count": 890,
+        "bad_frames": 0,
+        "t_start_s": 0.0,
+        "t_end_s": 29.6037,
+        "dt_ms_min_med_max": [
+          33.3,
+          33.3,
+          33.3
+        ],
+        "nearest_pose_max_ms": 9.48
+      },
+      "ring_rear_left": {
+        "count": 890,
+        "bad_frames": 0,
+        "t_start_s": -0.0,
+        "t_end_s": 29.6037,
+        "dt_ms_min_med_max": [
+          33.3,
+          33.3,
+          33.3
+        ],
+        "nearest_pose_max_ms": 9.48
+      },
+      "ring_rear_right": {
+        "count": 890,
+        "bad_frames": 0,
+        "t_start_s": -0.0,
+        "t_end_s": 29.6037,
+        "dt_ms_min_med_max": [
+          33.3,
+          33.3,
+          33.3
+        ],
+        "nearest_pose_max_ms": 9.48
+      },
+      "stereo_front_left": {
+        "count": 149,
+        "bad_frames": 0,
+        "t_start_s": 0.0333,
+        "t_end_s": 29.6037,
+        "dt_ms_min_med_max": [
+          199.799,
+          199.8,
+          199.801
+        ],
+        "nearest_pose_max_ms": 0.0
+      },
+      "stereo_front_right": {
+        "count": 149,
+        "bad_frames": 0,
+        "t_start_s": 0.0333,
+        "t_end_s": 29.6037,
+        "dt_ms_min_med_max": [
+          199.799,
+          199.8,
+          199.801
+        ],
+        "nearest_pose_max_ms": 0.0
+      },
+      "lidar": {
+        "count": 297,
+        "bad_frames": 0,
+        "annotations_count": 297,
+        "timestamps_match_annotations": true,
+        "t_start_s": 0.0095,
+        "t_end_s": 29.6084
+      }
+    },
+    "split_windows": {
+      "test_windows_s": [
+        [
+          5.5,
+          7.0
+        ],
+        [
+          14.0,
+          15.5
+        ],
+        [
+          22.5,
+          24.0
+        ]
+      ],
+      "guard_half_s": 0.5,
+      "counts": {
+        "ring_front_center": {
+          "train": 665,
+          "guard": 90,
+          "test": 135
+        },
+        "ring_front_left": {
+          "train": 665,
+          "guard": 90,
+          "test": 135
+        },
+        "ring_front_right": {
+          "train": 665,
+          "guard": 90,
+          "test": 135
+        },
+        "ring_side_left": {
+          "train": 665,
+          "guard": 90,
+          "test": 135
+        },
+        "ring_side_right": {
+          "train": 665,
+          "guard": 90,
+          "test": 135
+        },
+        "ring_rear_left": {
+          "train": 665,
+          "guard": 90,
+          "test": 135
+        },
+        "ring_rear_right": {
+          "train": 665,
+          "guard": 90,
+          "test": 135
+        },
+        "stereo_pairs": {
+          "train": 111,
+          "guard": 16,
+          "test": 22
+        },
+        "lidar": {
+          "train": 222,
+          "guard": 30,
+          "test": 45
+        }
+      },
+      "train_keyframes": 777,
+      "test_eval_sweeps": 44
+    }
+  },
+  "models_and_parameters": {
+    "mvs": {
+      "planes": 160,
+      "depth_range_m": [
+        1.5,
+        65.0
+      ],
+      "ncc_thresh": 0.7,
+      "var_thresh": 4.0
+    },
+    "gs2d_mvs": {
+      "steps": 18000,
+      "max_splats": 320000,
+      "constraint": {
+        "mode": "mvs",
+        "views_with_depth": 776,
+        "source_pixel_totals": {
+          "mvs": 58286167,
+          "lidar": 0,
+          "stereo": 0
+        },
+        "weights": {
+          "mvs": 0.25
+        }
+      }
+    },
+    "gs2d_enhanced": {
+      "steps": 18000,
+      "max_splats": 320000,
+      "constraint": {
+        "mode": "enhanced",
+        "views_with_depth": 776,
+        "source_pixel_totals": {
+          "mvs": 44817728,
+          "lidar": 24396369,
+          "stereo": 9667073
+        },
+        "weights": {
+          "lidar": 0.35,
+          "stereo": 0.25,
+          "mvs": 0.2
+        }
+      }
+    },
+    "sharp": {
+      "model": "apple/ml-sharp (sharp_2572gikvuh.pt)",
+      "weights_sha256": "94211a75198c47f61fca7d739ba08a215418d8d398d48fddf023baccc24f073d",
+      "align_vision_fallback": 1.066622,
+      "align_lidar_fallback": 1.090611
+    },
+    "fusion_rules": {
+      "max_neighbors": 12,
+      "vote_rel_tol": 0.025,
+      "continuity_rel_tol": 0.035,
+      "min_2dgs_votes": 2,
+      "min_mvs_votes": 2,
+      "min_sharp_votes_and_gap_fill": "2dgs_votes < 2 and sharp_cont and sharp_votes >= 3",
+      "weights": {
+        "2dgs_base": 1.0,
+        "mvs_max": 1.6,
+        "sharp_max": 0.16,
+        "decay_fn": "exp(-(r/0.025)^2)"
+      }
+    },
+    "tsdf_visual": {
+      "tag": "D_triple_lidar_stereo_visual",
+      "voxel_length_m": 0.12,
+      "sdf_trunc_m": 0.36,
+      "depth_trunc_m": 48.0,
+      "min_cluster_tris": 30,
+      "taubin_iters": 2,
+      "raw_triangles": 4874554,
+      "vertices": 2345396,
+      "triangles": 3930915
+    },
+    "tsdf_collision": {
+      "tag": "D_triple_lidar_stereo_collision_no_sharp_fill",
+      "voxel_length_m": 0.12,
+      "sdf_trunc_m": 0.36,
+      "depth_trunc_m": 48.0,
+      "min_cluster_tris": 30,
+      "taubin_iters": 2,
+      "raw_triangles": 4617083,
+      "vertices": 2245264,
+      "triangles": 3761716,
+      "web_glb_triangles": 119999,
+      "web_glb_bytes": 3173892
+    }
+  },
+  "branch_status": {
+    "MVS": {
+      "run": true,
+      "fused": true,
+      "evaluated": true,
+      "integrated_a2ui": true,
+      "c_contrib_px": 31651831,
+      "d_contrib_px": 30291715
+    },
+    "2DGS_MVS": {
+      "run": true,
+      "fused": true,
+      "evaluated": true,
+      "integrated_a2ui": true,
+      "c_contrib_px": 110313484
+    },
+    "2DGS_Enhanced": {
+      "run": true,
+      "fused": true,
+      "evaluated": true,
+      "integrated_a2ui": true,
+      "d_contrib_px": 104330232
+    },
+    "Apple_SHARP": {
+      "run": true,
+      "fused": true,
+      "evaluated": true,
+      "integrated_a2ui": true,
+      "c_gap_fill_px": 11338849,
+      "c_agree_px": 19261781,
+      "d_gap_fill_px": 9614777,
+      "d_agree_px": 27647981
+    },
+    "Stereo_SGBM": {
+      "run": true,
+      "fused": true,
+      "evaluated": true,
+      "integrated_a2ui": true,
+      "d_contrib_px": 5547030
+    },
+    "LiDAR_Metric": {
+      "run": true,
+      "fused": true,
+      "evaluated": true,
+      "integrated_a2ui": true,
+      "d_contrib_px": 16797426
+    }
+  },
+  "fusion_contributions": {
+    "B": {
+      "total_pixels": 198912000,
+      "accepted_visual_px": 128489530,
+      "accepted_collision_px": 128489530,
+      "unknown_px": 70422470,
+      "dynamic_masked_px": 12996749,
+      "gs2d_accepted_px": 105703289,
+      "gs2d_rejected_px": 75825712,
+      "mvs_accepted_px": 31571943,
+      "mvs_rejected_px": 38525654,
+      "sharp_gap_fill_px": 0,
+      "sharp_agree_px": 0,
+      "sharp_rejected_px": 0,
+      "stereo_accepted_px": 0,
+      "lidar_accepted_px": 0,
+      "occluded_events": 228627831
+    },
+    "C": {
+      "total_pixels": 198912000,
+      "accepted_visual_px": 139828379,
+      "accepted_collision_px": 128489530,
+      "unknown_px": 59083621,
+      "dynamic_masked_px": 12996749,
+      "gs2d_accepted_px": 110313484,
+      "gs2d_rejected_px": 71215517,
+      "mvs_accepted_px": 31651831,
+      "mvs_rejected_px": 38445766,
+      "sharp_gap_fill_px": 11338849,
+      "sharp_agree_px": 19261781,
+      "sharp_rejected_px": 150327350,
+      "stereo_accepted_px": 0,
+      "lidar_accepted_px": 0,
+      "occluded_events": 522581424
+    },
+    "D": {
+      "total_pixels": 198912000,
+      "accepted_visual_px": 144029363,
+      "accepted_collision_px": 134414586,
+      "unknown_px": 54882637,
+      "dynamic_masked_px": 12996749,
+      "gs2d_accepted_px": 104330232,
+      "gs2d_rejected_px": 77479478,
+      "mvs_accepted_px": 30291715,
+      "mvs_rejected_px": 39805882,
+      "sharp_gap_fill_px": 9614777,
+      "sharp_agree_px": 27647981,
+      "sharp_rejected_px": 143530164,
+      "stereo_accepted_px": 5547030,
+      "lidar_accepted_px": 16797426,
+      "occluded_events": 538590041
+    }
+  },
+  "ablation_metrics": [
+    {
+      "arm": "A_lidar_color",
+      "total_lidar_rays": "5309452",
+      "valid_pred_rays": "4606380",
+      "coverage": "0.86758",
+      "med_abs_rel": "0.00769",
+      "in10_within_valid": "0.75195",
+      "out20_within_valid": "0.20428",
+      "effective_hit_10": "0.65237",
+      "psnr_db": "10.722",
+      "ssim": "0.1343"
+    },
+    {
+      "arm": "B_mvs_2dgs",
+      "total_lidar_rays": "5309452",
+      "valid_pred_rays": "3716810",
+      "coverage": "0.70004",
+      "med_abs_rel": "0.06634",
+      "in10_within_valid": "0.56336",
+      "out20_within_valid": "0.33591",
+      "effective_hit_10": "0.39437",
+      "psnr_db": "11.413",
+      "ssim": "0.4497"
+    },
+    {
+      "arm": "C_triple_orig",
+      "total_lidar_rays": "5309452",
+      "valid_pred_rays": "3777711",
+      "coverage": "0.71151",
+      "med_abs_rel": "0.05975",
+      "in10_within_valid": "0.57702",
+      "out20_within_valid": "0.3268",
+      "effective_hit_10": "0.41055",
+      "psnr_db": "11.406",
+      "ssim": "0.4492"
+    },
+    {
+      "arm": "D_triple_lidar_stereo",
+      "total_lidar_rays": "5309452",
+      "valid_pred_rays": "4244813",
+      "coverage": "0.79948",
+      "med_abs_rel": "0.01595",
+      "in10_within_valid": "0.74896",
+      "out20_within_valid": "0.18161",
+      "effective_hit_10": "0.59878",
+      "psnr_db": "11.885",
+      "ssim": "0.4568"
+    },
+    {
+      "arm": "D_collision_mesh",
+      "total_lidar_rays": "5309452",
+      "valid_pred_rays": "4235218",
+      "coverage": "0.79768",
+      "med_abs_rel": "0.01619",
+      "in10_within_valid": "0.7477",
+      "out20_within_valid": "0.18182",
+      "effective_hit_10": "0.59642",
+      "psnr_db": "",
+      "ssim": ""
+    },
+    {
+      "arm": "B_2dgs_direct",
+      "total_lidar_rays": "5309452",
+      "valid_pred_rays": "5297819",
+      "coverage": "0.99781",
+      "med_abs_rel": "0.3287",
+      "in10_within_valid": "0.19638",
+      "out20_within_valid": "0.64616",
+      "effective_hit_10": "0.19595",
+      "psnr_db": "",
+      "ssim": ""
+    },
+    {
+      "arm": "D_2dgs_direct",
+      "total_lidar_rays": "5309452",
+      "valid_pred_rays": "5299435",
+      "coverage": "0.99811",
+      "med_abs_rel": "0.151",
+      "in10_within_valid": "0.39874",
+      "out20_within_valid": "0.42751",
+      "effective_hit_10": "0.39799",
+      "psnr_db": "",
+      "ssim": ""
+    }
+  ],
+  "ablation_by_category": [
+    {
+      "arm": "A_lidar_color",
+      "category": "road",
+      "total_lidar_rays": "1007987",
+      "valid_pred_rays": "801435",
+      "coverage": "0.79508",
+      "med_abs_rel": "0.01515",
+      "in10_within_valid": "0.91875",
+      "out20_within_valid": "0.05685",
+      "effective_hit_10": "0.73049"
+    },
+    {
+      "arm": "A_lidar_color",
+      "category": "building",
+      "total_lidar_rays": "4165980",
+      "valid_pred_rays": "3715841",
+      "coverage": "0.89195",
+      "med_abs_rel": "0.00622",
+      "in10_within_valid": "0.72649",
+      "out20_within_valid": "0.22691",
+      "effective_hit_10": "0.64799"
+    },
+    {
+      "arm": "A_lidar_color",
+      "category": "vegetation",
+      "total_lidar_rays": "26186",
+      "valid_pred_rays": "22836",
+      "coverage": "0.87207",
+      "med_abs_rel": "0.00442",
+      "in10_within_valid": "0.84901",
+      "out20_within_valid": "0.13321",
+      "effective_hit_10": "0.7404"
+    },
+    {
+      "arm": "A_lidar_color",
+      "category": "dynamic",
+      "total_lidar_rays": "109299",
+      "valid_pred_rays": "66268",
+      "coverage": "0.6063",
+      "med_abs_rel": "0.68412",
+      "in10_within_valid": "0.12866",
+      "out20_within_valid": "0.74286",
+      "effective_hit_10": "0.07801"
+    },
+    {
+      "arm": "B_mvs_2dgs",
+      "category": "road",
+      "total_lidar_rays": "1007987",
+      "valid_pred_rays": "586206",
+      "coverage": "0.58156",
+      "med_abs_rel": "0.09432",
+      "in10_within_valid": "0.51114",
+      "out20_within_valid": "0.3442",
+      "effective_hit_10": "0.29726"
+    },
+    {
+      "arm": "B_mvs_2dgs",
+      "category": "building",
+      "total_lidar_rays": "4165980",
+      "valid_pred_rays": "3076517",
+      "coverage": "0.73849",
+      "med_abs_rel": "0.05884",
+      "in10_within_valid": "0.57903",
+      "out20_within_valid": "0.32832",
+      "effective_hit_10": "0.4276"
+    },
+    {
+      "arm": "B_mvs_2dgs",
+      "category": "vegetation",
+      "total_lidar_rays": "26186",
+      "valid_pred_rays": "17037",
+      "coverage": "0.65061",
+      "med_abs_rel": "0.04721",
+      "in10_within_valid": "0.58079",
+      "out20_within_valid": "0.3709",
+      "effective_hit_10": "0.37787"
+    },
+    {
+      "arm": "B_mvs_2dgs",
+      "category": "dynamic",
+      "total_lidar_rays": "109299",
+      "valid_pred_rays": "37050",
+      "coverage": "0.33898",
+      "med_abs_rel": "0.81567",
+      "in10_within_valid": "0.08086",
+      "out20_within_valid": "0.81881",
+      "effective_hit_10": "0.02741"
+    },
+    {
+      "arm": "C_triple_orig",
+      "category": "road",
+      "total_lidar_rays": "1007987",
+      "valid_pred_rays": "600143",
+      "coverage": "0.59539",
+      "med_abs_rel": "0.0805",
+      "in10_within_valid": "0.5415",
+      "out20_within_valid": "0.32146",
+      "effective_hit_10": "0.3224"
+    },
+    {
+      "arm": "C_triple_orig",
+      "category": "building",
+      "total_lidar_rays": "4165980",
+      "valid_pred_rays": "3122314",
+      "coverage": "0.74948",
+      "med_abs_rel": "0.05432",
+      "in10_within_valid": "0.58979",
+      "out20_within_valid": "0.32168",
+      "effective_hit_10": "0.44204"
+    },
+    {
+      "arm": "C_triple_orig",
+      "category": "vegetation",
+      "total_lidar_rays": "26186",
+      "valid_pred_rays": "17372",
+      "coverage": "0.66341",
+      "med_abs_rel": "0.04327",
+      "in10_within_valid": "0.59251",
+      "out20_within_valid": "0.36317",
+      "effective_hit_10": "0.39307"
+    },
+    {
+      "arm": "C_triple_orig",
+      "category": "dynamic",
+      "total_lidar_rays": "109299",
+      "valid_pred_rays": "37882",
+      "coverage": "0.34659",
+      "med_abs_rel": "0.81829",
+      "in10_within_valid": "0.07946",
+      "out20_within_valid": "0.8168",
+      "effective_hit_10": "0.02754"
+    },
+    {
+      "arm": "D_triple_lidar_stereo",
+      "category": "road",
+      "total_lidar_rays": "1007987",
+      "valid_pred_rays": "635006",
+      "coverage": "0.62997",
+      "med_abs_rel": "0.0345",
+      "in10_within_valid": "0.7691",
+      "out20_within_valid": "0.10955",
+      "effective_hit_10": "0.48452"
+    },
+    {
+      "arm": "D_triple_lidar_stereo",
+      "category": "building",
+      "total_lidar_rays": "4165980",
+      "valid_pred_rays": "3549615",
+      "coverage": "0.85205",
+      "med_abs_rel": "0.0138",
+      "in10_within_valid": "0.75184",
+      "out20_within_valid": "0.18879",
+      "effective_hit_10": "0.6406"
+    },
+    {
+      "arm": "D_triple_lidar_stereo",
+      "category": "vegetation",
+      "total_lidar_rays": "26186",
+      "valid_pred_rays": "22008",
+      "coverage": "0.84045",
+      "med_abs_rel": "0.01358",
+      "in10_within_valid": "0.85369",
+      "out20_within_valid": "0.11469",
+      "effective_hit_10": "0.71748"
+    },
+    {
+      "arm": "D_triple_lidar_stereo",
+      "category": "dynamic",
+      "total_lidar_rays": "109299",
+      "valid_pred_rays": "38184",
+      "coverage": "0.34935",
+      "med_abs_rel": "0.80727",
+      "in10_within_valid": "0.08627",
+      "out20_within_valid": "0.75131",
+      "effective_hit_10": "0.03014"
+    },
+    {
+      "arm": "D_collision_mesh",
+      "category": "road",
+      "total_lidar_rays": "1007987",
+      "valid_pred_rays": "631661",
+      "coverage": "0.62666",
+      "med_abs_rel": "0.03494",
+      "in10_within_valid": "0.76407",
+      "out20_within_valid": "0.11052",
+      "effective_hit_10": "0.47881"
+    },
+    {
+      "arm": "D_collision_mesh",
+      "category": "building",
+      "total_lidar_rays": "4165980",
+      "valid_pred_rays": "3542921",
+      "coverage": "0.85044",
+      "med_abs_rel": "0.01403",
+      "in10_within_valid": "0.75137",
+      "out20_within_valid": "0.18864",
+      "effective_hit_10": "0.63899"
+    },
+    {
+      "arm": "D_collision_mesh",
+      "category": "vegetation",
+      "total_lidar_rays": "26186",
+      "valid_pred_rays": "21924",
+      "coverage": "0.83724",
+      "med_abs_rel": "0.01406",
+      "in10_within_valid": "0.85263",
+      "out20_within_valid": "0.11549",
+      "effective_hit_10": "0.71385"
+    },
+    {
+      "arm": "D_collision_mesh",
+      "category": "dynamic",
+      "total_lidar_rays": "109299",
+      "valid_pred_rays": "38712",
+      "coverage": "0.35418",
+      "med_abs_rel": "0.8021",
+      "in10_within_valid": "0.08592",
+      "out20_within_valid": "0.75821",
+      "effective_hit_10": "0.03043"
+    }
+  ],
+  "artifacts": {
+    "mvs_summary": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/mvs/summary.json",
+    "mvs_seed_cloud": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/mvs/mvs_seed_cloud.npz",
+    "gs2d_mvs_ckpt": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/gs2d/mvs_guided/model.pt",
+    "gs2d_enh_ckpt": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/gs2d/enhanced_guided/model.pt",
+    "sharp_weights": "/home/ashara/workspace/A2UI_Drive_20261215/third_party/sharp-weights/official.pt",
+    "sharp_inference_summary": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/sharp/inference_summary.json",
+    "sharp_align_vision": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/sharp/alignment_vision.json",
+    "sharp_align_lidar": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/sharp/alignment_lidar.json",
+    "stereo_summary": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/stereo_lidar/stereo/summary.json",
+    "lidar_summary": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/stereo_lidar/lidar/summary.json",
+    "fusion_B_contributions": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/fusion/B_mvs_2dgs/contributions.json",
+    "fusion_C_contributions": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/fusion/C_triple_orig/contributions.json",
+    "fusion_D_contributions": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/fusion/D_triple_lidar_stereo/contributions.json",
+    "ablation_metrics_csv": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/ablation/ablation_metrics.csv",
+    "ablation_by_category_csv": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/ablation/ablation_by_category.csv",
+    "web_replay_mp4": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/web_assets/replay.mp4",
+    "web_collision_glb": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/web_assets/collision_tsdf.glb",
+    "web_gaussians_bin": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/web_assets/gaussians.bin",
+    "web_collision_obstacles_json": "/home/ashara/workspace/A2UI_Drive_20261215/runs/miami_triple_20261215/web_assets/collision_obstacles.json"
+  },
+  "sha256": {
+    "mvs_summary": "198a09789e2cb98a0a07d53d24c2049f161629a62c06bf2c20b752ae3ceb81c1",
+    "mvs_seed_cloud": "31355990aadd5002b81a37a359aed2e10958e98a22dce070db4e93eea54d372b",
+    "gs2d_mvs_ckpt": "56f849c07ecf485e2864c0479fce41ef3a8525d225c1af79eb4baf936a875628",
+    "gs2d_enh_ckpt": "8f93a8b6edf40f364697c3e34daf6107efc7e23dc834e2e90db0e585b7db315a",
+    "sharp_weights": "94211a75198c47f61fca7d739ba08a215418d8d398d48fddf023baccc24f073d",
+    "sharp_inference_summary": "84804d3731f3aa4764836ddc778ce9e194331368fddf9831e5733525bfb41ff1",
+    "sharp_align_vision": "91ec16059144aa46aaf6989fde2483e94897025098b9653ade8364b0d18dd8a5",
+    "sharp_align_lidar": "bdaae31ae9c1c58257542cfc8ebda4d682f6641635768a4f88fbca8a5f6938b5",
+    "stereo_summary": "277c095b3e32e948c56e43ea5d6a460912312b087c8cb5edcc3a4246ac404dc2",
+    "lidar_summary": "37537b71450aa01026d4002fe8471d07fe1f220c2e322efc3b76e1893bc3ee55",
+    "fusion_B_contributions": "170a680432435c7bba69da9cc857f9fa59b07bef41ceddb121bb92b7d13ff7aa",
+    "fusion_C_contributions": "e94705f981f265d81a49c6b625653108eb357ccefd1e4e5f27ffc3cc7d74f388",
+    "fusion_D_contributions": "999d1b1f5a6ca1193f6b867fa2f763a53707eff685315f4df9a9a72b4481f82f",
+    "ablation_metrics_csv": "72c24b12ac16cc413ceebbe3e218405f23c4f285ad7ad2145a43321597000c41",
+    "ablation_by_category_csv": "df44fefc7a280728571e70d606959ccd0f30c5440dfe55244b475cd5cea9b74d",
+    "web_replay_mp4": "b05d360729c3120c2b3e8061508444a29d93a934edd85b56d3584bd573f5c116",
+    "web_collision_glb": "b6de69a7b91ffc6149dec40549dc3d6aa930063392848d7afae850d82c17b099",
+    "web_gaussians_bin": "d053b2fae59d7057d9d3de98fcd4024f974808a85c71c49b376ee7fe8f8c094e",
+    "web_collision_obstacles_json": "e7136df353b335d3a4f6a9392bc13a4f843bc7839a4537856502a50f3a8ba194"
+  },
+  "reproduce_commands": [
+    "python code/01_audit_and_split.py",
+    "CUDA_VISIBLE_DEVICES=0 python code/02_run_mvs.py",
+    "CUDA_VISIBLE_DEVICES=1 PYTHONPATH=../../third_party/sharp-deps:../../third_party/ml-sharp/src python code/04_run_sharp.py",
+    "OPENBLAS_NUM_THREADS=1 python code/05_stereo_and_lidar.py",
+    "python code/04b_align_sharp.py",
+    "CUDA_VISIBLE_DEVICES=0 python code/03_train_2dgs.py --mode mvs",
+    "CUDA_VISIBLE_DEVICES=1 python code/03_train_2dgs.py --mode enhanced",
+    "python code/06_triple_fusion.py",
+    "python code/07_evaluate_ablation.py",
+    "python code/08_package_web_assets.py"
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "schema": "agl_symbolic_policy_v1",
+  "artifact_kind": "evolved_policy",
+  "is_synthetic_example": false,
+  "description": "Real evolved policy from A5_full_rsi seed=0 (depth=1, rules=1).",
+  "policy_source": "python_export",
+  "version": "strict-0-gen1",
+  "arm": "A5_full_rsi",
+  "seed": 0,
+  "parent_hash": "1bde9e48dd5c2c1654eee13fb7677b93024c16882081cc5daf67424a5d961eed",
+  "effective_depth": 1,
+  "python_config_fingerprint": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+  "units": {
+    "distance": "m",
+    "speed": "m/s",
+    "angle": "rad",
+    "slope": "deg",
+    "time": "s",
+    "percentage": "0..100"
+  },
+  "profile": {
+    "default_backend": "guarded_pursuit",
+    "uses_regime_router": true,
+    "uses_symbolic_rules": true,
+    "max_cruise_speed_mps": 1.4,
+    "arc_turn_threshold_rad": 1.15,
+    "arc_clearance_margin_m": 0.33,
+    "route_open_clearance_m": 1.15
+  },
+  "params": {
+    "margin_bonus_m": 0.0,
+    "review_cadence": 1.0,
+    "speed_bonus_mps": 0.0
+  },
+  "guard_rules": [
+    {
+      "predicate": "contact_loss_seen",
+      "action": "route:guarded_arc"
+    }
+  ],
+  "lineage": [
+    {
+      "generation": 1,
+      "stage": "S1_occlusion_slip",
+      "round_idx": 1,
+      "parent_hash": "1bde9e48dd5c2c1654eee13fb7677b93024c16882081cc5daf67424a5d961eed",
+      "candidate_hash": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+      "source": "e1_route_arc:contact_loss_seen",
+      "cx_ids": [],
+      "promoted": true,
+      "backtracked": false,
+      "text_changed": true,
+      "param_changed": true,
+      "behavior_changed": true,
+      "mechanism_active": true,
+      "added_rules": [
+        [
+          "contact_loss_seen",
+          "route:guarded_arc"
+        ]
+      ],
+      "added_fire_total": 102,
+      "episodes_with_event_tag_diff": 4,
+      "first_event_tag_diff": {
+        "episode": "nightmare160:extrinsic_drift_overhead_slip:6100001",
+        "trace_idx": 10,
+        "active_predicates": [
+          "contact_loss_seen",
+          "occluded_cue",
+          "tight_clearance"
+        ],
+        "regime": "regime:dropout",
+        "parent_event": "verified",
+        "cand_event": "verified"
+      },
+      "episodes_with_control_action_diff": 4,
+      "first_control_action_diff": {
+        "episode": [
+          "nightmare160",
+          "extrinsic_drift_overhead_slip",
+          6100001
+        ],
+        "control_index": 7,
+        "parent": [
+          0.0,
+          0.698131701,
+          0.25
+        ],
+        "candidate": [
+          0.8,
+          0.34906585,
+          0.25
+        ]
+      },
+      "effective_depth": 1,
+      "reason": "promoted:e1_route_arc:contact_loss_seen"
+    }
+  ],
+  "training_record": {
+    "promotions": 1,
+    "stage": "S1_occlusion_slip",
+    "sim_calls": 30,
+    "control_gate": {
+      "parent": "1bde9e48dd5c2c1654eee13fb7677b93024c16882081cc5daf67424a5d961eed",
+      "candidate": "88a23fd899ac02aa7ab5ac4cd47afb1fbe92f2c37ba39ec13916f5d7c59f78fb",
+      "source": "e1_route_arc:contact_loss_seen",
+      "dev": "dev:S1_occlusion_slip",
+      "din": "din:cum_S1_occlusion_slip",
+      "changes": [
+        {
+          "episode": [
+            "nightmare160",
+            "extrinsic_drift_overhead_slip",
+            6100001
+          ],
+          "control_index": 7,
+          "parent": [
+            0.0,
+            0.698131701,
+            0.25
+          ],
+          "candidate": [
+            0.8,
+            0.34906585,
+            0.25
+          ]
+        },
+        {
+          "episode": [
+            "nightmare160",
+            "extrinsic_drift_overhead_slip",
+            6100003
+          ],
+          "control_index": 12,
+          "parent": [
+            0.0,
+            -0.698131701,
+            0.25
+          ],
+          "candidate": [
+            0.8,
+            -0.34906585,
+            0.25
+          ]
+        },
+        {
+          "episode": [
+            "nightmare160",
+            "extrinsic_drift_overhead_slip",
+            6100005
+          ],
+          "control_index": 6,
+          "parent": [
+            0.0,
+            -1.5,
+            0.25
+          ],
+          "candidate": [
+            0.8,
+            -1.396263402,
+            0.25
+          ]
+        },
+        {
+          "episode": [
+            "nightmare160",
+            "extrinsic_drift_overhead_slip",
+            7100001
+          ],
+          "control_index": 20,
+          "parent": [
+            0.0,
+            -1.5,
+            0.25
+          ],
+          "candidate": [
+            0.8,
+            -1.6,
+            0.25
+          ]
+        }
+      ],
+      "fired": 102,
+      "accepted": true,
+      "reasons": [],
+      "dev_score": [
+        1,
+        0,
+        1.0,
+        0.926666667
+      ],
+      "prior_dev_score": [
+        1,
+        0,
+        0.5,
+        0.4175
+      ],
+      "din_score": [
+        1,
+        0,
+        1.0,
+        0.928333333
+      ],
+      "prior_din_score": [
+        1,
+        0,
+        0.666666667,
+        0.59
+      ]
+    }
+  },
+  "scaffold_config": {
+    "review_event_stall_steps": 1,
+    "wilson_z": 1.96,
+    "review_min_samples": 4,
+    "review_max_interval": 6,
+    "review_cooldown": 3,
+    "detour_hold_steps": 1,
+    "near_goal_radius_m": 0.3,
+    "zero_displacement_m": 0.005,
+    "stop_trigger_radius_m": 5.5,
+    "min_semantic_confidence": 0.85,
+    "memory_clear_margin_m": 0.2,
+    "memory_anchor_radius_m": 0.25,
+    "memory_reobserve_max_m": 4.0,
+    "backend_routes": [
+      [
+        "*",
+        "guarded_pursuit"
+      ]
+    ],
+    "statistical_traversability_enabled": false,
+    "trav_lambda": 1.0,
+    "tau_trav": 0.5,
+    "cue_particle_memory_enabled": false,
+    "route_open_clearance_m": 1.15,
+    "max_cruise_speed_mps": 0.8,
+    "arc_turn_threshold_rad": 0.55,
+    "arc_clearance_margin_m": 0.27,
+    "extended_survey_enabled": false,
+    "bypass_replan_enabled": false,
+    "regime_overrides": [],
+    "guard_rules": [
+      [
+        "contact_loss_seen",
+        "route:guarded_arc"
+      ]
+    ]
+  },
+  "policy_hash": "6530e5aec2a754d46c3dc75d8829d270d152b7b26327e1d01e0fedf96d5eac2a",
+  "signature_sha256": "654d06e7975431981840ebb8536f6d0a349cfca125993b7446d65d374909c69e"
+}

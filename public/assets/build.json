@@ -1,0 +1,103 @@
+{
+  "seed": 20261212,
+  "step_m": 0.5,
+  "synthetic_detail": true,
+  "local_models": {
+    "rocks": {},
+    "trees": {},
+    "bushes": {},
+    "logs": {}
+  },
+  "death_stranding": {
+    "folder": "E:\\DeathStranding\\data",
+    "bin_count": 131,
+    "bytes": 52919551813,
+    "geometry_used": false
+  },
+  "source": "Highlands",
+  "map_data_sha256": "237558f89c58d606ac3f047b3f49289979cd7e3517f11cc9dcfb7ebc9fbf346d",
+  "tile_sha256": "3a98b0cb67bc88922785bb86284b41f5bd2647be31e0baa9516f6ae62cf8d13e",
+  "origin_px": [
+    3100,
+    2300
+  ],
+  "input_pitch_m": 3.5,
+  "design_m_per_code": 0.014,
+  "height_m": [
+    -4.3833465576171875,
+    72.59054565429688
+  ],
+  "slope_deg_p50_p90_p99_max": [
+    5.403729775064975,
+    23.869303290545357,
+    36.366710443234666,
+    55.48550617546214
+  ],
+  "vertices": 4004001,
+  "triangles": 8000000,
+  "counts": {
+    "rocks": 6618,
+    "trees": 2449,
+    "bushes": 2334,
+    "logs": 599
+  },
+  "prototypes": [
+    [
+      "rocks",
+      1.093019089757044,
+      "/Wild/Collider_0"
+    ],
+    [
+      "rocks",
+      1.0508007498270828,
+      "/Wild/Collider_1"
+    ],
+    [
+      "rocks",
+      1.2107713083195504,
+      "/Wild/Collider_2"
+    ],
+    [
+      "trees",
+      2.4194927514396456,
+      "/Wild/Collider_3"
+    ],
+    [
+      "trees",
+      2.4549752978594794,
+      "/Wild/Collider_4"
+    ],
+    [
+      "trees",
+      2.4496065996375824,
+      "/Wild/Collider_5"
+    ],
+    [
+      "bushes",
+      0.995802865064752,
+      null
+    ],
+    [
+      "bushes",
+      0.9815593370341298,
+      null
+    ],
+    [
+      "bushes",
+      0.943745615261457,
+      null
+    ],
+    [
+      "logs",
+      2.068283143622727,
+      "/Wild/Collider_9"
+    ]
+  ],
+  "safe_candidates": 1600,
+  "pbr": {
+    "diffuseColor": "50a4dda30875020c64385261aa7e00e2155b592302fa6794165f58fae73cbd2c",
+    "normal": "9c3a0200e02ce40edffbbf9f5f623ef08ea9b1b7812b556182ec978f88887151",
+    "roughness": "89d4d50395eb92824a64132c4bc8a5a09009071e0b325ab66dc3104c7a3090ed"
+  },
+  "usd_sha256": "e295532c5c0e6b7e39355c3cfd17189f37da8897b1186f14fced96c702af543e"
+}

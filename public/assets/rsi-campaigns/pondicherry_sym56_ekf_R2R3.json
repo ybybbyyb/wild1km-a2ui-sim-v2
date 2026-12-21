@@ -1,0 +1,260 @@
+{
+  "schema": "a2ui_rsi_campaign_v1",
+  "campaignId": "pondicherry_sym56_ekf_R2R3",
+  "timestamp": "2026-12-16T16:38:10.693Z",
+  "elapsedSec": 17.53,
+  "totalRolloutSteps": 69583,
+  "config": {
+    "sceneId": "pondicherry_nurec",
+    "sceneName": "Pondicherry (292m²)",
+    "robotId": "go2",
+    "slamId": "ekf_odom_lidar_2d",
+    "mappingId": "coremem_dual",
+    "rsiNavModuleId": "symbolic_guard_56",
+    "moduleName": "Symbolic Guard 56",
+    "asyncLatencyNoise": true,
+    "dynamicObstacles": true,
+    "generationsRequested": 4
+  },
+  "reproduceCmd": "npm run rsi:campaign -- --scene pondicherry_nurec --module symbolic_guard_56 --robot go2 --slam ekf_odom_lidar_2d --mapping coremem_dual --generations 4 --latency --dynamic",
+  "baseline": {
+    "policyHash": "09d861fcacd535917e31c0615370d6952228f37d2654c09be9538da52531c3c7",
+    "dev": {
+      "routes": 10,
+      "steps": 1344,
+      "successRate": 0.6,
+      "meanSpl": 0.5797,
+      "collisions": 4,
+      "contactEvents": 4,
+      "meanSimTimeSec": 13.44
+    },
+    "protection": {
+      "routes": 4,
+      "steps": 404,
+      "successRate": 0,
+      "meanSpl": 0,
+      "collisions": 3,
+      "contactEvents": 3,
+      "meanSimTimeSec": 10.1
+    },
+    "confirm": {
+      "routes": 6,
+      "steps": 1083,
+      "successRate": 0.6667,
+      "meanSpl": 0.6472,
+      "collisions": 1,
+      "contactEvents": 1,
+      "meanSimTimeSec": 18.05
+    }
+  },
+  "final": {
+    "versionLabel": "v1 (pondicherry_sym56_)",
+    "policyHash": "1fa7ec4f9156a2afd52d85494e336fe2288d25012f12c964aba3ad64499ac67a",
+    "params": {
+      "marginBonusM": 0,
+      "reviewCadence": 1,
+      "speedBonusMps": 0
+    },
+    "guardRules": [
+      {
+        "predicate": "tight_clearance",
+        "action": "route:guarded_arc"
+      },
+      {
+        "predicate": "noisy_scan",
+        "action": "stat_trav:0.40"
+      },
+      {
+        "predicate": "recovery_mode",
+        "action": "arc_margin:0.38"
+      },
+      {
+        "predicate": "open_corridor",
+        "action": "cruise_speed:1.40"
+      },
+      {
+        "predicate": "tight_clearance",
+        "action": "extended_survey:on"
+      }
+    ],
+    "dev": {
+      "routes": 10,
+      "steps": 1319,
+      "successRate": 0.6,
+      "meanSpl": 0.5806,
+      "collisions": 4,
+      "contactEvents": 4,
+      "meanSimTimeSec": 13.19
+    },
+    "protection": {
+      "routes": 4,
+      "steps": 404,
+      "successRate": 0,
+      "meanSpl": 0,
+      "collisions": 3,
+      "contactEvents": 3,
+      "meanSimTimeSec": 10.1
+    },
+    "confirm": {
+      "routes": 6,
+      "steps": 1084,
+      "successRate": 0.6667,
+      "meanSpl": 0.6469,
+      "collisions": 1,
+      "contactEvents": 1,
+      "meanSimTimeSec": 18.067
+    }
+  },
+  "deltas": {
+    "devDeltaSr": 0,
+    "devDeltaSpl": 0.0009,
+    "devDeltaTimeSec": -0.25,
+    "protDeltaSr": 0,
+    "protDeltaSpl": 0,
+    "protDeltaTimeSec": 0,
+    "confirmDeltaSr": 0,
+    "confirmDeltaSpl": -0.0003,
+    "confirmDeltaTimeSec": 0.017,
+    "confirmDeltaCollisions": 0,
+    "confirmDeltaContacts": 0
+  },
+  "stats": {
+    "promotedCount": 1,
+    "rejectedCount": 3,
+    "cegisRepairs": 0
+  },
+  "generations": [
+    {
+      "generation": 1,
+      "proposalType": "symbolic_rule",
+      "candidateLabel": "Rule: tight_clearance → extended_survey:on",
+      "policyHash": "1fa7ec4f9156a2afd52d85494e336fe2288d25012f12c964aba3ad64499ac67a",
+      "actionDiffCount": 911,
+      "dev": {
+        "routes": 10,
+        "steps": 1319,
+        "successRate": 0.6,
+        "meanSpl": 0.5806,
+        "collisions": 4,
+        "contactEvents": 4,
+        "meanSimTimeSec": 13.19
+      },
+      "protection": {
+        "routes": 4,
+        "steps": 404,
+        "successRate": 0,
+        "meanSpl": 0,
+        "collisions": 3,
+        "contactEvents": 3,
+        "meanSimTimeSec": 10.1
+      },
+      "devDeltaSr": 0,
+      "protDeltaSr": 0,
+      "devDeltaSpl": 0.0009,
+      "protDeltaSpl": 0,
+      "devDeltaTimeSec": -0.25,
+      "protDeltaTimeSec": 0,
+      "status": "PROMOTED",
+      "reason": "双集零退化门通过 (actionDiff=911, Dev ΔSR=0.0%, ΔSPL=+0.0009, Δt=-0.25s)"
+    },
+    {
+      "generation": 2,
+      "proposalType": "cegis_repair",
+      "candidateLabel": "Balanced+0.05m/+0.12mps",
+      "policyHash": "dececb52fcd7760da87c9356ccae36c83a134d65237141dbabaecd0606af7478",
+      "actionDiffCount": 1533,
+      "dev": {
+        "routes": 10,
+        "steps": 1322,
+        "successRate": 0.6,
+        "meanSpl": 0.5809,
+        "collisions": 4,
+        "contactEvents": 4,
+        "meanSimTimeSec": 13.22
+      },
+      "protection": {
+        "routes": 4,
+        "steps": 221,
+        "successRate": 0.25,
+        "meanSpl": 0.2183,
+        "collisions": 3,
+        "contactEvents": 3,
+        "meanSimTimeSec": 5.525
+      },
+      "devDeltaSr": 0,
+      "protDeltaSr": 0.25,
+      "devDeltaSpl": 0.0003,
+      "protDeltaSpl": 0.2183,
+      "devDeltaTimeSec": 0.03,
+      "protDeltaTimeSec": -4.575,
+      "status": "REJECTED",
+      "reason": "Dev 集无净收益 (ΔSPL=0.0003, Δt=0.03s)"
+    },
+    {
+      "generation": 3,
+      "proposalType": "symbolic_rule",
+      "candidateLabel": "Rule: contact_loss_seen → stat_trav:0.55",
+      "policyHash": "905262591cf73927267f6534f712bd9b000d1c70c503935d4397d25e0f51b792",
+      "actionDiffCount": 0,
+      "dev": {
+        "routes": 10,
+        "steps": 1319,
+        "successRate": 0.6,
+        "meanSpl": 0.5806,
+        "collisions": 4,
+        "contactEvents": 4,
+        "meanSimTimeSec": 13.19
+      },
+      "protection": {
+        "routes": 4,
+        "steps": 404,
+        "successRate": 0,
+        "meanSpl": 0,
+        "collisions": 3,
+        "contactEvents": 3,
+        "meanSimTimeSec": 10.1
+      },
+      "devDeltaSr": 0,
+      "protDeltaSr": 0,
+      "devDeltaSpl": 0,
+      "protDeltaSpl": 0,
+      "devDeltaTimeSec": 0,
+      "protDeltaTimeSec": 0,
+      "status": "REJECTED",
+      "reason": "候选策略未触发任何动作差异 (actionDiff=0)，拒绝无效应晋升"
+    },
+    {
+      "generation": 4,
+      "proposalType": "symbolic_rule",
+      "candidateLabel": "Rule: recent_blocks → arc_margin:0.38",
+      "policyHash": "f14bc6a82cb864f10aea0b66806fa3a5519c9eec6e58c5a1596235aa8784d297",
+      "actionDiffCount": 0,
+      "dev": {
+        "routes": 10,
+        "steps": 1319,
+        "successRate": 0.6,
+        "meanSpl": 0.5806,
+        "collisions": 4,
+        "contactEvents": 4,
+        "meanSimTimeSec": 13.19
+      },
+      "protection": {
+        "routes": 4,
+        "steps": 404,
+        "successRate": 0,
+        "meanSpl": 0,
+        "collisions": 3,
+        "contactEvents": 3,
+        "meanSimTimeSec": 10.1
+      },
+      "devDeltaSr": 0,
+      "protDeltaSr": 0,
+      "devDeltaSpl": 0,
+      "protDeltaSpl": 0,
+      "devDeltaTimeSec": 0,
+      "protDeltaTimeSec": 0,
+      "status": "REJECTED",
+      "reason": "候选策略未触发任何动作差异 (actionDiff=0)，拒绝无效应晋升"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>NRMP 代码生成对照</title><style>body{background:#0d1720;color:#e3eef7;font:17px/1.7 system-ui;margin:32px auto;max-width:1250px;padding:0 20px}a{color:#8bd7ff}h1{font-size:28px}table{width:100%;border-collapse:collapse;background:#152635}th,td{padding:14px;border-bottom:1px solid #345;text-align:left}aside{background:#193631;padding:18px;border-radius:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.8 system-ui;background:#152635;padding:22px}summary{cursor:pointer;padding:15px}</style><a href="/tron1b/index.html">返回决策视频框</a><h1>NRMP 专用代码生成 · Ashara 实测</h1><aside>本轮不替换 Harness 后端。输出门槛 1e-6、每轮收益至少 5%、P95 不退化均保持。机器人运动指令 0；未启用 DevSpace。</aside><p>每候选 4 轮 × 40 组配对，Ashara CPU 单线程，完整规划耗时；属于离线合成输入对照。基线为当前 FastNRMPBackend。</p><table><thead><tr><th>候选</th><th>P50 / ms</th><th>P95 / ms</th><th>最大输出差</th><th>精度门槛</th><th>采用</th></tr></thead><tbody><tr><td>CVXPYgen + 原 ECOS</td><td>23.36 → 23.51</td><td>50.35 → 47.94</td><td>3.90e-18</td><td>通过</td><td>不采用</td></tr><tr><td>CVXPYgen + ECOS 批量接口</td><td>23.30 → 23.75</td><td>47.70 → 47.94</td><td>3.90e-18</td><td>通过</td><td>不采用</td></tr><tr><td>QOCOGEN · O3 语句分块</td><td>23.38 → 65.42</td><td>46.93 → 134.80</td><td>5.07e-06</td><td>未通过</td><td>不采用</td></tr></tbody></table><p>QOCOGEN 语句分块前后 10 组 FP64 输出完全一致；原问题矩阵、锥维度及错误保护核查通过。完整规划输出一致性与性能门槛均未通过。</p><p>实时传感器当前未连接，本页没有实时视频或机器人执行证据。</p><details><summary>完整实验记录与复现说明</summary><pre># CVXPYgen / QOCOGEN：Ashara 实测与采用决定
+
+2026-10-28。**两条新方案均不采用，Harness 保留现有 FastNRMPBackend。** 本轮没有放宽约束、输出精度或收益门槛，没有连接机器人、发送运动指令或启用 DevSpace。
+
+## 完整规划对照
+
+每个候选与当前已优化后端做 4 轮 × 40 个固定输入的配对比较，轮次交替运行顺序。使用相同原模型、配置、合成状态与变化点云，保留实际 PAN/NRMP 迭代次数。计时包含参数装配、求解和输出还原，不含 planner 构建；计时期间没有并发编译。这里是离线规划，未完成真机导航闭环。
+
+| 候选 | 同批基线 P50 / P95 ms | 候选 P50 / P95 ms | 最大完整输出差 | 结论 |
+|---|---:|---:|---:|---|
+| CVXPYgen + 原 ECOS 2.0.10 | 23.358 / 50.353 | 23.514 / 47.935 | 3.90e-18 | 精度通过，收益失败 |
+| 同上，批量参数接口 | 23.303 / 47.697 | 23.752 / 47.936 | 3.90e-18 | 精度通过，收益失败 |
+| QOCOGEN，O3 语句分块构建 | 23.382 / 46.927 | 65.417 / 134.804 | 5.07e-6 | 精度、收益均失败 |
+
+四轮基线/候选加速比：ECOS 为 **1.032 / 0.984 / 0.978 / 0.989**；批量接口为 **1.007 / 0.975 / 0.976 / 0.967**；QOCOGEN 为 **0.362 / 0.354 / 0.351 / 0.356**。原门槛保持为每轮至少 1.05 倍、总体 P95 不退化，完整输出最大绝对差不超过 **1e-6**，停车/到达标志和 NRMP 调用次数一致。三种候选的标志和调用次数均一致。
+
+分段计时中，QOCOGEN 的生成库调用 P50 为 53.256 ms，同批基线求解路径为 12.061 ms；仅缩短 Python 参数封装不能消除这一差距。不同后端的分段计时范围略有差异，采用判断只使用完整规划时间，不把分段差值当作精确归因。
+
+## 约束与数值证据
+
+- 10 组实际捕获的 NRMP 参数，在 ECOS 生成库中读回 c/A/G/b/h、目标常数 d 与 SOC 维度，全部与原运行环境的规范化问题一致。
+- QOCOGEN 10 组读回 P/c/A/G/b/h/d 与 SOC 维度，也全部一致；生成时的 1e-16 结构占位值在完整参数更新后恢复为真实零值。
+- QOCOGEN 与 ECOS 内部表示不同：前者保留二次目标，n=278、109 个等式、344 个非负约束及 SOC [102]；后者 n=205、33 个等式、344 个非负约束及 SOC [35,12,35,102]。各自规范化数据分别核对，并回到原始 NeuPAN 变量和约束检查。
+- QOCOGEN 的 10 组原问题最大约束残差 **2.98023224e-8**，与原 ECOS 一致；原目标值最大绝对差 **1.37106042e-8**。但变量输出最大差 **5.33461571e-6** 超过既有门槛，不能采用。较小约束残差不等于与基线输出一致。
+- 未改写 QOCOGEN（O0）与分块 O3 在 10 组输入上的 **FP64 和 FP32 输出差均为 0**，使用独立进程加载，避免生成器的同名 pybind 类型注册冲突。
+- QOCOGEN 默认容差先由 1e-7 收紧至 1e-8。另在未改写生成库上收紧到 1e-10，输出最大差仍为 **7.68899918e-6**；没有通过调松精度获得收益。普通 QOCO 库的额外诊断单独留存，未当作 QOCOGEN 结果。
+- ECOS 普通/批量接口、QOCOGEN 未改写/分块版本均验证了双实例 A→B→A、失败状态拒绝、非有限/类型/配置变化拒绝和真实 C 求解迭代超限后恢复。QOCOGEN 仅接受 status=1，未接受 inaccurate 状态。
+
+## 构建与实现边界
+
+运行环境保持原 Python 3.10、CVXPY 1.6.5、NumPy 1.26.4、SciPy 1.13.0、Torch 2.5.1+cpu、ecos Python 2.0.14 / native 2.0.10。所有正式计时均在 Ashara **CPU 单线程**运行；这不是 GPU 加速结果。
+
+CVXPYgen 0.6.8 与 QOCOGEN 0.1.9 安装在独立实验目录；CVXPY 1.7.4 只用于构建。生成器原附 ECOS 2.0.8 已在独立副本中替换为官方 v2.0.10 源码，与基线原生版本对齐。生成器的 mpqp 导入改为显式 QP 分支内延迟导入，未安装 Julia，SOCP 求解代码未改变。构建使用现有 SciPy 1.13.0，低于生成器声明的 1.13.1 下限，因此不能声称该隔离构建环境完全满足其依赖声明；实际构建和上述运行验收均有回执。
+
+QOCOGEN 展开生成约 17 MB 的 cone.c 和 12 MB 的 ldl.c。原 O3/O2/O1 构建长时间未完成，保存日志后停止，没有将它们记为性能结果。未改写 O0 构建用时约 **316 s**，用于数值参照，不用来推断优化版本性能。
+
+为取得可运行的优化构建，将 compute_WtW 的 5597 条完整语句分为 133 组、ldl 的 18120 个完整顶层语句分为 89 组，仅增加 noinline 函数边界；不拆表达式、不拆 if/else、不重排执行顺序。重组函数体 SHA256 与原文相同，清单留存。该 O3 构建约 **615 s**（另有语句处理时间），未启用 fast-math 或 LTO。最终表格中的 QOCOGEN 是这个明确标注的版本，不能冒称未改写 O3 已完成测试。
+
+所有候选使用 FP32 原始参数、FP64 求解，每次更新当前参数；生成库具有模块全局工作区，由模块级锁串行访问。固定配置哈希和变量/参数布局校验保留。源码与生成库均位于独立目录，现有 Harness 后端源码哈希与上轮采用清单一致。
+
+## 接入与界面
+
+不替换 Harness provider，不注册新运动工具。现有 FastNRMPBackend 保持；实装外参、完整碰撞轮廓、实时输入及底盘零速保持等真机条件没有因本轮离线求解实验而解除。
+
+本地 http://127.0.0.1:8765/ 和 navigation_prep.html 已增加定时读取的对照结果面板。此次恢复的是**离线报告服务**，实时传感器未连接；页面中旧机器人诊断属于历史记录。最终页面使用独立无头 Chrome 渲染检查，未声称验证了当前应用浏览器标签页的实际刷新状态。
+
+## 复核材料
+
+- `receipts/ecos_verified/`、`receipts/ecos_flat_verified/`、`receipts/qocogen_chunked_verified/`：逐次计时、完整输出、门槛计算。
+- `receipts/pilot_*.json`、`canonical_*.json`、`guards_*.json`：数值、约束及错误保护记录。
+- `receipts/qocogen_build_equivalence.json`、`native_*.npz`、`chunking_manifest.json`：独立进程数值对照与语句保序哈希。
+- `receipts/qoco_validation_receipts.json`：实际执行回执，保留第一次双库同进程导入失败及修复后的独立进程执行。
+- `receipts/evidence_manifest.json`：包版本、CPU、编译 flags、源码/二进制/结果哈希和未变的现有后端哈希。
+- `evidence.zip`：全部上述材料及生成源码、二进制和许可证；`audit.md`：独立只读审查。
+
+远端复现目录 `/home/ashara/research/harness_codegen_20261028`，解释器 `/home/ashara/research/neupan-venv/bin/python`。运行时 PYTHONPATH 为 `/home/ashara/research/harness_optimization_20261027/deps`。重跑 `benchmark_codegen.py ecos NEW_OUTPUT` 或 `benchmark_codegen.py qocogen_chunked NEW_OUTPUT`，输出目录必须不存在。不要把两个版本的生成库放在同一个进程加载。
+</pre></details></html>

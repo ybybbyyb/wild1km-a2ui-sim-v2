@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>HarnessVLN 实时感知与决策台</title>
+  <style>
+    :root{font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;color:#e7edf5;background:#0b1016;font-synthesis:none;text-rendering:optimizeLegibility;--panel:#111923;--panel2:#0d151e;--line:#22303d;--muted:#92a0af;--accent:#70d6c2;--warn:#f1ba64;--bad:#ff7979}
+    *{box-sizing:border-box}
+    body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 50% -35%,#1b2b36 0,transparent 58%),#0b1016}
+    button,input,select,textarea{font:inherit;color:inherit}
+    a{color:#81cef7;text-decoration:none}
+    a:hover{text-decoration:underline}
+    .app{max-width:1600px;margin:auto;padding:16px 22px 26px}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-mark{width:34px;height:34px;border:1px solid #31534f;border-radius:9px;display:grid;place-items:center;color:var(--accent);font-weight:750;font-size:12px;background:#122321}
+    .eyebrow{font-size:10px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+    .title{font-size:17px;font-weight:650;margin-top:2px}
+    .nav-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .nav-pill{padding:5px 10px;border:1px solid var(--line);background:#101822;border-radius:7px;font-size:11px;color:#b8c7d6;white-space:nowrap}
+    .nav-pill:hover{border-color:#3d5c69;color:#e7edf5;text-decoration:none}
+    .connection{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#111923;padding:6px 10px;border-radius:8px;font-size:11px;color:#bdc8d3}
+    .led{width:8px;height:8px;border-radius:50%;background:#566372}
+    .connection.ok .led{background:var(--accent);box-shadow:0 0 10px #70d6c277}
+    .connection.stale .led{background:var(--warn)}
+    .connection.down .led{background:var(--bad)}
+    .source-select{font-size:11px;color:#cfe3df;background:#0f1a20;border:1px solid #2c4550;border-radius:6px;padding:3px 6px;max-width:190px}
+    .source-select:focus{outline:1px solid var(--accent)}
+
+    #supervisedStrip{margin-bottom:10px;padding:7px 12px;background:#111923;border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+    .mission-bar{display:flex;align-items:center;gap:10px;padding:9px 13px;margin-bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+    .mission-bar label.mission-label{font-size:12px;font-weight:600;color:#d7e3ec;white-space:nowrap}
+    .mission-input{flex:1;min-width:220px;padding:6px 10px;background:#0c141d;color:#e4f1f7;border:1px solid #344b59;border-radius:7px;font-size:12px;resize:none;height:32px;line-height:18px}
+    .mission-input:focus{outline:1px solid var(--accent)}
+    .mission-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .mission-meta{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);margin-left:auto;flex-wrap:wrap}
+
+    .layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(420px,.92fr);gap:14px}
+    .layout.single{grid-template-columns:minmax(0,1fr)}
+    .stack{display:grid;gap:14px;align-content:start;min-width:0}
+    .panel{background:color-mix(in srgb,var(--panel) 95%,transparent);border:1px solid var(--line);border-radius:11px;overflow:hidden;min-width:0}
+    .panel-head{height:46px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}
+    .panel-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:620}
+    .sensor-icon{width:22px;height:22px;display:grid;place-items:center;color:#99b8b6;border:1px solid #31434a;border-radius:6px;font-size:10px}
+    .subtle{font-size:11px;color:var(--muted);font-weight:450}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;background:#18232c;color:#aebbc8;font-size:10px;white-space:nowrap}
+    .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:#657381}
+    .pill.live{color:#a8e3d8;background:#102822}
+    .pill.live::before{background:var(--accent)}
+    .pill.expired{color:#ffc1a5;background:#2a1b1a}
+    .pill.expired::before{background:var(--bad)}
+
+    .rgb-wrap{position:relative;height:clamp(280px,38vh,410px);background:#080d12;display:grid;place-items:center;overflow:hidden}
+    .rgb-wrap img{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .rgb-wrap.has-frame img{display:block}
+    .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted);background:linear-gradient(145deg,#0c131a,#080d12)}
+    .rgb-wrap.has-frame .empty{display:none}
+    .empty-glyph{width:46px;height:34px;border:1px solid #3a4854;border-radius:8px;position:relative;margin-bottom:10px}
+    .empty-glyph::before{content:"";position:absolute;left:7px;right:7px;top:7px;height:14px;border:1px solid #36424e;border-radius:3px}
+    .empty-glyph::after{content:"";position:absolute;width:6px;height:6px;right:10px;top:11px;background:#5c7276;border-radius:50%}
+    .empty strong{color:#d0dae2;font-size:12px;font-weight:580;margin-bottom:4px}
+    .empty span{font-size:11px;color:var(--muted)}
+    .expired-banner{display:none;position:absolute;left:10px;top:10px;padding:5px 8px;background:#3a1e1a;color:#ffc2a9;border:1px solid #744039;border-radius:6px;font-size:10px}
+    .rgb-wrap.expired .expired-banner{display:block}
+
+    .cloud-area{position:relative;height:clamp(280px,38vh,410px);background:#080e14}
+    .cloud-area canvas{display:block;width:100%;height:100%;touch-action:none}
+    .cloud-empty{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;background:#0b131bd9;color:var(--muted);backdrop-filter:blur(2px);pointer-events:none}
+    .cloud-empty[hidden]{display:none}
+    .cloud-empty strong{font-size:12px;color:#d0dae2;font-weight:580;margin-bottom:4px}
+    .cloud-empty span{font-size:11px}
+    .cloud-hud{position:absolute;left:10px;bottom:10px;font-size:10px;color:#8392a0;background:#0a1119dd;border:1px solid #263542;border-radius:6px;padding:5px 8px;pointer-events:none}
+    .cloud-controls{display:flex;align-items:center;gap:6px}
+    .control-btn{height:27px;padding:0 9px;border:1px solid #2b3946;background:#141e28;border-radius:6px;font-size:11px;color:#b6c2cf;cursor:pointer;white-space:nowrap}
+    .control-btn:hover{border-color:#4d6f6a;color:#d7f2ed}
+    .auto-toggle{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);white-space:nowrap;cursor:pointer}
+    .auto-toggle input{accent-color:var(--accent)}
+
+    .panel-foot{padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);flex-wrap:wrap}
+    .foot-values{display:flex;gap:14px;flex-wrap:wrap}
+    .foot-values b{font-weight:550;color:#c8d2dc}
+
+    .llm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
+    .llm-grid.cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .llm-grid>div{background:#0f1721;padding:8px 11px;min-width:0}
+    .llm-grid span{display:block;font-size:10px;color:var(--muted);margin-bottom:3px}
+    .llm-grid b{display:block;font-size:12px;font-weight:560;color:#d7e3ec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .llm-raw{background:#0f1721;padding:8px 12px;border-top:1px solid var(--line);font-size:11px}
+    .llm-raw span{display:block;font-size:10px;color:var(--muted);margin-bottom:3px}
+    .llm-raw b{display:block;font-size:11px;font-weight:450;color:#a8e3d8;word-break:break-all;line-height:1.45}
+    #harnessReasons{font-size:11px;line-height:1.5;color:#f1ba64}
+    #harnessTools{font-size:11px;line-height:1.5;max-height:120px;overflow:auto}
+    .tool-row{display:flex;justify-content:space-between;border-bottom:1px solid #1b2632;padding:2px 0;gap:8px}
+
+    #bodyCameraWrap{height:200px;display:none}
+    #bodyCameraWrap.active{display:grid}
+
+    .gnss-panel[hidden]{display:none}
+    .gnss-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line)}
+    .gnss-grid>div,.gnss-raw>div{background:#0f1721;padding:10px 12px;min-width:0}
+    .gnss-grid span,.gnss-raw span{display:block;font-size:10px;color:var(--muted);margin-bottom:4px}
+    .gnss-grid b,.gnss-raw b{display:block;font-size:13px;font-weight:560;color:#d7e3ec;word-break:break-all}
+    .gnss-raw{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
+
+    .metric-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin-top:12px;border:1px solid var(--line);background:#101720;border-radius:10px;overflow:hidden}
+    .metric{padding:9px 12px;min-width:0;border-right:1px solid var(--line)}
+    .metric:last-child{border:0}
+    .metric-label{font-size:10px;color:var(--muted);margin-bottom:4px}
+    .metric-value{font-variant-numeric:tabular-nums;font-size:13px;font-weight:570;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .metric-value small{font-size:10px;color:var(--muted);font-weight:450}
+    .metric.expired .metric-value{color:var(--warn)}
+
+    details.sub-collapse{border-top:1px solid var(--line);background:#0c131b;color:#b5c0ca}
+    details.sub-collapse>summary{cursor:pointer;padding:7px 12px;font-size:11px;color:#9eb0c2;user-select:none}
+    details.archive-drawer{margin-top:12px;border:1px solid var(--line);background:#0e151d;border-radius:10px;color:#b5c0ca}
+    details.archive-drawer>summary{cursor:pointer;padding:10px 14px;font-size:12px;font-weight:550;color:#c5d1dc;user-select:none}
+    .archive-grid{padding:0 14px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px}
+    .archive-card{padding:10px 12px;background:#0b1118;border:1px solid var(--line);border-radius:8px;font-size:11px;line-height:1.5;color:#9eb0c2}
+    .archive-card strong{display:block;color:#d7e3ec;font-size:12px;margin-bottom:4px}
+    .detail-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:10px;color:var(--muted);margin-top:6px}
+    .detail-body b{display:block;color:#cbd4dc;font-weight:520;margin-top:2px}
+    .error{margin-top:10px;padding:8px 12px;border:1px solid #4a3130;background:#201716;color:#ffc0ad;border-radius:8px;font-size:11px;display:none}
+    .error.show{display:block}
+
+    @media(max-width:1050px){
+      .layout{grid-template-columns:1fr}
+      .llm-grid.cols-6{grid-template-columns:repeat(3,minmax(0,1fr))}
+      .metric-strip{grid-template-columns:repeat(3,1fr)}
+      .metric:nth-child(3){border-right:0}
+      .metric:nth-child(-n+3){border-bottom:1px solid var(--line)}
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">3D</div>
+        <div>
+          <div class="eyebrow">TRON1A · LIVE TELEMETRY</div>
+          <div class="title">HarnessVLN 实时感知与决策台</div>
+        </div>
+      </div>
+      <nav class="nav-pills" aria-label="快捷页面">
+        <a class="nav-pill" href="http://127.0.0.1:8768/" target="_blank" rel="noopener">原地模式 (8768)</a>
+        <a class="nav-pill" href="/tron1b/backend_comparison.html">三后端对照</a>
+        <a class="nav-pill" href="/tron1b/navigation_prep.html">轨迹预备</a>
+        <a class="nav-pill" href="/tron1b/depth_range.html">RGB-D 测距</a>
+        <a class="nav-pill" href="/tron1b/navdp_preview.html">NavDP 预览</a>
+        <a class="nav-pill" href="/tron1b/motion_phases.html">分阶段判定</a>
+        <a class="nav-pill" href="/tron1b/environment_report.html">环境核查</a>
+      </nav>
+      <div id="connection" class="connection down" role="status" aria-live="polite">
+        <span class="led"></span>
+        <span id="connectionText">正在连接…</span>
+        <span class="subtle">·</span>
+        <span id="sourceText">等待数据源</span>
+        <select id="sourceSelect" class="source-select" aria-label="选择 TRON 平台" title="切换数据源"></select>
+      </div>
+    </header>
+
+    <div id="supervisedStrip"></div>
+
+    <section class="mission-bar" aria-label="机器人目标">
+      <label class="mission-label" for="missionText">导航目标</label>
+      <textarea id="missionText" class="mission-input" maxlength="500" rows="1" placeholder="描述目标、避让方向和停止条件…"></textarea>
+      <div class="mission-actions">
+        <button id="missionSave" class="control-btn" type="button">保存目标</button>
+        <button id="missionAnalyze" class="control-btn" type="button">分析目标</button>
+        <button id="llmRun" class="control-btn" type="button" hidden>分析</button>
+        <label class="auto-toggle"><input type="checkbox" id="llmAuto"> 自动 5s</label>
+      </div>
+      <div class="mission-meta">
+        <span id="missionStatus" role="status">读取目标…</span>
+        <span class="subtle">·</span>
+        <span id="missionFeedback">等待分析</span>
+      </div>
+    </section>
+
+    <section class="layout" id="cameraLayout" aria-label="实时传感器视图">
+      <div class="stack">
+        <article class="panel" id="rgbPanel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="sensor-icon">RGB</span><span>前视彩色相机</span><span class="subtle" id="analysisFreshness">实时画面</span></div>
+            <div class="cloud-controls">
+              <a href="/tron1b/depth_range.html" style="font-size:11px">对齐深度测距</a>
+              <span id="rgbPill" class="pill">等待图像</span>
+            </div>
+          </div>
+          <div id="rgbWrap" class="rgb-wrap">
+            <img id="rgbImage" alt="机器人彩色相机实时画面">
+            <div class="empty">
+              <div class="empty-glyph"></div>
+              <strong id="rgbEmptyTitle">等待相机画面</strong>
+              <span id="rgbEmptyText">连接成功后自动显示实时图像帧</span>
+            </div>
+            <div id="rgbExpired" class="expired-banner">画面已过期 · 等待新帧</div>
+          </div>
+          <div class="panel-foot">
+            <div class="foot-values"><span>帧序号 <b id="rgbSequence">—</b></span><span>分辨率 <b id="rgbResolution">—</b></span></div>
+            <span id="rgbReceived">接收 —</span>
+          </div>
+        </article>
+
+        <article class="panel" id="llmPanel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="sensor-icon">LLM</span><span>候选决策</span><span class="subtle" id="llmModelLabel">ds4.1f</span></div>
+            <div class="cloud-controls">
+              <span id="llmNote" class="subtle">等待分析</span>
+              <span id="llmPill" class="pill">尚未请求</span>
+            </div>
+          </div>
+          <div class="llm-grid cols-6">
+            <div><span>候选动作</span><b id="llmTool">—</b></div>
+            <div><span>参数</span><b id="llmArgs">—</b></div>
+            <div><span>转码</span><b id="llmTranscode">—</b></div>
+            <div><span>云端耗时</span><b id="llmCloud">—</b></div>
+            <div><span>回环合计</span><b id="llmLoop">—</b></div>
+            <div><span>所用帧</span><b id="llmFrame">—</b></div>
+          </div>
+          <details class="sub-collapse">
+            <summary>模型原始输出与请求信息 (<span id="llmTime">—</span> · <span id="llmImageInfo">—</span>)</summary>
+            <div class="llm-raw"><b id="llmRaw">—</b></div>
+          </details>
+        </article>
+
+        <article class="panel" id="bodyCameraPanel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="sensor-icon">C0</span><span>机身本体相机 · camera0</span></div>
+            <div class="cloud-controls">
+              <span id="bodyCameraState" class="subtle">检测中…</span>
+              <span class="pill" id="bodyCameraBadge">连接中</span>
+            </div>
+          </div>
+          <div id="bodyCameraWrap" class="rgb-wrap">
+            <img id="bodyCameraImage" alt="机身本体相机实时画面" style="display:block">
+          </div>
+        </article>
+      </div>
+
+      <div class="stack">
+        <article class="panel" id="cloudPanel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="sensor-icon">XYZ</span><span>三维深度点云</span><span class="subtle">WebGL</span></div>
+            <div class="cloud-controls">
+              <span id="cloudPill" class="pill">等待点云</span>
+              <button id="resetView" class="control-btn" type="button" title="恢复默认视角">重置视角</button>
+            </div>
+          </div>
+          <div class="cloud-area">
+            <canvas id="cloudCanvas" aria-label="可旋转和缩放的实时三维点云"></canvas>
+            <div id="cloudEmpty" class="cloud-empty">
+              <strong id="cloudEmptyTitle">等待点云数据</strong>
+              <span id="cloudEmptyText">PointCloud2 到达后可左键旋转、滚轮缩放</span>
+            </div>
+            <div class="cloud-hud">左键旋转 · 滚轮缩放 · 双击重置</div>
+          </div>
+          <div class="panel-foot">
+            <div class="foot-values"><span>点数 <b id="pointCountFoot">—</b></span><span>坐标系 <b id="frameFoot">—</b></span></div>
+            <span id="cloudReceived">接收 —</span>
+          </div>
+        </article>
+
+        <article class="panel" id="harnessPanel">
+          <div class="panel-head">
+            <div class="panel-title"><span class="sensor-icon">H</span><span>Jetson · Harness 状态</span></div>
+            <div class="cloud-controls">
+              <span id="harnessTime" class="subtle">等待结果</span>
+              <span class="pill" id="harnessPill">等待本轮结果</span>
+            </div>
+          </div>
+          <div class="llm-grid" id="sensorReadiness">
+            <div><span>分发结果</span><b id="harnessResult">—</b></div>
+            <div><span>轮次 / 输入帧</span><b id="harnessCycle">—</b></div>
+            <div><span>对齐深度</span><b id="depthLive">等待</b></div>
+            <div><span>LIO 源龄</span><b id="odomLive">等待</b></div>
+            <div><span>里程计坐标系</span><b id="odomFrame">等待</b></div>
+            <div><span>记忆节点</span><b id="harnessMemory">—</b></div>
+          </div>
+          <div class="llm-raw">
+            <span>深度网格查询 (m) &amp; 里程计位姿</span>
+            <b id="depthQueries">等待</b>
+            <b id="odomPose" style="margin-top:3px;color:#b8c7d6">等待</b>
+          </div>
+          <div class="llm-raw">
+            <span>当前拦截条件</span>
+            <div id="harnessReasons">等待检查</div>
+          </div>
+          <details class="sub-collapse">
+            <summary>本轮工具调用与原始返回</summary>
+            <div class="llm-raw"><span>工具调用明细</span><div id="harnessTools">—</div></div>
+            <pre id="harnessRaw" style="margin:0;padding:8px 12px;white-space:pre-wrap;word-break:break-all;font-size:10px;max-height:200px;overflow:auto;background:#080d12;color:#9eb0c2">—</pre>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel gnss-panel" id="gnssPanel" hidden>
+      <div class="panel-head"><div class="panel-title"><span class="sensor-icon">GPS</span><span>GNSS / INS 组合导航</span></div><span id="gnssPill" class="pill">等待数据</span></div>
+      <div class="gnss-grid">
+        <div><span>定位状态</span><b id="gnssFixState">—</b></div>
+        <div><span>纬度</span><b id="gnssLat">—</b></div>
+        <div><span>经度</span><b id="gnssLon">—</b></div>
+        <div><span>高度</span><b id="gnssAlt">—</b></div>
+        <div><span>卫星数</span><b id="gnssSats">—</b></div>
+        <div><span>速度 / 航向</span><b id="gnssVel">—</b></div>
+        <div><span>INS 状态</span><b id="gnssIns">—</b></div>
+        <div><span>串口 / 波特率</span><b id="gnssPort">—</b></div>
+      </div>
+      <div class="gnss-raw"><div><span>语句计数</span><b id="gnssCounts">—</b></div><div><span>原始行</span><b id="gnssRaw">—</b></div></div>
+      <div class="panel-foot"><div class="foot-values"><span>序号 <b id="gnssSeq">—</b></span><span>接收 <b id="gnssReceived">—</b></span></div><span id="gnssNote">串口只读</span></div>
+    </section>
+
+    <section class="metric-strip" aria-label="传感器指标">
+      <div class="metric" id="metricFrame"><div class="metric-label">图像帧时间</div><div class="metric-value" id="rgbTimestamp">—</div></div>
+      <div class="metric" id="metricRgbFreq"><div class="metric-label">图像频率</div><div class="metric-value" id="rgbFps">— <small>Hz</small></div></div>
+      <div class="metric" id="metricPointFrame"><div class="metric-label">点云帧时间</div><div class="metric-value" id="pointTimestamp">—</div></div>
+      <div class="metric" id="metricPointFreq"><div class="metric-label">点云频率</div><div class="metric-value" id="pointFps">— <small>Hz</small></div></div>
+      <div class="metric" id="metricCount"><div class="metric-label">点数</div><div class="metric-value" id="pointCount">—</div></div>
+      <div class="metric" id="metricCoords"><div class="metric-label">坐标系 / 单位</div><div class="metric-value" id="frameUnits">—</div></div>
+    </section>
+
+    <details class="archive-drawer">
+      <summary>更多详情：连接元数据 · 传感器与外参历史核查 · 离线实验报告</summary>
+      <div class="archive-grid">
+        <div class="archive-card">
+          <strong>传感器与连接元数据</strong>
+          <div class="detail-body">
+            <div>数据源<b id="detailSource">未连接</b></div>
+            <div>传输方式<b id="detailTransport">—</b></div>
+            <div>最近检查<b id="detailCheck">—</b></div>
+            <div>RGB 序号<b id="detailRgbSeq">—</b></div>
+            <div>点云序号<b id="detailCloudSeq">—</b></div>
+            <div>连接错误<b id="detailError">无</b></div>
+          </div>
+        </div>
+        <div class="archive-card" id="clearancePanel">
+          <strong>外参、净空与标定核查摘要</strong>
+          <div id="geometrySummary">正在读取几何审计…</div>
+          <div id="geometryProgress" style="font-size:10px;color:#7f91a3;margin-top:3px"></div>
+          <div id="freshSnapshotStatus" style="margin-top:4px"></div>
+          <div id="autoGeometrySummary" style="margin-top:4px"></div>
+          <div id="autoGeometryResult" hidden></div>
+          <div style="margin-top:6px;display:flex;gap:10px;flex-wrap:wrap">
+            <a href="/tron1b/geometry_acceptance.html">实装几何验收</a>
+            <a href="/tron1b/install_recheck.html">安装复核</a>
+            <a href="/tron1b/auto_geometry_report.html">自动几何报告</a>
+            <a href="/tron1b/static_sync_report.html">同步标定报告</a>
+            <a href="/tron1b/rotation_diagnosis.html">旋转诊断</a>
+          </div>
+          <pre id="geometryRaw" hidden></pre>
+        </div>
+        <div class="archive-card">
+          <strong>硬件核查快照 (MID-360 / GNSS)</strong>
+          <div><span style="color:#d7e3ec" id="mid360Identity">MID-360 读取中…</span> · <span id="mid360AuditTime"></span></div>
+          <div id="mid360Link" style="font-size:10px"></div>
+          <div style="margin-top:4px"><span style="color:#d7e3ec" id="gnssAuditLink">GNSS 读取中…</span> · <span id="gnssAuditDate"></span></div>
+          <div id="gnssAuditFix" style="font-size:10px"></div>
+          <div id="gnssAuditChecks" hidden></div>
+          <div id="passiveBaseline" style="font-size:10px;margin-top:4px"></div>
+        </div>
+      </div>
+      <div id="offlineExperimentsSlot" class="archive-grid"></div>
+    </details>
+
+    <div id="errorBox" class="error" role="alert"></div>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+    const API = '/api';
+    const STALE_MS = 2000;
+    const state = { status:null, source:null, sources:[], kind:'camera', gnss:null, gnssBusy:false, rgbReceivedAt:0, pointReceivedAt:0, rgbTimes:[], pointTimes:[], rgbSeq:null, pointSeq:null, rgbBusy:false, pointBusy:false, gl:null, program:null, buffer:null, count:0, rotation:[0.04,0.1], zoom:1.0, autoZoom:1.0, userZoomed:false, drag:null, lastError:'' };
+    const withSource = path => API + path + (state.source ? (path.includes('?') ? '&' : '?') + 'source=' + encodeURIComponent(state.source) : '');
+    const $ = id => document.getElementById(id);
+    const els = { connection:$('connection'), connectionText:$('connectionText'), sourceText:$('sourceText'), rgbWrap:$('rgbWrap'), rgbImage:$('rgbImage'), rgbPill:$('rgbPill'), cloudPill:$('cloudPill'), cloudEmpty:$('cloudEmpty'), errorBox:$('errorBox') };
+    const fmtTime = value => { if (value == null || !Number.isFinite(Number(value))) return '—'; const d = new Date(Number(value) * 1000); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleTimeString('zh-CN',{hour12:false}); };
+    const fmtReceived = value => value ? new Date(value).toLocaleTimeString('zh-CN',{hour12:false}) : '—';
+    const fmtFreq = times => { const recent=times.filter(t=>Date.now()-t<5000); if(recent.length<2)return null; const span=recent[recent.length-1]-recent[0]; return span>0?((recent.length-1)*1000/span).toFixed(1):null; };
+    const setPill=(el,text,kind='')=>{if(el){el.textContent=text;el.className='pill'+(kind?' '+kind:'')}};
+    async function getJson(path){const response=await fetch(withSource(path),{cache:'no-store',headers:{Accept:'application/json'}}); if(!response.ok)throw new Error(`${path} · HTTP ${response.status}`); return response.json()}
+
+    async function updateStatus(){
+      try {
+        const s=await getJson('/status'); state.status=s; renderPerception(s); $('detailCheck').textContent=fmtReceived(Date.now()); $('detailSource').textContent=s.source||'未知'; $('detailTransport').textContent=s.transport||'—'; $('detailError').textContent=s.error||'无'; els.sourceText.textContent=s.source||'数据源未知';
+        const rgbFresh=s.rgb?.available && state.rgbReceivedAt && Date.now()-state.rgbReceivedAt<STALE_MS;
+        const cloudFresh=s.pointcloud?.available && state.pointReceivedAt && Date.now()-state.pointReceivedAt<STALE_MS;
+        if(!s.connected){els.connection.className='connection down';els.connectionText.textContent='未连接';}
+        else if((s.rgb?.available&&!rgbFresh)||(s.pointcloud?.available&&!cloudFresh)){els.connection.className='connection stale';els.connectionText.textContent='帧已过期';}
+        else {els.connection.className='connection '+(s.connected?'ok':'down');els.connectionText.textContent=s.connected?'已连接':'未连接';}
+        $('detailRgbSeq').textContent=s.rgb?.sequence ?? '—'; $('detailCloudSeq').textContent=s.pointcloud?.sequence ?? '—';
+        if(s.error) showError(s.error); else if(state.lastError) showError('');
+        paintFreshness(s); return s;
+      } catch(e){
+        state.status=null;els.connection.className='connection down';els.connectionText.textContent='未连接';els.sourceText.textContent='等待服务';$('detailSource').textContent='未连接';$('detailCheck').textContent=fmtReceived(Date.now());$('detailError').textContent=e.message;setPill(els.rgbPill,'未连接');setPill(els.cloudPill,'未连接');$('rgbEmptyTitle').textContent='感知服务未连接';$('rgbEmptyText').textContent='等待本机感知服务启动';$('cloudEmptyTitle').textContent='感知服务未连接';$('cloudEmptyText').textContent='等待本机感知服务启动';paintFreshness(null);showError(e.message); return null;
+      }
+    }
+
+    function paintFreshness(s){
+      const rf=!!(s?.rgb?.available&&state.rgbReceivedAt&&Date.now()-state.rgbReceivedAt<STALE_MS), pf=!!(s?.pointcloud?.available&&state.pointReceivedAt&&Date.now()-state.pointReceivedAt<STALE_MS);
+      if(!rf){const old=!!(state.rgbReceivedAt&&Date.now()-state.rgbReceivedAt>=STALE_MS);els.rgbWrap.classList.toggle('expired',old);if(old){setPill(els.rgbPill,'已过期','expired');$('metricFrame').classList.add('expired')}else{setPill(els.rgbPill,s?.connected?'等待图像':'未连接');$('metricFrame').classList.remove('expired')}}else{els.rgbWrap.classList.remove('expired');setPill(els.rgbPill,'实时','live');$('metricFrame').classList.remove('expired')}
+      if(!pf){const old=!!(state.pointReceivedAt&&Date.now()-state.pointReceivedAt>=STALE_MS);if(old){setPill(els.cloudPill,'已过期','expired');$('metricPointFrame').classList.add('expired');$('cloudEmptyTitle').textContent='点云已过期';$('cloudEmptyText').textContent='等待新点云帧恢复'}else{setPill(els.cloudPill,s?.connected?'等待点云':'未连接');$('metricPointFrame').classList.remove('expired');$('cloudEmptyTitle').textContent=s?.connected?'等待点云数据':'感知服务未连接';$('cloudEmptyText').textContent='PointCloud2 到达后可左键旋转、滚轮缩放'}els.cloudEmpty.hidden=false;}
+      else{setPill(els.cloudPill,'实时','live');$('metricPointFrame').classList.remove('expired');els.cloudEmpty.hidden=true}
+    }
+
+    function showError(message){if(!message){els.errorBox.textContent='';els.errorBox.classList.remove('show');state.lastError='';return}state.lastError=message;els.errorBox.textContent='连接提示：'+message;els.errorBox.classList.add('show')}
+
+    async function pollRgb(){if(state.rgbBusy)return;state.rgbBusy=true;try{const r=state.status?.rgb;if(!state.status?.connected||!r?.available)return;const seq=r.sequence;if(seq===state.rgbSeq)return;const response=await fetch(withSource(`/rgb.jpg?seq=${encodeURIComponent(seq??'')}&t=${Date.now()}`),{cache:'no-store'});if(!response.ok)throw new Error(`/rgb.jpg · HTTP ${response.status}`);const blob=await response.blob();const url=URL.createObjectURL(blob);const old=els.rgbImage.dataset.url;els.rgbImage.src=url;els.rgbImage.dataset.url=url;els.rgbImage.onload=()=>{if(old)URL.revokeObjectURL(old)};state.rgbSeq=seq;state.rgbReceivedAt=Date.now();state.rgbTimes.push(state.rgbReceivedAt);state.rgbTimes=state.rgbTimes.slice(-20);$('rgbSequence').textContent=seq??'—';$('rgbResolution').textContent=r.width&&r.height?`${r.width} × ${r.height}`:'—';$('rgbTimestamp').textContent=fmtTime(r.timestamp);$('rgbFps').innerHTML=`${r.fps??fmtFreq(state.rgbTimes)??'—'} <small>Hz</small>`;$('rgbReceived').textContent='接收 '+fmtReceived(state.rgbReceivedAt);els.rgbWrap.classList.add('has-frame');paintFreshness(state.status);}catch(e){if(e.name!=='AbortError')showError(e.message)}finally{state.rgbBusy=false}}
+
+    function initGl(){const canvas=$('cloudCanvas');const gl=canvas.getContext('webgl',{antialias:true,alpha:false});if(!gl){$('cloudEmptyTitle').textContent='不支持 WebGL';return}state.gl=gl;const vs=`attribute vec3 aPosition;uniform mat4 uProjection;uniform mat4 uView;uniform float uPointSize;void main(){gl_Position=uProjection*uView*vec4(aPosition,1.0);gl_PointSize=uPointSize;}`;const fs=`precision mediump float;void main(){vec2 c=gl_PointCoord-vec2(0.5);if(dot(c,c)>0.25)discard;gl_FragColor=vec4(0.40,0.86,0.76,0.92);}`;const compile=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh};const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,vs));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));state.program=program;state.buffer=gl.createBuffer();gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);canvas.addEventListener('pointerdown',e=>{state.drag={x:e.clientX,y:e.clientY,rot:[...state.rotation]};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!state.drag)return;state.rotation[0]=state.drag.rot[0]+(e.clientY-state.drag.y)*0.006;state.rotation[1]=state.drag.rot[1]+(e.clientX-state.drag.x)*0.006;drawCloud()});canvas.addEventListener('pointerup',()=>state.drag=null);canvas.addEventListener('pointercancel',()=>state.drag=null);canvas.addEventListener('wheel',e=>{e.preventDefault();state.userZoomed=true;state.zoom=Math.max(.3,Math.min(18,state.zoom*Math.exp(e.deltaY*0.001)));drawCloud()},{passive:false});canvas.addEventListener('dblclick',resetView);$('resetView').addEventListener('click',resetView);new ResizeObserver(()=>drawCloud()).observe(canvas);drawCloud()}
+    function resetView(){state.rotation=[0.04,0.1];state.zoom=state.autoZoom;state.userZoomed=false;drawCloud()}
+    function matPerspective(fov,aspect,near,far){const f=1/Math.tan(fov/2),nf=1/(near-far);return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(far+near)*nf,-1,0,0,2*far*near*nf,0])}
+    function matView(){const [rx,ry]=state.rotation, d=state.zoom;const eye=[d*Math.sin(ry)*Math.cos(rx),d*Math.sin(rx),-d*Math.cos(ry)*Math.cos(rx)];let z=eye,zn=Math.hypot(...z);z=z.map(v=>v/zn);let x=[-z[2],0,z[0]],xn=Math.hypot(...x)||1;x=x.map(v=>v/xn);let y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-(x[0]*eye[0]+x[1]*eye[1]+x[2]*eye[2]),-(y[0]*eye[0]+y[1]*eye[1]+y[2]*eye[2]),-(z[0]*eye[0]+z[1]*eye[1]+z[2]*eye[2]),1])}
+    function drawCloud(){const gl=state.gl;if(!gl||!state.program)return;const canvas=gl.canvas,w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.027,.047,.067,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!state.count)return;gl.useProgram(state.program);gl.bindBuffer(gl.ARRAY_BUFFER,state.buffer);const loc=gl.getAttribLocation(state.program,'aPosition');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);gl.uniformMatrix4fv(gl.getUniformLocation(state.program,'uProjection'),false,matPerspective(Math.PI/3,w/h,.03,100));gl.uniformMatrix4fv(gl.getUniformLocation(state.program,'uView'),false,matView());gl.uniform1f(gl.getUniformLocation(state.program,'uPointSize'),Math.max(1.5,3*dpr));gl.drawArrays(gl.POINTS,0,state.count)}
+
+    async function pollPoints(){if(state.pointBusy)return;state.pointBusy=true;try{if(!state.status?.connected||!state.status?.pointcloud?.available)return;const p=await getJson('/points');if(p.sequence===state.pointSeq)return;if(!Array.isArray(p.points))throw new Error('点云缺少 points 数组');const raw=new Float32Array(p.points.length*3);let n=0;const values=[[],[],[]];for(const q of p.points){if(!Array.isArray(q)||q.length<3)continue;const x=Number(q[0]),y=Number(q[1]),z=Number(q[2]);if(Number.isFinite(x+y+z)){raw[n++]=x;raw[n++]=y;raw[n++]=z;values[0].push(x);values[1].push(y);values[2].push(z)}}const count=n/3,median=values.map(v=>{v.sort((a,b)=>a-b);return count?v[Math.floor(v.length/2)]:0});const radii=[];for(let i=0;i<n;i+=3)radii.push(Math.hypot(raw[i]-median[0],raw[i+1]-median[1],raw[i+2]-median[2]));radii.sort((a,b)=>a-b);const radius95=radii.length?radii[Math.floor((radii.length-1)*.95)]:0.4;state.autoZoom=Math.max(.8,Math.min(12,radius95*6));if(!state.userZoomed)state.zoom=state.autoZoom;const flat=raw.subarray(0,n);for(let i=0;i<n;i+=3){flat[i]-=median[0];flat[i+1]-=median[1];flat[i+2]-=median[2]}const gl=state.gl;if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,state.buffer);gl.bufferData(gl.ARRAY_BUFFER,flat,gl.DYNAMIC_DRAW);state.count=count;drawCloud()}state.pointSeq=p.sequence;state.pointReceivedAt=Date.now();state.pointTimes.push(state.pointReceivedAt);state.pointTimes=state.pointTimes.slice(-20);$('pointCount').textContent=count?Number(count).toLocaleString('zh-CN'):'0';$('pointCountFoot').textContent=count?Number(count).toLocaleString('zh-CN'):'0';$('frameFoot').textContent=p.frame||'—';$('frameUnits').textContent=`${p.frame||'—'} · ${p.units||'—'}`;$('pointTimestamp').textContent=fmtTime(p.timestamp);const hz=state.status?.pointcloud?.fps??fmtFreq(state.pointTimes);$('pointFps').innerHTML=`${hz??'—'} <small>Hz</small>`;$('cloudReceived').textContent='接收 '+fmtReceived(state.pointReceivedAt);$('detailCloudSeq').textContent=p.sequence??'—';paintFreshness(state.status)}catch(e){showError(e.message)}finally{state.pointBusy=false}}
+
+    const selectEl = $('sourceSelect');
+    function renderSources(){
+      const list = state.sources || [];
+      const signature = list.map(s => s.name).join('|');
+      if (selectEl.dataset.signature !== signature) {
+        selectEl.dataset.signature = signature;
+        selectEl.innerHTML = list.map(s => `<option value="${s.name}">${s.name}${s.connected ? ' · 在线' : ' · 离线'}</option>`).join('');
+      } else {
+        list.forEach((s, i) => { const option = selectEl.options[i]; if (option) option.textContent = `${s.name}${s.connected ? ' · 在线' : ' · 离线'}`; });
+      }
+      if (state.source && selectEl.value !== state.source) selectEl.value = state.source;
+    }
+    async function refreshSources(){
+      try {
+        const response = await fetch(API + '/sources', {cache:'no-store', headers:{Accept:'application/json'}});
+        if (!response.ok) return;
+        const data = await response.json();
+        state.sources = data.sources || [];
+        if (!state.source && data.default) state.source = data.default;
+        const current = (state.sources || []).find(s => s.name === state.source);
+        state.kind = current ? (current.kind || 'camera') : 'camera';
+        applyKind();
+        renderSources();
+      } catch (e) {}
+    }
+    function applyKind(){
+      const isGnss = state.kind === 'gnss';
+      const isLidar = state.kind === 'lidar';
+      $('cameraLayout').hidden = isGnss;
+      $('gnssPanel').hidden = !isGnss;
+      $('rgbPanel').hidden = isLidar;
+      $('llmPanel').hidden = state.kind !== 'camera';
+      $('cameraLayout').classList.toggle('single', isLidar);
+    }
+    async function pollGnss(){
+      if (state.gnssBusy) return;
+      state.gnssBusy = true;
+      try {
+        const response = await fetch(withSource('/gnss'), {cache:'no-store', headers:{Accept:'application/json'}});
+        if (!response.ok) { setPill($('gnssPill'), response.status === 503 ? '无数据' : '未连接'); return; }
+        const g = await response.json();
+        state.gnss = g;
+        const fix = g.fix || {}, rmc = g.rmc || {}, pva = g.pva || {}, head = g.heading || {};
+        const quality = fix.quality != null ? fix.quality : null;
+        const status = rmc.status || '';
+        const locked = status === 'A' || (quality != null && quality > 0);
+        setPill($('gnssPill'), locked ? '已定位' : '未定位', locked ? 'live' : 'expired');
+        $('gnssFixState').textContent = (status === 'A' ? '有效定位' : '无效 (RMC=' + (status || '?') + ')') + (quality != null ? ' · GGA=' + quality : '');
+        $('gnssLat').textContent = fix.lat != null ? Number(fix.lat).toFixed(7) + '°' : '—';
+        $('gnssLon').textContent = fix.lon != null ? Number(fix.lon).toFixed(7) + '°' : '—';
+        $('gnssAlt').textContent = fix.altitude_m != null ? Number(fix.altitude_m).toFixed(3) + ' m' : '—';
+        $('gnssSats').textContent = fix.satellites != null ? fix.satellites : '—';
+        $('gnssVel').textContent = (rmc.speed_knots != null ? Number(rmc.speed_knots).toFixed(2) + ' kn' : '—') + ' / ' + (rmc.course_deg != null ? Number(rmc.course_deg).toFixed(1) + '°' : (head.heading_deg != null ? Number(head.heading_deg).toFixed(1) + '°' : '—'));
+        $('gnssIns').textContent = pva.solstatus ? (pva.solstatus + ' / ' + (pva.status || '?')) : '—';
+        $('gnssPort').textContent = (g.port || '—') + ' @ ' + (g.baud || '—');
+        const counts = g.counts || {};
+        const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => k + '×' + v).join('　');
+        $('gnssCounts').textContent = top || '—';
+        $('gnssRaw').textContent = (g.raw_tail || []).slice(-3).join(' ⏎ ') || '—';
+        $('gnssSeq').textContent = g.sequence ?? '—';
+        $('gnssReceived').textContent = fmtReceived(Date.now());
+      } catch (e) { setPill($('gnssPill'), '未连接'); }
+      finally { state.gnssBusy = false; }
+    }
+
+    function renderPerception(s){
+      const p=s.perception||{},o=p.odometry;
+      $('depthLive').textContent=s.connected&&p.aligned_depth?'有效 '+(p.depth_valid_ratio*100).toFixed(1)+'% · Δ'+(p.rgb_depth_delta_s*1000).toFixed(1)+'ms':'缺失或过期';
+      $('odomLive').textContent=s.connected&&o&&Number.isFinite(p.odom_source_age_s)?(p.odom_source_age_s*1000).toFixed(0)+' ms'+(p.odom_source_age_s>.25?' (过期)':''):'缺失或过期';
+      $('odomFrame').textContent=o?o.frame_id+' → '+o.child_frame_id:'未知';
+    }
+
+    const reasonNames={wheel_distance_tolerance_unverified:"停车精度待验",shadow_execution_only:"影子只读",camera_mount_calibration_unverified:'相机外参待验',lidar_mount_calibration_unverified:'雷达外参待验',installed_accessories_geometry_unverified:'三维扫掠包络待验',calibrated_obstacle_projection_unavailable:'障碍投影未标定',geometry_audit_unavailable:'几何审计缺失',invalid_action_schema:'返回格式不符',user_software_only:'影子模式',motion_executor_absent:'运动执行器未接',walking_mode_not_confirmed:'未入 WALK 模式',requested_path_not_validated:'路径未验证',damping_requires_stationary_support:'阻尼需停稳支撑',fresh_odometry_missing:'缺新鲜里程计',odometry_source_time_stale_or_unverified:'里程计时间过期',base_frame_odometry_unverified:'底盘外参待验',calibrated_collision_gate_unavailable:'碰撞轮廓待验',corridor_blocked_or_unknown:'净空未确认',odometry_sequence_invalid:'里程计序号无效',odometry_pose_invalid:'位姿无效',camera_source_stale_or_missing:'相机帧过期',robot_status_stale:'主控状态过期',robot_stale_or_missing:'主控状态缺失',lidar_stale_or_missing:'雷达数据过期',preflight_blocked:'前置检查未过',robot_health_not_ok:'电机/IMU状态未确认'};
+
+    let bodyCameraBusy=false;
+    async function updateBodyCamera(){
+      if(bodyCameraBusy)return;
+      bodyCameraBusy=true;
+      const wrap=$('bodyCameraWrap');
+      try{
+        const r=await fetch('http://127.0.0.1:8766/status',{cache:'no-store'});
+        const b=await r.json();
+        if(!b.connected)throw Error(b.error||'离线');
+        const c=b.camera;
+        setPill($('bodyCameraBadge'),'实时','live');
+        wrap.classList.add('active');
+        $('bodyCameraImage').src='http://127.0.0.1:8766/rgb.jpg?t='+Date.now();
+        $('bodyCameraState').textContent='源龄 '+(c.age_at_capture_s*1000).toFixed(0)+'ms · Δ'+(c.rgb_depth_delta_s*1000).toFixed(1)+'ms · 有效 '+(100*c.depth_valid_ratio).toFixed(1)+'%';
+      }catch(e){
+        setPill($('bodyCameraBadge'),'离线');
+        wrap.classList.remove('active');
+        $('bodyCameraImage').removeAttribute('src');
+        $('bodyCameraState').textContent='服务未启动或无信号';
+      }finally{bodyCameraBusy=false;}
+    }
+    updateBodyCamera();setInterval(updateBodyCamera,2000);
+
+    async function updateAutoGeometry(){try{const r=await fetch('/auto_geometry_status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();$('autoGeometrySummary').textContent=d.summary;$('autoGeometryResult').textContent=d.detail;}catch(e){}}
+    updateAutoGeometry();
+    async function updateClearance(){try{const r=await fetch('/clearance_status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const c=await r.json();$('freshSnapshotStatus').textContent=c.freshness_summary;}catch(e){}}
+    updateClearance();
+    async function updateGnssAudit(){try{const r=await fetch('/gnss_status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const a=await r.json(),p=a.ports['/dev/ttyUSB1'];$('gnssAuditLink').textContent='UTEK '+a.utek_usb_serial+' ('+p.baud+' baud)';$('gnssAuditFix').textContent='GGA='+p.gga.quality+' · 卫星='+p.gga.satellites_used+' · RMC='+p.rmc.status;$('gnssAuditDate').textContent=a.observed_at;}catch(e){}}
+    updateGnssAudit();
+    async function updateMid360Audit(){try{const r=await fetch('/mid360_connection.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);const a=await r.json();$('mid360Identity').textContent=a.model+' SN '+a.serial;$('mid360Link').textContent=a.lidar_ip+' → '+a.host_ip+' · IMU '+a.imu_hz.toFixed(1)+'Hz';$('mid360AuditTime').textContent=a.observed_at;}catch(e){}}
+    updateMid360Audit();
+    async function updateMeasurement(){try{const r=await fetch('/measurement_status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const g=await r.json(),b=g.passive_baseline;$('passiveBaseline').textContent='基线采样：'+b.lidar_points+' 点 / '+b.imu_samples+' IMU / '+b.odom_samples+' LIO';}catch(e){}}
+    updateMeasurement();
+    async function updateGeometry(){
+      try{const r=await fetch('/commissioning.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('读取失败');const g=await r.json();
+        $('geometrySummary').textContent=g.summary;
+        $('geometryProgress').textContent=(g.progress||[]).slice(0,3).join('；');
+        $('geometryRaw').textContent=JSON.stringify(g,null,2);
+      }catch(e){}
+    }
+    updateGeometry();
+
+    let harnessCompleted=0;
+    function renderHarness(d){
+      const h=d&&d.harness;
+      if(!h){setPill($('harnessPill'),d?'连接失败':'等待结果','expired');$('harnessResult').textContent='未取得结果';$('harnessReasons').textContent=(d&&d.error)||'等待返回';$('harnessTools').textContent='—';['harnessCycle','harnessMemory','harnessTime','harnessRaw','depthQueries','odomPose'].forEach(id=>$(id).textContent='—');harnessCompleted=0;return;}
+      harnessCompleted=d.timestamp*1000;
+      const r=h.dispatch;
+      $('harnessResult').textContent=r?(r.status==='success'&&h.action.tool==='request_stop'?'request_stop':r.status==='blocked'?'BLOCKED':r.status):'未分发';
+      $('harnessCycle').textContent=h.cycle+' / #'+h.input_frame.sequence;
+      const grid=h.depth_grid||[];$('depthQueries').textContent=grid.map(q=>'['+q.pixel.join(',')+'] '+(q.result.status==='success'?q.result.data.depth_meters.toFixed(2)+'m':'—')).join(' · ');
+      const od=h.odometry,gate=h.readiness||{},corridor=gate.corridor_evidence||{};
+      let poseText=od&&od.pose?`${od.child_frame_id} (${od.pose.x.toFixed(3)}, ${od.pose.y.toFixed(3)}) m`:'无有效里程计';
+      if(corridor.optical_stats)poseText+=` · 深度有效 ${(100*corridor.optical_stats.valid_fraction).toFixed(1)}%`;
+      const wheel=h.feedback&&h.feedback.native_wheel_delta;
+      if(wheel)poseText+=` · 轮端 Δ(${wheel.forward_m.toFixed(3)}, ${wheel.left_m.toFixed(3)}) m`;
+      $('odomPose').textContent=poseText;
+
+      const codes=h.blocking_reasons||[];
+      const show=codes.filter(x=>!['odometry_sequence_invalid','odometry_pose_invalid','odometry_source_time_stale_or_unverified'].includes(x));
+      $('harnessReasons').textContent=show.length?show.map(x=>reasonNames[x]||x).join(' · '):'无';
+      $('harnessTools').replaceChildren();
+      for(const t of h.tools||[]){const row=document.createElement('div');row.className='tool-row';const name=document.createElement('span');name.textContent='#'+t.step_id+' '+t.tool+(t.tool==='query_depth'?' ['+t.inputs.point.join(',')+']':'');const value=document.createElement('span');value.textContent=t.result_status+(t.tool==='query_depth'&&t.result_status==='success'?' '+t.result_data.depth_meters.toFixed(2)+'m':'');row.title=t.error_message||JSON.stringify(t.result_data);row.append(name,value);$('harnessTools').append(row);}
+      $('harnessMemory').textContent=`证 ${h.memory.evidence} · 思 ${h.memory.reflections} · 进 ${h.memory.progress}`;
+      $('harnessRaw').textContent=JSON.stringify(h,null,2);
+      $('harnessTime').textContent=fmtTime(d.timestamp);
+      setPill($('harnessPill'),'已同步','live');
+    }
+    setInterval(()=>{if(harnessCompleted&&Date.now()-harnessCompleted>20000)setPill($('harnessPill'),'超 20s 未更新','expired')},1000);
+
+    function renderDecision(d){
+      const f=d?.freshness;
+      $('analysisFreshness').textContent=f?'帧龄 '+f.capture_to_prepare_s.toFixed(2)+'s · '+fmtReceived(d.timestamp*1000):'实时画面';
+      renderHarness(d);
+      $('missionFeedback').textContent=d?.harness?'主控 '+(d.harness.robot?.data?.status||'未知')+' · '+fmtReceived(d.timestamp*1000):'等待分析';
+      $('llmNote').textContent=d?.mission?'版本 '+d.mission.revision.slice(0,8):'等待分析';
+      if(!d){
+        setPill($('llmPill'),'尚未请求');
+        ['llmTool','llmArgs','llmTranscode','llmCloud','llmLoop','llmFrame','llmRaw','llmTime','llmImageInfo'].forEach(id=>{$(id).textContent='—'});
+        return;
+      }
+      const t=d.timings||{};
+      $('llmTool').textContent=d.tool||'—';
+      $('llmArgs').textContent=d.args?JSON.stringify(d.args):'—';
+      $('llmTranscode').textContent=t.transcode_ms!=null?t.transcode_ms+' ms':'—';
+      $('llmCloud').textContent=t.cloud_seconds!=null?t.cloud_seconds+' s':'—';
+      $('llmLoop').textContent=t.harness_loop_seconds!=null?t.harness_loop_seconds+' s':'—';
+      $('llmFrame').textContent=d.frame_sequence??'—';
+      $('llmRaw').textContent=d.raw_output||'—';
+      $('llmTime').textContent=d.timestamp?fmtReceived(d.timestamp*1000):'—';
+      $('llmImageInfo').textContent=t.jpeg_bytes?(t.jpeg_bytes+' B'):'—';
+      $('llmModelLabel').textContent=d.source_path==='hold_verified_stop'?'本地复核':(d.model||'未调用');
+      setPill($('llmPill'),d.tool==='request_stop'?'停止建议':d.tool==='navigate_to'?'导航建议':'无候选',d.tool?'live':'expired');
+    }
+    async function pollDecision(){
+      if(state.kind!=='camera')return;
+      try{
+        const response=await fetch('http://127.0.0.1:18766/decision',{cache:'no-store',headers:{Accept:'application/json'}});
+        if(response.status===404){renderDecision(null);return}
+        if(!response.ok)return;
+        renderDecision(await response.json());
+      }catch(e){}
+    }
+    async function runDecision(){
+      if(!savedMission || $('missionText').value.trim()!==savedMission.text){$('missionStatus').textContent='请先保存目标';return;}
+      if(document.hidden||state.kind!=='camera'||state.decisionBusy)return;
+      state.decisionBusy=true;setPill($('llmPill'),'请求中…');
+      try{
+        const response=await fetch('http://127.0.0.1:18766/inspect',{method:'POST',cache:'no-store',headers:{Accept:'application/json'}});
+        const data=await response.json();
+        if(response.status===409){await pollDecision();setPill($('llmPill'),'运行中');showError('');return;}
+        if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
+        renderDecision(data);showError(data.error||'');
+      }catch(e){setPill($('llmPill'),'请求失败');renderHarness({error:e.message});showError('联调：'+e.message)}
+      finally{state.decisionBusy=false}
+    }
+    let savedMission=null;
+    function showMission(m){savedMission=m;$('missionText').value=m.text;$('missionStatus').textContent='已保存 ('+m.revision.slice(0,6)+')';}
+    async function loadMission(){try{const r=await fetch('/api/mission',{cache:'no-store'});if(!r.ok)throw Error('读取失败');showMission(await r.json());}catch(e){$('missionStatus').textContent='未读取';}}
+    $('missionText').addEventListener('input',()=>{$('missionStatus').textContent='未保存';$('llmAuto').checked=false;$('llmAuto').dispatchEvent(new Event('change'));});
+    $('missionSave').addEventListener('click',async()=>{
+      $('missionSave').disabled=true;
+      try{const r=await fetch('/api/mission',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('missionText').value})});const d=await r.json();if(!r.ok)throw Error(d.error);showMission(d);renderDecision(null);}
+      catch(e){$('missionStatus').textContent=e.message;}finally{$('missionSave').disabled=false;}
+    });
+    $('missionAnalyze').addEventListener('click',runDecision);
+    loadMission();
+    $('llmRun').addEventListener('click',runDecision);
+    let decisionTimer=null;
+    $('llmAuto').addEventListener('change',event=>{
+      if(decisionTimer){clearInterval(decisionTimer);decisionTimer=null}
+      if(event.target.checked){runDecision();decisionTimer=setInterval(runDecision,5000)}
+    });
+    function switchSource(name){
+      if (!name || name === state.source) return;
+      state.source = name;
+      state.status = null; state.rgbSeq = null; state.pointSeq = null;
+      state.rgbReceivedAt = 0; state.pointReceivedAt = 0; state.rgbTimes = []; state.pointTimes = [];
+      state.userZoomed = false; state.count = 0;
+      const gl = state.gl; if (gl) { gl.clearColor(.027,.047,.067,1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); }
+      els.rgbWrap.classList.remove('has-frame');
+      const old = els.rgbImage.dataset.url; if (old) { URL.revokeObjectURL(old); delete els.rgbImage.dataset.url; }
+      els.rgbImage.removeAttribute('src');
+      ['rgbSequence','rgbResolution','rgbTimestamp','rgbFps','pointCount','pointCountFoot','frameFoot','pointTimestamp','pointFps'].forEach(id => { $(id).textContent = '—'; });
+      els.cloudEmpty.hidden = false;
+      $('detailRgbSeq').textContent = '—'; $('detailCloudSeq').textContent = '—';
+      showError('');
+      cycle(); refreshSources();
+    }
+    selectEl.addEventListener('change', event => switchSource(event.target.value));
+    initGl();
+    async function cycle(){await updateStatus();if(state.kind==='gnss'){await pollGnss();return;}await Promise.all([pollRgb(),pollPoints()]);paintFreshness(state.status)}
+    refreshSources().then(pollDecision);cycle();setInterval(cycle,500);setInterval(()=>pollRgb(),200);setInterval(()=>paintFreshness(state.status),250);setInterval(refreshSources,3000);setInterval(()=>{if(!state.decisionBusy)pollDecision()},5000);
+  })();
+  </script>
+  <script src="/tron1b/codegen_status.js"></script>
+  <script src="/tron1b/lowlevel_status.js"></script>
+  <script src="/tron1b/supervised_modes_status.js"></script>
+</body>
+</html>

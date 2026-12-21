@@ -1,0 +1,26 @@
+{
+  "source": "/data/evt_data/rec_day14.hdf5",
+  "first": 8000,
+  "frames": 6000,
+  "seconds": 300,
+  "fps": 20,
+  "sourceTimestamp": 408.86010600005875,
+  "lastTimestamp": 708.8101059999032,
+  "length": 2510.6720279027754,
+  "samples": 1500,
+  "points": 67398,
+  "baseline_m": 1.55,
+  "projection": [
+    165,
+    185,
+    195
+  ],
+  "cameraHeight": 1.46,
+  "steeringRatio": 15.2,
+  "wheelbase": 2.73,
+  "videoProxyFps": 6,
+  "extraFlowPoints": 552170,
+  "totalPoints": 619568,
+  "sourceVideo": "ashara-pc:~/workspace/A2UI_Drive_20261215/source.mp4",
+  "notes": "Estimated single camera visual corridor. Speed assumed km/h. No GPS, surveyed heights, dynamic reconstruction or measured collisions. Steering, pinhole parameters and base plane are approximations."
+}

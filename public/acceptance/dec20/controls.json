@@ -1,0 +1,2306 @@
+[
+  {
+    "noise": true,
+    "scene": "wild_A",
+    "route": "dev_00",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 153,
+      "candSteps": 153,
+      "firedRuleSteps": 58,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 2,
+        "firedRules": [
+          "contact_loss_seen → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 153,
+      "candSteps": 153,
+      "firedRuleSteps": 153,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 153,
+      "candSteps": 153,
+      "firedRuleSteps": 153,
+      "backendRouteDiffSteps": 88,
+      "numericVwDiffSteps": 153,
+      "maxAbsDvMps": 0.000914,
+      "maxAbsDwRadps": 0.477555,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3498934551040944,
+        "cand_v_mps": 1.3498934551040944,
+        "base_w_radps": 1.8,
+        "cand_w_radps": 1.5,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.3
+      }
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 153,
+      "candSteps": 153,
+      "firedRuleSteps": 153,
+      "backendRouteDiffSteps": 88,
+      "numericVwDiffSteps": 153,
+      "maxAbsDvMps": 0.000914,
+      "maxAbsDwRadps": 0.477555,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3498934551040944,
+        "cand_v_mps": 1.3498934551040944,
+        "base_w_radps": 1.8,
+        "cand_w_radps": 1.5,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.3
+      }
+    }
+  },
+  {
+    "noise": true,
+    "scene": "wild_A",
+    "route": "dev_01",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 194,
+      "candSteps": 194,
+      "firedRuleSteps": 71,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 8,
+        "firedRules": [
+          "contact_loss_seen → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 194,
+      "candSteps": 194,
+      "firedRuleSteps": 194,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 194,
+      "candSteps": 194,
+      "firedRuleSteps": 194,
+      "backendRouteDiffSteps": 95,
+      "numericVwDiffSteps": 194,
+      "maxAbsDvMps": 0.18413,
+      "maxAbsDwRadps": 0.799149,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3655128982957327,
+        "cand_v_mps": 1.3655128982957327,
+        "base_w_radps": 0.4422351525101007,
+        "cand_w_radps": 0.22111757625505035,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.221118
+      }
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 194,
+      "candSteps": 194,
+      "firedRuleSteps": 194,
+      "backendRouteDiffSteps": 95,
+      "numericVwDiffSteps": 194,
+      "maxAbsDvMps": 0.18413,
+      "maxAbsDwRadps": 0.799149,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3655128982957327,
+        "cand_v_mps": 1.3655128982957327,
+        "base_w_radps": 0.4422351525101007,
+        "cand_w_radps": 0.22111757625505035,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.221118
+      }
+    }
+  },
+  {
+    "noise": true,
+    "scene": "wild_A",
+    "route": "dev_02",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 205,
+      "candSteps": 205,
+      "firedRuleSteps": 80,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 1,
+        "firedRules": [
+          "contact_loss_seen → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 205,
+      "candSteps": 205,
+      "firedRuleSteps": 205,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 205,
+      "candSteps": 205,
+      "firedRuleSteps": 205,
+      "backendRouteDiffSteps": 105,
+      "numericVwDiffSteps": 204,
+      "maxAbsDvMps": 0.000279,
+      "maxAbsDwRadps": 0.383597,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.357585375871629,
+        "cand_v_mps": 1.357585375871629,
+        "base_w_radps": -1.5488073464102072,
+        "cand_w_radps": -1.5,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.048807
+      }
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 205,
+      "candSteps": 205,
+      "firedRuleSteps": 205,
+      "backendRouteDiffSteps": 105,
+      "numericVwDiffSteps": 204,
+      "maxAbsDvMps": 0.000279,
+      "maxAbsDwRadps": 0.383597,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.357585375871629,
+        "cand_v_mps": 1.357585375871629,
+        "base_w_radps": -1.5488073464102072,
+        "cand_w_radps": -1.5,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.048807
+      }
+    }
+  },
+  {
+    "noise": true,
+    "scene": "wild_A",
+    "route": "dev_03",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 218,
+      "candSteps": 218,
+      "firedRuleSteps": 71,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 1,
+        "firedRules": [
+          "contact_loss_seen → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 218,
+      "candSteps": 218,
+      "firedRuleSteps": 218,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 218,
+      "candSteps": 218,
+      "firedRuleSteps": 218,
+      "backendRouteDiffSteps": 125,
+      "numericVwDiffSteps": 218,
+      "maxAbsDvMps": 0.000514,
+      "maxAbsDwRadps": 0.69611,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3648829292443971,
+        "cand_v_mps": 1.3648829292443971,
+        "base_w_radps": -0.07400734641020668,
+        "cand_w_radps": -0.03700367320510334,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.037004
+      }
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 218,
+      "candSteps": 218,
+      "firedRuleSteps": 218,
+      "backendRouteDiffSteps": 125,
+      "numericVwDiffSteps": 218,
+      "maxAbsDvMps": 0.000514,
+      "maxAbsDwRadps": 0.69611,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3648829292443971,
+        "cand_v_mps": 1.3648829292443971,
+        "base_w_radps": -0.07400734641020668,
+        "cand_w_radps": -0.03700367320510334,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.037004
+      }
+    }
+  },
+  {
+    "noise": true,
+    "scene": "wild_B",
+    "route": "dev_00",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 153,
+      "candSteps": 153,
+      "firedRuleSteps": 58,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 2,
+        "firedRules": [
+          "contact_loss_seen → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 153,
+      "candSteps": 153,
+      "firedRuleSteps": 153,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 153,
+      "candSteps": 153,
+      "firedRuleSteps": 153,
+      "backendRouteDiffSteps": 88,
+      "numericVwDiffSteps": 153,
+      "maxAbsDvMps": 0.000914,
+      "maxAbsDwRadps": 0.477555,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3498934551040944,
+        "cand_v_mps": 1.3498934551040944,
+        "base_w_radps": 1.8,
+        "cand_w_radps": 1.5,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.3
+      }
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 153,
+      "candSteps": 153,
+      "firedRuleSteps": 153,
+      "backendRouteDiffSteps": 88,
+      "numericVwDiffSteps": 153,
+      "maxAbsDvMps": 0.000914,
+      "maxAbsDwRadps": 0.477555,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3498934551040944,
+        "cand_v_mps": 1.3498934551040944,
+        "base_w_radps": 1.8,
+        "cand_w_radps": 1.5,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.3
+      }
+    }
+  },
+  {
+    "noise": true,
+    "scene": "wild_B",
+    "route": "dev_01",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 194,
+      "candSteps": 194,
+      "firedRuleSteps": 71,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 8,
+        "firedRules": [
+          "contact_loss_seen → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 194,
+      "candSteps": 194,
+      "firedRuleSteps": 194,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 194,
+      "candSteps": 194,
+      "firedRuleSteps": 194,
+      "backendRouteDiffSteps": 95,
+      "numericVwDiffSteps": 194,
+      "maxAbsDvMps": 0.18413,
+      "maxAbsDwRadps": 0.799149,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3655128982957327,
+        "cand_v_mps": 1.3655128982957327,
+        "base_w_radps": 0.4422351525101007,
+        "cand_w_radps": 0.22111757625505035,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.221118
+      }
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 194,
+      "candSteps": 194,
+      "firedRuleSteps": 194,
+      "backendRouteDiffSteps": 95,
+      "numericVwDiffSteps": 194,
+      "maxAbsDvMps": 0.18413,
+      "maxAbsDwRadps": 0.799149,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3655128982957327,
+        "cand_v_mps": 1.3655128982957327,
+        "base_w_radps": 0.4422351525101007,
+        "cand_w_radps": 0.22111757625505035,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.221118
+      }
+    }
+  },
+  {
+    "noise": true,
+    "scene": "wild_B",
+    "route": "dev_02",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 205,
+      "candSteps": 205,
+      "firedRuleSteps": 80,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 1,
+        "firedRules": [
+          "contact_loss_seen → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 205,
+      "candSteps": 205,
+      "firedRuleSteps": 205,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 205,
+      "candSteps": 205,
+      "firedRuleSteps": 205,
+      "backendRouteDiffSteps": 105,
+      "numericVwDiffSteps": 204,
+      "maxAbsDvMps": 0.000279,
+      "maxAbsDwRadps": 0.383597,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.357585375871629,
+        "cand_v_mps": 1.357585375871629,
+        "base_w_radps": -1.5488073464102072,
+        "cand_w_radps": -1.5,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.048807
+      }
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 205,
+      "candSteps": 205,
+      "firedRuleSteps": 205,
+      "backendRouteDiffSteps": 105,
+      "numericVwDiffSteps": 204,
+      "maxAbsDvMps": 0.000279,
+      "maxAbsDwRadps": 0.383597,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.357585375871629,
+        "cand_v_mps": 1.357585375871629,
+        "base_w_radps": -1.5488073464102072,
+        "cand_w_radps": -1.5,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.048807
+      }
+    }
+  },
+  {
+    "noise": true,
+    "scene": "wild_B",
+    "route": "dev_03",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 218,
+      "candSteps": 218,
+      "firedRuleSteps": 71,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 1,
+        "firedRules": [
+          "contact_loss_seen → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 218,
+      "candSteps": 218,
+      "firedRuleSteps": 218,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 218,
+      "candSteps": 218,
+      "firedRuleSteps": 218,
+      "backendRouteDiffSteps": 125,
+      "numericVwDiffSteps": 218,
+      "maxAbsDvMps": 0.000514,
+      "maxAbsDwRadps": 0.69611,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3648829292443971,
+        "cand_v_mps": 1.3648829292443971,
+        "base_w_radps": -0.07400734641020668,
+        "cand_w_radps": -0.03700367320510334,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.037004
+      }
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 218,
+      "candSteps": 218,
+      "firedRuleSteps": 218,
+      "backendRouteDiffSteps": 125,
+      "numericVwDiffSteps": 218,
+      "maxAbsDvMps": 0.000514,
+      "maxAbsDwRadps": 0.69611,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3648829292443971,
+        "cand_v_mps": 1.3648829292443971,
+        "base_w_radps": -0.07400734641020668,
+        "cand_w_radps": -0.03700367320510334,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.037004
+      }
+    }
+  },
+  {
+    "noise": true,
+    "scene": "wild_C",
+    "route": "dev_00",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 153,
+      "candSteps": 153,
+      "firedRuleSteps": 58,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 2,
+        "firedRules": [
+          "contact_loss_seen → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 153,
+      "candSteps": 153,
+      "firedRuleSteps": 153,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 153,
+      "candSteps": 153,
+      "firedRuleSteps": 153,
+      "backendRouteDiffSteps": 88,
+      "numericVwDiffSteps": 153,
+      "maxAbsDvMps": 0.000914,
+      "maxAbsDwRadps": 0.477555,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3498934551040944,
+        "cand_v_mps": 1.3498934551040944,
+        "base_w_radps": 1.8,
+        "cand_w_radps": 1.5,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.3
+      }
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 153,
+      "candSteps": 153,
+      "firedRuleSteps": 153,
+      "backendRouteDiffSteps": 88,
+      "numericVwDiffSteps": 153,
+      "maxAbsDvMps": 0.000914,
+      "maxAbsDwRadps": 0.477555,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3498934551040944,
+        "cand_v_mps": 1.3498934551040944,
+        "base_w_radps": 1.8,
+        "cand_w_radps": 1.5,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.3
+      }
+    }
+  },
+  {
+    "noise": true,
+    "scene": "wild_C",
+    "route": "dev_01",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 194,
+      "candSteps": 194,
+      "firedRuleSteps": 71,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 8,
+        "firedRules": [
+          "contact_loss_seen → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 194,
+      "candSteps": 194,
+      "firedRuleSteps": 194,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 194,
+      "candSteps": 194,
+      "firedRuleSteps": 194,
+      "backendRouteDiffSteps": 95,
+      "numericVwDiffSteps": 194,
+      "maxAbsDvMps": 0.18413,
+      "maxAbsDwRadps": 0.799149,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3655128982957327,
+        "cand_v_mps": 1.3655128982957327,
+        "base_w_radps": 0.4422351525101007,
+        "cand_w_radps": 0.22111757625505035,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.221118
+      }
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 194,
+      "candSteps": 194,
+      "firedRuleSteps": 194,
+      "backendRouteDiffSteps": 95,
+      "numericVwDiffSteps": 194,
+      "maxAbsDvMps": 0.18413,
+      "maxAbsDwRadps": 0.799149,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3655128982957327,
+        "cand_v_mps": 1.3655128982957327,
+        "base_w_radps": 0.4422351525101007,
+        "cand_w_radps": 0.22111757625505035,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.221118
+      }
+    }
+  },
+  {
+    "noise": true,
+    "scene": "wild_C",
+    "route": "dev_02",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 205,
+      "candSteps": 205,
+      "firedRuleSteps": 80,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 1,
+        "firedRules": [
+          "contact_loss_seen → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 205,
+      "candSteps": 205,
+      "firedRuleSteps": 205,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 205,
+      "candSteps": 205,
+      "firedRuleSteps": 205,
+      "backendRouteDiffSteps": 105,
+      "numericVwDiffSteps": 204,
+      "maxAbsDvMps": 0.000279,
+      "maxAbsDwRadps": 0.383597,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.357585375871629,
+        "cand_v_mps": 1.357585375871629,
+        "base_w_radps": -1.5488073464102072,
+        "cand_w_radps": -1.5,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.048807
+      }
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 205,
+      "candSteps": 205,
+      "firedRuleSteps": 205,
+      "backendRouteDiffSteps": 105,
+      "numericVwDiffSteps": 204,
+      "maxAbsDvMps": 0.000279,
+      "maxAbsDwRadps": 0.383597,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.357585375871629,
+        "cand_v_mps": 1.357585375871629,
+        "base_w_radps": -1.5488073464102072,
+        "cand_w_radps": -1.5,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.048807
+      }
+    }
+  },
+  {
+    "noise": true,
+    "scene": "wild_C",
+    "route": "dev_03",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 218,
+      "candSteps": 218,
+      "firedRuleSteps": 71,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 1,
+        "firedRules": [
+          "contact_loss_seen → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 218,
+      "candSteps": 218,
+      "firedRuleSteps": 218,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 218,
+      "candSteps": 218,
+      "firedRuleSteps": 218,
+      "backendRouteDiffSteps": 125,
+      "numericVwDiffSteps": 218,
+      "maxAbsDvMps": 0.000514,
+      "maxAbsDwRadps": 0.69611,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3648829292443971,
+        "cand_v_mps": 1.3648829292443971,
+        "base_w_radps": -0.07400734641020668,
+        "cand_w_radps": -0.03700367320510334,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.037004
+      }
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 218,
+      "candSteps": 218,
+      "firedRuleSteps": 218,
+      "backendRouteDiffSteps": 125,
+      "numericVwDiffSteps": 218,
+      "maxAbsDvMps": 0.000514,
+      "maxAbsDwRadps": 0.69611,
+      "firstFired": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ]
+      },
+      "firstRouteDiff": {
+        "step": 0,
+        "base": "guarded_pursuit",
+        "cand": "guarded_arc"
+      },
+      "firstNumericDiff": {
+        "step": 0,
+        "firedRules": [
+          "noisy_scan → route:guarded_arc"
+        ],
+        "base_backend": "guarded_pursuit",
+        "cand_backend": "guarded_arc",
+        "base_v_mps": 1.3648829292443971,
+        "cand_v_mps": 1.3648829292443971,
+        "base_w_radps": -0.07400734641020668,
+        "cand_w_radps": -0.03700367320510334,
+        "abs_dv_mps": 0,
+        "abs_dw_radps": 0.037004
+      }
+    }
+  },
+  {
+    "noise": false,
+    "scene": "wild_A",
+    "route": "dev_00",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 122,
+      "candSteps": 122,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 122,
+      "candSteps": 122,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 122,
+      "candSteps": 122,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 122,
+      "candSteps": 122,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    }
+  },
+  {
+    "noise": false,
+    "scene": "wild_A",
+    "route": "dev_01",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 155,
+      "candSteps": 155,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 155,
+      "candSteps": 155,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 155,
+      "candSteps": 155,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 155,
+      "candSteps": 155,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    }
+  },
+  {
+    "noise": false,
+    "scene": "wild_A",
+    "route": "dev_02",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 162,
+      "candSteps": 162,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 162,
+      "candSteps": 162,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 162,
+      "candSteps": 162,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 162,
+      "candSteps": 162,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    }
+  },
+  {
+    "noise": false,
+    "scene": "wild_A",
+    "route": "dev_03",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 174,
+      "candSteps": 174,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 174,
+      "candSteps": 174,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 174,
+      "candSteps": 174,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 174,
+      "candSteps": 174,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    }
+  },
+  {
+    "noise": false,
+    "scene": "wild_B",
+    "route": "dev_00",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 122,
+      "candSteps": 122,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 122,
+      "candSteps": 122,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 122,
+      "candSteps": 122,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 122,
+      "candSteps": 122,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    }
+  },
+  {
+    "noise": false,
+    "scene": "wild_B",
+    "route": "dev_01",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 155,
+      "candSteps": 155,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 155,
+      "candSteps": 155,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 155,
+      "candSteps": 155,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 155,
+      "candSteps": 155,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    }
+  },
+  {
+    "noise": false,
+    "scene": "wild_B",
+    "route": "dev_02",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 162,
+      "candSteps": 162,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 162,
+      "candSteps": 162,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 162,
+      "candSteps": 162,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 162,
+      "candSteps": 162,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    }
+  },
+  {
+    "noise": false,
+    "scene": "wild_B",
+    "route": "dev_03",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 174,
+      "candSteps": 174,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 174,
+      "candSteps": 174,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 174,
+      "candSteps": 174,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 174,
+      "candSteps": 174,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    }
+  },
+  {
+    "noise": false,
+    "scene": "wild_C",
+    "route": "dev_00",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 122,
+      "candSteps": 122,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 122,
+      "candSteps": 122,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 122,
+      "candSteps": 122,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 122,
+      "candSteps": 122,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    }
+  },
+  {
+    "noise": false,
+    "scene": "wild_C",
+    "route": "dev_01",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 155,
+      "candSteps": 155,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 155,
+      "candSteps": 155,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 155,
+      "candSteps": 155,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 155,
+      "candSteps": 155,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    }
+  },
+  {
+    "noise": false,
+    "scene": "wild_C",
+    "route": "dev_02",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 162,
+      "candSteps": 162,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 162,
+      "candSteps": 162,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 162,
+      "candSteps": 162,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 162,
+      "candSteps": 162,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    }
+  },
+  {
+    "noise": false,
+    "scene": "wild_C",
+    "route": "dev_03",
+    "contactOnly": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 174,
+      "candSteps": 174,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "contactContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 174,
+      "candSteps": 174,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "noisyContribution": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 174,
+      "candSteps": 174,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    },
+    "combined": {
+      "baseStatus": "arrived",
+      "candStatus": "arrived",
+      "baseCollisions": 0,
+      "candCollisions": 0,
+      "baseSteps": 174,
+      "candSteps": 174,
+      "firedRuleSteps": 0,
+      "backendRouteDiffSteps": 0,
+      "numericVwDiffSteps": 0,
+      "maxAbsDvMps": 0,
+      "maxAbsDwRadps": 0,
+      "firstFired": null,
+      "firstRouteDiff": null,
+      "firstNumericDiff": null
+    }
+  }
+]

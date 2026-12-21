@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轨迹预备 · DWA / MIMIC / NeuPAN</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b1016;color:#dce8f4;font:14px/1.55 Inter,"Segoe UI","Microsoft YaHei",sans-serif}
+  main{max-width:1360px;margin:auto;padding:20px 24px 30px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+  h1{font-size:20px;margin:0}
+  h2{font-size:15px;margin:0 0 8px;color:#e7edf5}
+  .muted{color:#92a0af;font-size:12px}
+  a{color:#81cef7;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;margin-bottom:16px}
+  section{background:#111923;border:1px solid #22303d;border-radius:10px;padding:14px}
+  canvas{display:block;width:100%;height:auto;background:#080e14;border-radius:7px}
+  p{margin:6px 0;font-size:12px;color:#b5c0ca}
+  .metric{font-size:16px;font-weight:600;color:#70d6c2}
+  img{width:100%;border-radius:7px}
+  pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:#080d12;padding:10px;border-radius:6px;max-height:220px;overflow:auto}
+  table{width:100%;text-align:left;border-collapse:collapse;font-size:12px}
+  th,td{padding:6px 10px 6px 0;border-bottom:1px solid #1f2d3a}
+  details>summary{cursor:pointer;font-size:12px;color:#9eb0c2;padding:4px 0}
+</style>
+<main>
+  <header>
+    <div>
+      <h1>轨迹预备 · DWA / MIMIC / NeuPAN</h1>
+      <span id="state" class="muted">读取本地结果…</span>
+    </div>
+    <a href="/tron1b/index.html" target="_top">← 返回传感器与决策台</a>
+  </header>
+
+  <div class="grid">
+    <section>
+      <h2>DWA · 障碍场景轨迹</h2>
+      <canvas id="dwa" width="550" height="320"></canvas>
+      <p id="dm" class="metric"></p>
+      <p>红圈为设定障碍，绿点为目标，灰线为候选，蓝线为选中轨迹。</p>
+    </section>
+    <section>
+      <h2>MIMIC · 模型轨迹记录</h2>
+      <canvas id="mimic" width="550" height="320"></canvas>
+      <p id="mm" class="metric"></p>
+      <p id="ms"></p>
+    </section>
+    <section>
+      <h2>前置相机回放与帧率统计</h2>
+      <img src="/navigation_prep_replay.jpg" alt="机器人历史前置相机记录">
+      <p id="rp"></p>
+      <p id="checks"></p>
+      <details><summary>原始 JSON 记录</summary><pre id="raw"></pre></details>
+    </section>
+  </div>
+
+  <div id="offlineExperimentsSlot" class="grid"></div>
+</main>
+<script>
+function plot(id,paths,obs=[],goal=null){const c=document.getElementById(id);if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);const pts=paths.flatMap(p=>p.t.map(v=>[v[1],v[2]]));pts.push([0,0]);if(goal)pts.push(goal);let range=Math.max(2,...pts.flat().map(Math.abs));const s=125/range;function xy(x,y){return[275-y*s,280-x*s]}g.strokeStyle='#1f3244';g.fillStyle='#8fa3b8';g.font='12px sans-serif';for(let i=-Math.ceil(range);i<=Math.ceil(range);i++){g.beginPath();g.moveTo(...xy(0,i));g.lineTo(...xy(range*2,i));g.stroke()}g.fillText('前方 ↑   左侧 ←   单位 m',12,20);for(const o of obs){const p=xy(o[0],o[1]);g.beginPath();g.arc(...p,o[2]*s,0,7);g.fillStyle='#b74d56';g.fill();g.beginPath();g.arc(...p,(o[2]+.40)*s,0,7);g.strokeStyle='#653f4d';g.stroke()}for(const p of paths){g.strokeStyle=p.color;g.lineWidth=p.width||1;g.beginPath();p.t.forEach((r,i)=>{let a=xy(r[1],r[2]);i?g.lineTo(...a):g.moveTo(...a)});g.stroke()}if(goal){g.fillStyle='#6ce3a7';g.beginPath();g.arc(...xy(...goal),5,0,7);g.fill()}g.fillStyle='#ffffff';g.beginPath();g.arc(...xy(0,0),4,0,7);g.fill()}
+async function update(){try{const r=await fetch('/navigation_prep.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error(r.status);const d=await r.json();document.getElementById('state').textContent='更新于 '+new Date(d.generated_at*1000).toLocaleString();let a=d.dwa;plot('dwa',[...a.candidates.slice(1).map(x=>({t:x.trajectory,color:'#45586b'})),...(a.selected?[{t:a.selected.trajectory,color:'#67d9ff',width:3}]:[])],a.obstacles,a.goal);document.getElementById('dm').textContent=a.candidate_count+' 条可行候选 · P50 '+a.p50_ms.toFixed(1)+' ms';let m=d.mimic_gpu||d.mimic;plot('mimic',m.trajectory?[{t:[[0,0,0,0],...m.trajectory],color:'#b89aff',width:3}]:[]);document.getElementById('mm').textContent=m.p50_ms?(d.mimic_gpu?'Ashara GPU':'本机 CPU')+' · P50 '+m.p50_ms.toFixed(1)+' ms · P95 '+m.p95_ms.toFixed(1)+' ms':'等待推理';document.getElementById('ms').textContent=d.mimic_gpu?'候选 #'+m.candidate_index+' · 3 次重载最大差 '+(m.fresh_session_max_selected_xy_distance_m*1000).toFixed(2)+' mm (CPU P50 '+d.mimic.p50_ms.toFixed(0)+' ms)':m.error||m.status;let p=d.replay;document.getElementById('rp').textContent=p.frames+' 帧 RGB-D · 中位间隔 '+p.interval_s_min_median_max[1].toFixed(3)+' s · 5 Hz 窗口 '+p.valid_5hz_windows+' 个';document.getElementById('checks').textContent=d.tests||'';document.getElementById('raw').textContent=JSON.stringify(d,null,2)}catch(e){document.getElementById('state').textContent='暂不可用：'+e.message}}
+update();setInterval(update,5000);
+</script>
+<script src="/tron1b/optimization.js"></script>
+<script src="/tron1b/nrmp_optimization.js"></script>
+<script src="/tron1b/submodule_port.js"></script>
+<script src="/tron1b/nrmp_solver.js"></script>
+<script src="/tron1b/codegen_status.js"></script>
+<script src="/tron1b/lowlevel_status.js"></script>
+</html>

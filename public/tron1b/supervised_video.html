@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>TRON 原地模式视频</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:10px 14px;background:#0d141d;color:#e7edf5;font:13px/1.4 Inter,"Segoe UI","Microsoft YaHei",sans-serif;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid #22303d;flex-wrap:wrap}
+  .meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  #state{color:#70d6c2;font-weight:600}
+  #mode-video-stationarity{color:#b6c2cf;font-size:12px}
+  a{color:#81cef7;text-decoration:none;font-size:12px}
+  .view{flex:1;min-height:0;display:grid;place-items:center;background:#080d12;border-radius:8px;margin-top:8px;overflow:hidden}
+  img{display:block;width:100%;height:100%;object-fit:contain}
+</style>
+<div class="bar">
+  <div class="meta"><span id="state">等待当前相机帧</span><span id="mode-video-stationarity">等待主控状态</span></div>
+  <a href="/tron1b/index.html" rel="noopener">完整传感器台 ↗</a>
+</div>
+<div class="view"><img id="rgb" alt="当前机器人相机画面"></div>
+<script src="/tron1b/supervised_modes_status.js" defer></script>
+<script>
+let sequence=null,received=0,busy=false,objectUrl=null;
+async function tick(){if(busy)return;busy=true;try{const s=await(await fetch('/api/status',{cache:'no-store'})).json();if(!s.connected||!s.rgb?.available)throw Error('相机离线');if(s.rgb.sequence!==sequence){let r=await fetch('/api/rgb.jpg?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('帧读取失败');const next=URL.createObjectURL(await r.blob());rgb.src=next;if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=next;sequence=s.rgb.sequence;received=Date.now();}if(Date.now()-received>2000)throw Error('帧已过期');state.textContent='帧 #'+sequence+' · '+Math.round((Date.now()-received)/1000)+'s 前';}catch(e){state.textContent=e.message;rgb.removeAttribute('src');}finally{busy=false}}
+tick();setInterval(tick,300);
+</script></html>

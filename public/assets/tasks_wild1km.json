@@ -1,0 +1,674 @@
+{
+  "schema": "wild1km-tasks/v1",
+  "seed": 20261212,
+  "usd": "wild_test_ground_1km.usd",
+  "goal_success_radius_m": 2.5,
+  "splits": {
+    "dev": [
+      {
+        "start_idx": 769,
+        "goal_idx": 1073,
+        "start_xyz": [
+          -210.0,
+          -352.5,
+          0.6232
+        ],
+        "goal_xyz": [
+          -197.5,
+          -369.0,
+          1.1889
+        ],
+        "goal_distance_m": 20.7002,
+        "initial_yaw_rad": -1.2428,
+        "elev_delta_m": 0.5658,
+        "slope_ratio": 0.0273,
+        "start_clearance_m": 5.701,
+        "goal_clearance_m": 4.528,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "rocks": 1,
+          "trees": 1
+        },
+        "route_id": "dev_00",
+        "split": "dev",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 326,
+        "goal_idx": 1039,
+        "start_xyz": [
+          75.0,
+          -67.0,
+          0.0242
+        ],
+        "goal_xyz": [
+          50.5,
+          -63.0,
+          0.1388
+        ],
+        "goal_distance_m": 24.8244,
+        "initial_yaw_rad": -2.9661,
+        "elev_delta_m": 0.1146,
+        "slope_ratio": 0.0046,
+        "start_clearance_m": 5.099,
+        "goal_clearance_m": 5.025,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "rocks": 1,
+          "trees": 1
+        },
+        "route_id": "dev_01",
+        "split": "dev",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 133,
+        "goal_idx": 898,
+        "start_xyz": [
+          9.5,
+          282.0,
+          0.3555
+        ],
+        "goal_xyz": [
+          18.5,
+          306.5,
+          0.4138
+        ],
+        "goal_distance_m": 26.1008,
+        "initial_yaw_rad": 1.1726,
+        "elev_delta_m": 0.0582,
+        "slope_ratio": 0.0022,
+        "start_clearance_m": 4.0,
+        "goal_clearance_m": 8.732,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "trees": 1,
+          "rocks": 1
+        },
+        "route_id": "dev_02",
+        "split": "dev",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 882,
+        "goal_idx": 485,
+        "start_xyz": [
+          79.0,
+          336.5,
+          0.809
+        ],
+        "goal_xyz": [
+          103.5,
+          349.5,
+          0.0805
+        ],
+        "goal_distance_m": 27.7354,
+        "initial_yaw_rad": 0.8039,
+        "elev_delta_m": -0.7285,
+        "slope_ratio": 0.0263,
+        "start_clearance_m": 5.657,
+        "goal_clearance_m": 9.708,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "rocks": 2
+        },
+        "route_id": "dev_03",
+        "split": "dev",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 1133,
+        "goal_idx": 1150,
+        "start_xyz": [
+          -212.5,
+          24.0,
+          1.7643
+        ],
+        "goal_xyz": [
+          -234.5,
+          4.5,
+          1.9796
+        ],
+        "goal_distance_m": 29.3981,
+        "initial_yaw_rad": -2.4816,
+        "elev_delta_m": 0.2153,
+        "slope_ratio": 0.0073,
+        "start_clearance_m": 9.192,
+        "goal_clearance_m": 5.148,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "rocks": 2
+        },
+        "route_id": "dev_04",
+        "split": "dev",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 1089,
+        "goal_idx": 1533,
+        "start_xyz": [
+          -59.0,
+          307.5,
+          0.8941
+        ],
+        "goal_xyz": [
+          -60.0,
+          276.5,
+          0.8455
+        ],
+        "goal_distance_m": 31.0161,
+        "initial_yaw_rad": -1.9171,
+        "elev_delta_m": -0.0486,
+        "slope_ratio": 0.0016,
+        "start_clearance_m": 10.124,
+        "goal_clearance_m": 6.946,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "trees": 2
+        },
+        "route_id": "dev_05",
+        "split": "dev",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 865,
+        "goal_idx": 1338,
+        "start_xyz": [
+          -192.0,
+          -267.0,
+          1.0571
+        ],
+        "goal_xyz": [
+          -206.0,
+          -287.0,
+          0.8349
+        ],
+        "goal_distance_m": 24.4131,
+        "initial_yaw_rad": -1.8373,
+        "elev_delta_m": -0.2222,
+        "slope_ratio": 0.0091,
+        "start_clearance_m": 5.148,
+        "goal_clearance_m": 7.566,
+        "corridor_obstacles": 3,
+        "obstacle_types": {
+          "trees": 3
+        },
+        "route_id": "dev_06",
+        "split": "dev",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 1428,
+        "goal_idx": 1116,
+        "start_xyz": [
+          -81.0,
+          -149.0,
+          0.6574
+        ],
+        "goal_xyz": [
+          -67.0,
+          -174.5,
+          0.3699
+        ],
+        "goal_distance_m": 29.0904,
+        "initial_yaw_rad": -0.8199,
+        "elev_delta_m": -0.2874,
+        "slope_ratio": 0.0099,
+        "start_clearance_m": 4.61,
+        "goal_clearance_m": 11.236,
+        "corridor_obstacles": 3,
+        "obstacle_types": {
+          "rocks": 3
+        },
+        "route_id": "dev_07",
+        "split": "dev",
+        "max_nav_steps": 360
+      }
+    ],
+    "protection": [
+      {
+        "start_idx": 1055,
+        "goal_idx": 1355,
+        "start_xyz": [
+          401.0,
+          430.0,
+          6.8147
+        ],
+        "goal_xyz": [
+          400.5,
+          454.5,
+          6.962
+        ],
+        "goal_distance_m": 24.5051,
+        "initial_yaw_rad": 1.308,
+        "elev_delta_m": 0.1473,
+        "slope_ratio": 0.006,
+        "start_clearance_m": 5.831,
+        "goal_clearance_m": 5.0,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "rocks": 2
+        },
+        "route_id": "protection_00",
+        "split": "protection",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 1283,
+        "goal_idx": 78,
+        "start_xyz": [
+          37.0,
+          -367.0,
+          1.1022
+        ],
+        "goal_xyz": [
+          58.5,
+          -354.5,
+          0.2275
+        ],
+        "goal_distance_m": 24.8697,
+        "initial_yaw_rad": 0.7385,
+        "elev_delta_m": -0.8747,
+        "slope_ratio": 0.0352,
+        "start_clearance_m": 5.852,
+        "goal_clearance_m": 5.315,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "trees": 2
+        },
+        "route_id": "protection_01",
+        "split": "protection",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 1389,
+        "goal_idx": 1296,
+        "start_xyz": [
+          357.0,
+          313.0,
+          7.1121
+        ],
+        "goal_xyz": [
+          334.5,
+          299.0,
+          6.5305
+        ],
+        "goal_distance_m": 26.5,
+        "initial_yaw_rad": -2.2459,
+        "elev_delta_m": -0.5815,
+        "slope_ratio": 0.0219,
+        "start_clearance_m": 6.727,
+        "goal_clearance_m": 4.272,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "rocks": 2
+        },
+        "route_id": "protection_02",
+        "split": "protection",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 431,
+        "goal_idx": 266,
+        "start_xyz": [
+          483.5,
+          299.5,
+          7.4897
+        ],
+        "goal_xyz": [
+          488.0,
+          272.0,
+          7.2385
+        ],
+        "goal_distance_m": 27.8657,
+        "initial_yaw_rad": -1.2058,
+        "elev_delta_m": -0.2512,
+        "slope_ratio": 0.009,
+        "start_clearance_m": 7.382,
+        "goal_clearance_m": 5.59,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "trees": 2
+        },
+        "route_id": "protection_03",
+        "split": "protection",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 938,
+        "goal_idx": 823,
+        "start_xyz": [
+          -305.5,
+          -131.0,
+          3.6596
+        ],
+        "goal_xyz": [
+          -310.0,
+          -160.5,
+          3.3492
+        ],
+        "goal_distance_m": 29.8412,
+        "initial_yaw_rad": -1.6895,
+        "elev_delta_m": -0.3104,
+        "slope_ratio": 0.0104,
+        "start_clearance_m": 9.014,
+        "goal_clearance_m": 5.025,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "rocks": 2
+        },
+        "route_id": "protection_04",
+        "split": "protection",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 214,
+        "goal_idx": 517,
+        "start_xyz": [
+          -39.0,
+          -427.0,
+          0.0359
+        ],
+        "goal_xyz": [
+          -8.0,
+          -431.5,
+          0.1645
+        ],
+        "goal_distance_m": 31.3249,
+        "initial_yaw_rad": -0.1841,
+        "elev_delta_m": 0.1286,
+        "slope_ratio": 0.0041,
+        "start_clearance_m": 5.0,
+        "goal_clearance_m": 4.031,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "trees": 2
+        },
+        "route_id": "protection_05",
+        "split": "protection",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 294,
+        "goal_idx": 1235,
+        "start_xyz": [
+          -313.5,
+          -408.5,
+          1.999
+        ],
+        "goal_xyz": [
+          -308.0,
+          -382.0,
+          1.9265
+        ],
+        "goal_distance_m": 27.0647,
+        "initial_yaw_rad": 1.4983,
+        "elev_delta_m": -0.0725,
+        "slope_ratio": 0.0027,
+        "start_clearance_m": 6.801,
+        "goal_clearance_m": 4.472,
+        "corridor_obstacles": 3,
+        "obstacle_types": {
+          "rocks": 3
+        },
+        "route_id": "protection_06",
+        "split": "protection",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 1084,
+        "goal_idx": 1297,
+        "start_xyz": [
+          90.5,
+          -250.0,
+          0.6882
+        ],
+        "goal_xyz": [
+          81.0,
+          -221.0,
+          0.7376
+        ],
+        "goal_distance_m": 30.5164,
+        "initial_yaw_rad": 1.8905,
+        "elev_delta_m": 0.0494,
+        "slope_ratio": 0.0016,
+        "start_clearance_m": 5.59,
+        "goal_clearance_m": 5.025,
+        "corridor_obstacles": 3,
+        "obstacle_types": {
+          "rocks": 2,
+          "trees": 1
+        },
+        "route_id": "protection_07",
+        "split": "protection",
+        "max_nav_steps": 360
+      }
+    ],
+    "confirm": [
+      {
+        "start_idx": 104,
+        "goal_idx": 42,
+        "start_xyz": [
+          -214.5,
+          -129.5,
+          1.4976
+        ],
+        "goal_xyz": [
+          -234.0,
+          -144.5,
+          1.1267
+        ],
+        "goal_distance_m": 24.6018,
+        "initial_yaw_rad": -2.2959,
+        "elev_delta_m": -0.3709,
+        "slope_ratio": 0.0151,
+        "start_clearance_m": 7.433,
+        "goal_clearance_m": 9.124,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "rocks": 2
+        },
+        "route_id": "confirm_00",
+        "split": "confirm",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 372,
+        "goal_idx": 425,
+        "start_xyz": [
+          -127.0,
+          -197.5,
+          0.9453
+        ],
+        "goal_xyz": [
+          -136.5,
+          -221.5,
+          0.6525
+        ],
+        "goal_distance_m": 25.8118,
+        "initial_yaw_rad": -1.9267,
+        "elev_delta_m": -0.2927,
+        "slope_ratio": 0.0113,
+        "start_clearance_m": 5.0,
+        "goal_clearance_m": 5.523,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "rocks": 1,
+          "trees": 1
+        },
+        "route_id": "confirm_01",
+        "split": "confirm",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 1011,
+        "goal_idx": 105,
+        "start_xyz": [
+          -276.0,
+          -253.5,
+          1.1258
+        ],
+        "goal_xyz": [
+          -296.0,
+          -236.0,
+          1.4724
+        ],
+        "goal_distance_m": 26.5754,
+        "initial_yaw_rad": 2.717,
+        "elev_delta_m": 0.3466,
+        "slope_ratio": 0.013,
+        "start_clearance_m": 3.905,
+        "goal_clearance_m": 9.708,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "rocks": 1,
+          "trees": 1
+        },
+        "route_id": "confirm_02",
+        "split": "confirm",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 1068,
+        "goal_idx": 1453,
+        "start_xyz": [
+          12.0,
+          475.5,
+          1.1942
+        ],
+        "goal_xyz": [
+          40.5,
+          482.0,
+          1.1185
+        ],
+        "goal_distance_m": 29.2318,
+        "initial_yaw_rad": 0.1308,
+        "elev_delta_m": -0.0756,
+        "slope_ratio": 0.0026,
+        "start_clearance_m": 5.22,
+        "goal_clearance_m": 5.385,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "trees": 1,
+          "rocks": 1
+        },
+        "route_id": "confirm_03",
+        "split": "confirm",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 1331,
+        "goal_idx": 911,
+        "start_xyz": [
+          -149.0,
+          89.5,
+          0.4457
+        ],
+        "goal_xyz": [
+          -122.5,
+          74.0,
+          0.334
+        ],
+        "goal_distance_m": 30.7002,
+        "initial_yaw_rad": -0.2212,
+        "elev_delta_m": -0.1117,
+        "slope_ratio": 0.0036,
+        "start_clearance_m": 8.559,
+        "goal_clearance_m": 6.727,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "rocks": 1,
+          "logs": 1
+        },
+        "route_id": "confirm_04",
+        "split": "confirm",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 138,
+        "goal_idx": 1403,
+        "start_xyz": [
+          -48.0,
+          -356.5,
+          0.418
+        ],
+        "goal_xyz": [
+          -73.0,
+          -337.5,
+          0.7547
+        ],
+        "goal_distance_m": 31.4006,
+        "initial_yaw_rad": 2.5966,
+        "elev_delta_m": 0.3368,
+        "slope_ratio": 0.0107,
+        "start_clearance_m": 5.59,
+        "goal_clearance_m": 6.519,
+        "corridor_obstacles": 2,
+        "obstacle_types": {
+          "rocks": 1,
+          "trees": 1
+        },
+        "route_id": "confirm_05",
+        "split": "confirm",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 891,
+        "goal_idx": 1054,
+        "start_xyz": [
+          322.0,
+          23.0,
+          8.304
+        ],
+        "goal_xyz": [
+          302.5,
+          43.5,
+          8.0982
+        ],
+        "goal_distance_m": 28.2931,
+        "initial_yaw_rad": 2.2146,
+        "elev_delta_m": -0.2058,
+        "slope_ratio": 0.0073,
+        "start_clearance_m": 4.472,
+        "goal_clearance_m": 10.966,
+        "corridor_obstacles": 3,
+        "obstacle_types": {
+          "rocks": 1,
+          "trees": 2
+        },
+        "route_id": "confirm_06",
+        "split": "confirm",
+        "max_nav_steps": 360
+      },
+      {
+        "start_idx": 1495,
+        "goal_idx": 604,
+        "start_xyz": [
+          -96.5,
+          215.0,
+          0.0022
+        ],
+        "goal_xyz": [
+          -82.5,
+          240.0,
+          0.5691
+        ],
+        "goal_distance_m": 28.6531,
+        "initial_yaw_rad": 1.3269,
+        "elev_delta_m": 0.5669,
+        "slope_ratio": 0.0198,
+        "start_clearance_m": 5.408,
+        "goal_clearance_m": 5.523,
+        "corridor_obstacles": 4,
+        "obstacle_types": {
+          "trees": 1,
+          "rocks": 2,
+          "logs": 1
+        },
+        "route_id": "confirm_07",
+        "split": "confirm",
+        "max_nav_steps": 360
+      }
+    ]
+  }
+}

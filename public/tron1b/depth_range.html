@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>前视 RGB-D 测距</title>
+<style>body{font:16px/1.6 system-ui,sans-serif;background:#121c25;color:#e7eef5;max-width:1400px;margin:2% auto;padding:0 16px}button,a{font:inherit;color:#83daf3}button{padding:.3em 1em;background:#213747;border:1px solid #446778;cursor:pointer}figure{margin:0;flex:1;min-width:270px}main{display:flex;gap:12px;flex-wrap:wrap}canvas{width:100%;cursor:crosshair;display:block}figcaption{margin:8px 0}strong{color:#8de0b7}</style>
+<h1>前视 RGB-D 测距</h1><p><button id="live">取最新一帧</button> <button id="example">查看本轮人员采样帧</button> <a href="/tron1b/index.html">返回视频框</a></p>
+<p id="status" role="status">读取中</p><main><figure><canvas id="color"></canvas><figcaption>彩色图像</figcaption></figure><figure><canvas id="depth"></canvas><figcaption>对齐深度图。亮色近，暗蓝色远，黑色表示深度缺失。色标范围 0.3–3 米。</figcaption></figure></main>
+<p><strong id="measure">点击任一幅图，查看该位置的实测距离。</strong></p><p id="notes"></p>
+<script>
+let state=null,serial=0;
+const el=id=>document.getElementById(id);
+function median(vals){vals.sort((a,b)=>a-b);const n=vals.length;return n%2?vals[n>>1]:(vals[n/2-1]+vals[n/2])/2}
+async function loadFrame(saved){
+ const run=++serial;state=null;el('status').textContent='读取中';el('measure').textContent='点击图像测距';el('notes').textContent='';
+ try{
+  const rsp=await fetch(saved?'/person_sample.json':'/api/aligned-snapshot',{cache:'no-store'});if(!rsp.ok)throw Error(await rsp.text());
+  const p=await rsp.json(),c=p.context,[h,w]=c.shape,k=c.camera.intrinsics;
+  if(p.frame.sha256!==c.frame_sha256)throw Error('帧标识不一致');
+  const packed=Uint8Array.from(atob(c.depth_zlib_b64),x=>x.charCodeAt(0));
+  const buf=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+  if(buf.byteLength!==w*h*4)throw Error('深度图尺寸不匹配');const z=new Float32Array(buf);
+  const img=new Image();img.src='data:image/jpeg;base64,'+p.jpeg_base64;await img.decode();
+  if(run!==serial)return;if(img.width!==w||img.height!==h)throw Error('RGB 与深度尺寸不同');
+  for(const id of ['color','depth']){el(id).width=w;el(id).height=h}
+  const a=el('color').getContext('2d'),b=el('depth').getContext('2d');a.drawImage(img,0,0);
+  const pixels=b.createImageData(w,h);
+  for(let i=0;i<z.length;i++){const good=Number.isFinite(z[i])&&z[i]>.1&&z[i]<20,t=1-Math.max(0,Math.min(1,(z[i]-.3)/2.7));
+   pixels.data.set(good?[Math.round(245*t),Math.round(45+155*t),Math.round(165-85*t),255]:[0,0,0,255],i*4)}
+  b.putImageData(pixels,0,0);state={z,w,h,k};
+  for(const m of p.person_samples||[]){for(const ctx of [a,b]){ctx.strokeStyle='#fff';ctx.strokeRect(m.x-5,m.y-5,11,11);ctx.fillStyle='#fff';ctx.font='bold 15px sans-serif';ctx.fillText(m.label,m.x+8,m.y-3)}}
+  el('status').textContent=(saved?'已保存的采样帧 ':'实机抓取的快照 ')+'#'+p.frame.sequence+'，采集时间 '+new Date(p.frame.timestamp*1000).toLocaleTimeString()+'。画面固定，适合逐点比较。';
+  el('notes').textContent=(p.person_samples||[]).map(m=>m.label+'距光心 '+m.range_m.toFixed(2)+' 米').join('，');
+ }catch(e){if(run===serial){el('status').textContent='读取失败：'+e.message;for(const id of ['color','depth'])el(id).width=el(id).width}}
+}
+for(const id of ['color','depth'])el(id).onclick=e=>{if(!state)return;const {z,w,h,k}=state,r=e.target.getBoundingClientRect(),x=Math.min(w-1,Math.floor((e.clientX-r.left)*w/r.width)),y=Math.min(h-1,Math.floor((e.clientY-r.top)*h/r.height)),ax=[],ray=[];
+ for(let j=Math.max(0,y-5);j<=Math.min(h-1,y+5);j++)for(let i=Math.max(0,x-5);i<=Math.min(w-1,x+5);i++){let d=z[j*w+i];if(Number.isFinite(d)&&d>.1&&d<20){ax.push(d);ray.push(d*Math.hypot(1,(i-k.cx)/k.fx,(j-k.cy)/k.fy))}}
+ el('measure').textContent='像素 ('+x+', '+y+') 附近：'+(ax.length?'轴向深度 '+median(ax).toFixed(3)+' 米，距相机光心 '+median(ray).toFixed(3)+' 米，使用 '+ax.length+' 个有效像素。':'无有效深度。')};
+el('example').onclick=()=>loadFrame(true);el('live').onclick=()=>loadFrame(false);loadFrame(true)
+</script></html>

@@ -1,0 +1,8 @@
+prim,instances,visual_area_m2,physics_area_m2,intersection_area_m2,union_area_m2,miss_block_area_m2,false_block_area_m2,miss_block_rate,false_block_rate,mismatch_ratio
+/Wild/Scatter/Regrowth_Colliding,9744,8697.69,10133.7,8548.12,10283.27,149.56,1585.58,0.0145,0.1542,0.1687
+/Wild/Scatter/Outcrops,6618,14161.77,14357.42,13870.55,14648.64,291.22,486.88,0.0199,0.0332,0.0531
+/Wild/Scatter/Understory_Colliding,38067,4312.14,4894.5,4237.09,4969.55,75.05,657.41,0.0151,0.1323,0.1474
+/Wild/Scatter/Heather_Colliding,39463,5560.11,5947.33,5465.22,6042.22,94.89,482.11,0.0157,0.0798,0.0955
+/Wild/Scatter/Canopy,2449,729.5,902.02,691.7,939.81,37.8,210.31,0.0402,0.2238,0.264
+/Wild/Scatter/Shrubs,2334,1587.16,1660.36,1515.48,1732.03,71.67,144.88,0.0414,0.0836,0.125
+/Wild/Scatter/Deadwood,599,1104.77,1139.0,1084.48,1159.28,20.28,54.52,0.0175,0.047,0.0645

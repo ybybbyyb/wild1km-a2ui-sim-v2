@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>绕障软件回环</title><style>body{background:#101c29;color:#e1edf6;font:17px/1.7 system-ui;max-width:1200px;margin:24px auto;padding:20px}a{color:#82d8fa}img{max-width:100%;border-radius:12px;background:white}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192c3b;padding:24px;border-radius:14px;font:16px/1.7 system-ui}</style><a href="/tron1b/index.html">返回决策视频框</a> · <a href="/tron1b/lowlevel_report.html">前次算子对照</a><h1>绕障停滞修复 · 软件回环</h1><p>仅二维合成传感器与运动学验证。机器人运动关闭，实时传感器未连接。</p><img src="/guided_paths.png" alt="原 DWA 与引导 DWA 的模拟轨迹对照"><pre># 绕障停滞修复：软件回环验证
+
+2026-10-29。**原单圆柱绕障用例由 blocked 改为 arrived；当前 Harness 提案接口的软件回环也已完成。** 这是二维运动学测试，尚非真实红椅、模型权重推理、Isaac 或实机验证。没有机器人连接或电机消息，未启用 DevSpace。
+
+## 原因与修改
+
+原 DWA 只按最终目标评分，停在障碍前的局部最优。精确最近邻算子加速保持了该决策，所以不会解决停滞。
+增加 A*，仅在显式声明的已观测自由空间圆内搜索临时子目标，每帧重新规划。A* 的障碍膨胀和 DWA 跟踪净空统一；原参考碰撞阈值没有降低。当前合成配置中心净空要求从 0.31 m 提高到约 0.501 m，包含额外路线余量和栅格半对角线。增加整段候选弧线、制动尾段、足迹和采样余量的覆盖圆上界检查。
+
+初版曾在第 17 步进入 A* 膨胀区并被阻塞；没有清空起点或缩小余量，改为在 DWA 候选评分前应用同等膨胀条件。修正后的 detour 最小中心至障碍点距离为 0.506 m。
+
+这项修改是**规划策略变化**，不能归入输出等价的算子优化。之前 ExactTreeDWA 算子及其 Ashara 对照保持独立。
+
+## 当前 Harness 实际调用
+
+已核对实际导入文件为 `work/harness_core/harness/agent_harness.py`。由 LiveShadowHarness registry/dispatch 调用 `plan_local_trajectory` 共 **132 次**，提案仅交给 KinematicTransport 积分；模拟 142 步，最终位姿、朝向及停止条件满足。末端姿态处理由离线模拟执行器负责。
+每次提案仍为 proposal_only，电机消息数 0，goal_completion_verified=false。物理 progress_history 为空，图不新增物理到达节点；navigate_to 继续 blocked。没有替换正在运行的机器人导航后端。
+位置容差沿用原配置 0.18 m，航向容差沿用 0.15 rad；没有放宽到达判据。轨迹进入该容差并停止，不代表精确走到目标点中心。
+
+## 回归结果
+
+| 场景 | 方法 | 结果 | 模拟步数 | 最小中心净空/m | 碰撞 |
+|---|---|---|---|---|---|
+| detour | 原 DWA | blocked | 124 | 0.335 | False |
+| open | A* + DWA | arrived | 67 | — | False |
+| turn | A* + DWA | arrived | 63 | — | False |
+| blocked | A* + DWA | blocked | 0 | — | False |
+| detour | A* + DWA | arrived | 142 | 0.506 | False |
+| mirror | A* + DWA | arrived | 142 | 0.506 | False |
+| dense | A* + DWA | arrived | 142 | 0.506 | False |
+| rotated | A* + DWA | arrived | 142 | 0.506 | False |
+| wide_corridor | A* + DWA | arrived | 80 | 0.700 | False |
+| narrow_corridor | A* + DWA | blocked | 0 | — | False |
+| new_wall | A* + DWA | blocked | 16 | 0.663 | False |
+
+新方案 10 个场景：7 个可通行场景 arrived，3 个不可通行场景 blocked；全部 collision=false，全部 stop_confirmed=true。密集场景是同一障碍的重复采样，旋转与镜像是同一几何的变换，用于一致性检查，不能视为 7 个独立环境泛化成功。
+new_wall 是在执行有界模拟步时新增横墙，下一次观测后无可行路线并停止；这不是完整动态障碍预测验证。
+直行与转向仍到达；窄通道因更保守的路线余量而阻塞，不代表物理上必然不能通行。
+
+42 项测试通过，包括旧提案门禁、覆盖范围缺失/过期/错坐标系、净空边界、速度越界、非整除时间步。
+修正了提案轨迹使用 ceil 导致超出已检查 horizon 的问题，末端现在精确落在 horizon；同时增加实测速度与候选速度最终边界检查。
+
+## 选用与限制
+
+```python
+provider = DWAProposalBackend(route_guidance=True)
+# 作为既有 LiveShadowHarness 的 local_planner_provider 注入；默认仍关闭此策略。
+```
+
+除原快照字段外，必须提供 observed_free_radius、free_space_verified、free_space_timestamp、free_space_frame=&#x27;base_link&#x27;、free_space_center=[0,0]。覆盖圆以当前机身中心为圆心，不能直接使用偏置相机或旧位姿的半径；时间需与障碍扫描同步。当前只有合成理想距离传感器提供这一契约。真实遮挡区和无返回区域不能默认可通行，live commissioning 门禁继续保持。
+
+圆形 0.23 m 机器人半径和本场景障碍均为参考模型。实装外参、支架线缆完整碰撞轮廓、真实自由空间覆盖和底盘 WALK 零速滑动仍未验收。NavDP / ViPlanner 实际权重推理仍待完成。
+
+## 复现
+
+```powershell
+py -3.11 -m pytest -q work/lowlevel_integration/test_guided.py work/lowlevel_integration/test_integration.py work/navigation_prep/test_local_planner.py
+py -3.11 work/lowlevel_integration/harness_loop.py outputs/lowlevel_integration/guided_harness_loop.json
+py -3.11 work/lowlevel_integration/validate_guided.py outputs/lowlevel_integration/guided_results.json
+```
+
+本轮 JSON 保留每一步位姿、命令、停止原因和 Harness 调用回执。只读复审提出的时域、速度与覆盖坐标系问题均已修复并增加测试。
+</pre></html>

@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>TRON 三后端静止对照</title>
+<style>
+body{background:#101c26;color:#edf5fa;font:16px/1.6 system-ui;margin:2% auto;padding:0 16px;max-width:1330px}a{color:#8cd7f7}button{font:inherit;background:#284050;color:#fff;padding:5px 14px;border:1px solid #537891;cursor:pointer}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}article{background:#192c39;padding:14px;border-radius:8px}h2{margin:0}svg{background:#12232f;width:100%;display:block}td,th{text-align:left;padding:.35em .7em;border-bottom:1px solid #435460}summary{cursor:pointer}pre{white-space:pre-wrap;max-height:12em;overflow:auto}strong{color:#91e5b6}
+</style>
+<h1>TRON 三后端静止对照</h1><button id="go">用新采集运行一次</button>　<a href="/tron1b/index.html">返回视频框</a>
+<p id="meta" role="status">读取独立调试结果…</p><main id="cards"></main>
+<p>三图使用相同米制俯视坐标。右方为机身前向，上方为左侧。灰点为候选基座坐标下的雷达回波，圆圈为起点，叉号为前方 0.50 米的名义目标。曲线是预测，机身保持静止。</p>
+<h2>单步时间</h2><table><thead><tr><th>后端</th><th>规划或推理</th><th>完整工具调用</th></tr></thead><tbody id="times"></tbody></table>
+<p>完整调用包含本次实际发生的导入、模型启动、远端通信和结果存档，共用传感器采集时间单独计算。</p>
+<h2>Harness 启动判断</h2><p id="verdict"></p><p id="limits"></p>
+<script>
+const $=id=>document.getElementById(id),ns='http://www.w3.org/2000/svg';
+function svgEl(svg,kind,props){const el=document.createElementNS(ns,kind);for(const [k,v] of Object.entries(props))el.setAttribute(k,v);svg.append(el);return el}
+function chart(card,pts,path){const s=svgEl(card,'svg',{viewBox:'0 0 300 230',role:'img','aria-label':'候选轨迹与障碍点俯视图'});let x=a=>75+a*180,y=b=>115-b*180;
+for(const [a,b] of pts){let px=x(a),py=y(b);if(px>0&&px<300&&py>0&&py<230)svgEl(s,'circle',{cx:px,cy:py,r:1.8,fill:'#879baa'})}
+svgEl(s,'line',{x1:0,y1:115,x2:300,y2:115,stroke:'#3b5666'});
+if(path.length)svgEl(s,'polyline',{points:[[0,0],...path].map(([a,b])=>x(a)+','+y(b)).join(' '),fill:'none',stroke:'#56dcc8','stroke-width':3});
+for(const [a,b] of path)svgEl(s,'circle',{cx:x(a),cy:y(b),r:2,fill:'#56dcc8'});
+svgEl(s,'circle',{cx:x(0),cy:y(0),r:6,fill:'none',stroke:'#fff','stroke-width':2});
+svgEl(s,'path',{d:'M160 110l10 10m0 -10l-10 10',stroke:'#ffbb66','stroke-width':2});
+}
+function line(el,value){let p=document.createElement('p');p.textContent=value;el.append(p)}
+function render(r){$('meta').textContent='采集 '+r.snapshot+'，参考帧 #'+r.last_sequence+'，同窗点数 '+r.point_count+'。DWA 与 NeuPAN 共用平面点集，NavDP 使用配套 RGB-D 历史。';$('cards').replaceChildren();$('times').replaceChildren();
+for(const [k,v] of Object.entries(r.results)){const card=document.createElement('article'),d=v.data||{},title=document.createElement('h2');title.textContent={dwa:'DWA',navdp:'NavDP',neupan:'NeuPAN'}[k];card.append(title);$('cards').append(card);
+const tr=d.trajectory||[],xy=tr.map(p=>k==='navdp'?p.slice(0,2):p.slice(1,3));chart(card,r.plotted_points_xy_m||[],xy);
+let reason=v.error||d.stop_reason||'有候选动作';
+if(reason==='no collision-free admissible velocity')reason=d.candidates_evaluated+' 个速度候选均未通过碰撞检查';
+if(reason==='model_zero_xy_trajectory')reason='第五点和终点的平面位移均在停止阈值内';
+if(reason==='planner_collision_stop')reason='模型距离 '+d.min_model_distance_m.toFixed(3)+' m，停车阈值 '+d.collision_threshold_m.toFixed(2)+' m';
+line(card,reason);line(card,'轨迹点 '+xy.length+' 个，最终速度 '+(d.proposed_velocity?JSON.stringify(d.proposed_velocity):'无可行输出')+'。');
+const detail=document.createElement('details'),sm=document.createElement('summary'),pre=document.createElement('pre');sm.textContent='查看每个原始轨迹点';pre.textContent=JSON.stringify(tr);detail.append(sm,pre);card.append(detail);
+const row=document.createElement('tr');for(const t of [title.textContent,(d.inference_ms??d.planner_ms)?.toFixed(1)+' ms',(v.full_call_ms/1000).toFixed(3)+' s']){let td=document.createElement('td');td.textContent=t;row.append(td)}$('times').append(row)}
+const h=r.harness;$('verdict').textContent='新帧 #'+h.input_frame+' → #'+h.feedback_frame+'，决策 '+(h.action?.tool??'无有效动作')+'，'+h.mode+'，直行放行 '+(h.admission.detail.preflight.accepted?'是':'否')+'，电机消息 '+h.motor_messages+'。';
+$('limits').textContent='原厂平面矩形内有 '+r.inside_planar_box+' 个回波，来源可能是机身或周边物体。实装外参与起身、直行、降姿扫掠空间的验收状态为 '+h.corridor.status+'。';
+}
+async function load(fresh){$('go').disabled=true;try{if(fresh)$('meta').textContent='从 Jetson 采集共用数据，随后启动三个规划器并重新检查实机状态…';
+const url=fresh?'http://127.0.0.1:18766/backend-comparison':'/backend_comparison.json';const resp=await fetch(url,{method:fresh?'POST':'GET',cache:'no-store'});const r=await resp.json();if(!resp.ok)throw Error(r.error||resp.status);render(r)}catch(e){$('meta').textContent='读取失败：'+e.message}finally{$('go').disabled=false}}
+$('go').onclick=()=>load(true);load(false);
+</script></html>

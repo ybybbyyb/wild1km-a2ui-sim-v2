@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>导航后端与算子对照</title><style>body{background:#101c29;color:#e1edf6;font:17px/1.7 system-ui;max-width:1200px;margin:30px auto;padding:20px}a{color:#82d8fa}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192c3b;padding:24px;border-radius:14px;font:16px/1.7 system-ui}</style><a href="/tron1b/index.html">返回决策视频框</a><h1>导航后端与 DWA 算子对照</h1><pre># 导航后端接入与 DWA 算子对照
+
+2026-10-29。采用结论：**通过；作为 DWA 提案适配器的显式可选优化**。本轮没有机器人连接或运动指令，没有启用 DevSpace。当前 NeuPAN 默认后端保持。
+
+## 接入结果
+
+HiPAN 分支 `codex/lowlevel-navigation-20261029` 的 90 项测试，本轮 HiPAN 和本地分别重新通过 90/90。初次 HiPAN 运行遇到系统 pytest/anyio 插件版本冲突，关闭第三方 pytest 自动加载后复现。初次本地快照遗漏 datasets，补齐后复现。新增适配与既有只读门禁共 20/20 通过。
+
+DWA 已接入当前 LiveShadowHarness 的真实 registry/dispatch，通过 `plan_local_trajectory` 返回提案、0 条电机消息，不写入到达或导航进展。适配器无执行 transport。world → base → world 变换已用非零位置及 90° 朝向测试。
+
+NavDP / ViPlanner 当前只有 HTTP 协议验证，尚无实际权重推理；Nav2 是 NavigateToPose 执行接口，不能直接作为当前只读提案 provider。完整差异及复现见 work/lowlevel_integration/README.md。
+
+## Ashara 实测
+
+CPU 单线程、FP64、合成静态障碍点。每种点数 8 个场景 × 4 轮，交替执行先后顺序，共 128 对；耗时包含整个 DWA.command、每帧 KDTree 构建与查询。40 点回退原控制器；256 点及以上使用精确树查询，不缓存跨帧点云。
+
+| 障碍点数 | P50/ms，原 → 优化 | P95/ms，原 → 优化 | P50 加速 |
+|---|---|---|---|
+| 40 | 42.64 → 45.12 | 44.18 → 47.19 | 0.95× |
+| 256 | 193.32 → 22.86 | 195.63 → 25.26 | 8.46× |
+| 1024 | 727.10 → 26.46 | 728.88 → 28.56 | 27.48× |
+| 4096 | 2641.23 → 28.82 | 2672.54 → 34.39 | 91.65× |
+
+速度输出或阻塞结果不一致：**0/128**。160 组原始净空值对照最大误差 **0.00e+00**，另有 5 组接触边界及重复点检查。原始 105 个候选、评分权重、候选顺序、FP64、圆形碰撞轮廓、采样时间、制动尾段和碰撞阈值均保持。精度门槛 1e-6；256 点以上每一轮 P50 收益至少 5%、P95 不退化。
+
+此数字是 DWA 控制计算耗时，**不是 GPU 模型推理、整机控制周期或绕椅成功率**。点云分布、配置及 CPU 会影响收益。40 点保留原路径，额外分支及测量噪声仍可有小幅开销。
+
+第一轮 pilot 按生成前的点数分桶，过滤后 256 点桶落到原路径，未通过门槛，保留为 pilot_results.json。最终对照改为过滤后严格保证 40/256/1024/4096 点，未修改控制器实现。
+
+## 闭环行为与剩余阻塞
+
+二维运动学五场景的优化前后命令序列、位姿及结果完全一致：open arrived（59 步），turn arrived（61 步），blocked blocked（0 步），detour blocked（124 步），detour_dense blocked（124 步；重复采样成 320 点，实际经过树查询分支）。**原有单障碍绕行停滞仍在**；精确算子优化不会改变规划决策。需要规划层的子目标/全局路径或实际 NavDP 路径质量验证。
+
+NavDP 官方源码已核对至 bff5eb8857f50e082243fb455d312409daabc3aa：RGB-D 编码已位于扩散循环外；真正待测项是重复拼接、mask 设备拷贝、位置编码和固定形状 decoder。ViPlanner 待测 Mask2Former 前端及 CPU/GPU 复制。尚无这些模型的端到端加速结论。
+
+实装外参、完整碰撞轮廓和底盘零速保持没有通过本次软件测试解除。0.23 m 圆半径是参考模型，不代表 TRON 实体尺寸。当前工具仍保留 live commissioning 阻断。
+
+## 来源
+
+- HiPAN 工作树基线 7e1243f945f760150b8918ec85ba8ef7ba3610d5，加未提交/未跟踪导航代码；没有直接合入运行主目录。
+- snapshot.tgz 两端 SHA256：b3314d04494905a7ea34377ca27524a4b7c991a2bb35691df781c9ce08a10a04；datasets 后续另补。
+- Ashara：/home/ashara/research/lowlevel_integration_20261029/final_results.json。
+- [官方 NavDP 源码](https://github.com/InternRobotics/NavDP/blob/bff5eb8857f50e082243fb455d312409daabc3aa/baselines/navdp/policy_network.py)
+- [ViPlanner 基准包装](https://github.com/InternRobotics/NavDP/blob/bff5eb8857f50e082243fb455d312409daabc3aa/baselines/viplanner/viplanner_agent.py)
+</pre></html>

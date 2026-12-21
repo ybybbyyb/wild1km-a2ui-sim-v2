@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>TRON 底层导航</title>
+<style>body{font:17px/1.7 system-ui;background:#14212b;color:#eaf3fa;max-width:840px;margin:4% auto;padding:1rem}button{font:inherit;padding:.4em .9em}a{color:#8ddbf0}strong{color:#98e1c3}</style>
+<h1>TRON 底层导航</h1><p><a href="/tron1b/backend_comparison.html" style="color:#8ddbf0">三后端轨迹对照</a></p><p>NavDP 在 Ashara 根据 TRON 连续八帧前视图像、对齐深度和名义前向 0.50 米目标计算候选轨迹。轨迹用于静止联调，底盘的启动条件由独立执行器检查。</p>
+<button id="run">用新帧运行 NavDP 预览</button>
+<p id="state" aria-live="polite">加载已保存的调用记录…</p>
+<p>当前调试口按需启动 GPU 模型，页面会一起显示模型启动、推理和完整工具调用的耗时。</p><p><a href="/tron1b/straight_inspection.html">直行与下蹲判断</a>　<a href="/tron1b/index.html">返回视频框</a></p>
+<script>
+const run=document.querySelector('#run'),state=document.querySelector('#state');
+function render(r){if(r.status!=='success')throw Error(r.error||'模型调用失败');const d=r.data;
+state.textContent='输入帧 #'+d.frame.sequence+'，'+d.backend+' 返回 '+d.trajectory.length+' 个轨迹点，适配器判断'+(d.model_stop?'停车':'有候选前进轨迹')+'。模型启动 '+(d.model_startup_ms/1000).toFixed(2)+' 秒，GPU 推理 '+(d.inference_ms/1000).toFixed(3)+' 秒，完整工具调用 '+(r.elapsed_ms/1000).toFixed(2)+' 秒。底盘指令 '+r.physical_commands+' 条。';}
+async function load(fresh){run.disabled=true;try{const response=await fetch(fresh?'http://127.0.0.1:18766/navigation-proposal':'/navdp_last_receipt.json',{method:fresh?'POST':'GET',cache:'no-store'});const r=await response.json();if(!response.ok)throw Error(r.error||'读取失败');render(r)}catch(e){state.textContent=e.message}finally{run.disabled=false}}
+run.onclick=()=>{state.textContent='正在加载模型，并从 Jetson 原始端口采集图像…';load(true)};load(false);
+</script></html>
