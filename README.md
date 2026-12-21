@@ -40,6 +40,16 @@ start-a2ui.bat --lan
 
 ---
 
+## Android 平板/手机直接安装（APK）
+
+前往 [**Releases 最新版本**](https://github.com/ybybbyyb/wild1km-a2ui-sim-v2/releases/latest) 或直接下载 [**`WildIsaac-A2UI-Sim.apk`**](https://github.com/ybybbyyb/wild1km-a2ui-sim-v2/releases/download/v2.0.0/WildIsaac-A2UI-Sim.apk)（约 142 MB）：
+
+- 集成 WildIsaac A2UI 仿真台、TRON1B / Corridor 感知工作台与实机桥接配置（针对平板横屏 16:10 优化）。
+- 当前上传的 APK 为现有 12 月 18 日统一构建版（基于 v1 前端，不含 v2 新增的 LLM-RSI 面板）。
+- 安装前如系统提示未知来源，请允许「安装未知应用」后继续。
+
+---
+
 ## 从源码构建与运行
 
 环境要求：Node.js 18+
