@@ -21,7 +21,7 @@ export function MaplessLab({strategy}:{strategy:Strategy}){
   const ref=useRef<HTMLCanvasElement>(null)
   const view=useRef<ReturnType<typeof mountLocal>>()
   const [light,setLight]=useState(0)
-  const [state,setState]=useState('正在校验 Solid V4 …')
+  const [state,setState]=useState('正在校验 Solid V4 简模 …')
   const [reason,setReason]=useState('INTERLOCK')
   useEffect(()=>{
     try{view.current=mountLocal(ref.current!,setState)}catch{setState('WebGL 不可用 · 已停止')}
@@ -46,7 +46,7 @@ export function MaplessLab({strategy}:{strategy:Strategy}){
   }
   return <div className="app-shell kl">
     <header className="app-header">
-      <strong>KOSMO　1124　/　Solid V4</strong>
+      <strong>KOSMO　1124　/　Solid V4 简模</strong>
       <nav><a href={mapped}>A　有图导航</a><b>B　无图观察</b><a href={walkthrough}>步行漫游 ↗</a></nav>
       <small>仅仿真 · HOLD</small>
     </header>

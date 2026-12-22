@@ -21,8 +21,8 @@ export function selectMode(search:string):'mapped'|'invalid'|Strategy {
 }
 // Renderer contract only. Never pass asset URLs or transforms to the planner.
 export const visual = {
-  url: '/assets/indoor-scans/'+sceneId+'/solid_trench_candidate.glb',
-  sha: 'dc28fd79b807e9005738b8ff0f67d33807980dd30d83538203cde302f09d5bac',
+  url: '/assets/indoor-scans/'+sceneId+'/solid_trench_cpu.glb',
+  sha: 'bf9249d4f0f224a1e0eb9f9d8d221286d55b69616e299ac772f15f6e121fad7b',
   // Standstill illustration at the existing cable trench bookmark, in survey metres
   eye:[22.3,-3.5,1.50], yaw:45, pitch:-30
 } as const
