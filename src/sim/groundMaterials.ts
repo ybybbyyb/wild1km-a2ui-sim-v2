@@ -31,6 +31,7 @@ export const SURFACE_ORDER: SurfaceMaterialId[] = [
   'mud',
   'pebble',
   'pine_litter',
+  'earth_slope',
 ];
 
 export const SURFACE_PHYSICS: Record<SurfaceMaterialId, SurfacePhysics> = {
@@ -112,6 +113,19 @@ export const SURFACE_PHYSICS: Record<SurfaceMaterialId, SurfacePhysics> = {
     astarCostAdd: 0.1,
     roughness: 0.94,
   },
+  earth_slope: {
+    id: 'earth_slope',
+    index: 6,
+    label: '裸露大土坡',
+    friction: 0.56,
+    speedFactor: 0.76,
+    turnDamping: 0.82,
+    slipFactor: 0.24,
+    sinkageM: 0.036,
+    slamNoiseMul: 1.18,
+    astarCostAdd: 0.75,
+    roughness: 0.87,
+  },
 };
 
 const SURFACE_BY_INDEX: SurfacePhysics[] = SURFACE_ORDER.map((id) => SURFACE_PHYSICS[id]);
@@ -172,8 +186,9 @@ export function buildCanopyDensityGrid(
 }
 
 /**
- * Classify dominant ground material (surfaceGrid: Uint8Array) and smooth 4-channel texture
- * splat weights (surfaceWeights: [bedrock, gravel, mudPebble, pineLitter]; grass = 1 - sum).
+ * Classify dominant ground material (surfaceGrid: Uint8Array) and smooth texture splat weights
+ * (surfaceWeights: [bedrock, gravel, mudPebble, pineLitter], earthWeights: [earth_slope];
+ * grass = 1 - sum).
  */
 export function buildGroundSurfaceGrids(
   gridSize: number,
@@ -181,11 +196,14 @@ export function buildGroundSurfaceGrids(
   heights: Float32Array,
   slopesDeg: Float32Array,
   canopyDensity: Float32Array,
-  sceneId: SceneId
-): { surfaceGrid: Uint8Array; surfaceWeights: Float32Array } {
+  sceneId: SceneId,
+  cliffMask?: Float32Array,
+  earthenSlopeMask?: Float32Array
+): { surfaceGrid: Uint8Array; surfaceWeights: Float32Array; earthWeights: Float32Array } {
   const n = gridSize * gridSize;
   const surfaceGrid = new Uint8Array(n);
   const surfaceWeights = new Float32Array(n * 4);
+  const earthWeights = new Float32Array(n);
   const hasStation = sceneId !== 'highlands_1km';
 
   for (let r = 0; r < gridSize; r++) {
@@ -218,7 +236,11 @@ export function buildGroundSurfaceGrids(
       let wGravel = 0;
       let wMudPebble = 0;
       let wLitter = 0;
+      let wEarth = 0;
       let domId: SurfaceMaterialId = 'grass';
+
+      const cMask = cliffMask ? cliffMask[idx] : 0;
+      const eMask = earthenSlopeMask ? earthenSlopeMask[idx] : 0;
 
       // 1) Wet riverbanks, pebble beaches & damp hollows
       const isPebble = wInfo.depth > -0.05 || wInfo.bankDistM < 2.2;
@@ -236,32 +258,51 @@ export function buildGroundSurfaceGrids(
         if (wMudPebble > 0.45) domId = 'mud';
       }
 
-      // 2) Exposed alpine granite bedrock on steep ridges / escarpments / high peaks
+      // 2) Exposed alpine granite bedrock on steep ridges / sheer cliff walls / high peaks
       const rockBySlope = clamp((slope - 13.5) / 8.0, 0, 1);
+      const rockByCliff = Math.max(cMask > 0.28 ? cMask : 0, slope >= 34 ? clamp((slope - 26) / 14, 0, 1) : 0);
       const rockByElev = z > 20 ? clamp((z - 20) / 28, 0, 0.85) * clamp((slope - 8) / 10, 0, 1) : 0;
       const rockByPatch = pRock > 0.72 && slope > 9.0 ? clamp((pRock - 0.72) * 3.0, 0, 0.65) : 0;
-      wRock = Math.max(rockBySlope, rockByElev, rockByPatch);
+      wRock = Math.max(rockBySlope * (1 - eMask * 0.75), rockByCliff, rockByElev * (1 - eMask * 0.6), rockByPatch * (1 - eMask * 0.7));
 
-      // 3) Loose scree / gravel on moderate slopes and mineral patches
+      // 3) Big bare earthen / clay embankments (大土坡)
+      if (!isPebble && slope < 44) {
+        const byLandform = eMask > 0.14 ? clamp(eMask * 1.15 * (1 - clamp((slope - 38) / 8, 0, 1)), 0, 0.96) : 0;
+        const byNaturalPatch =
+          slope >= 16 && slope <= 28 && pGravel > 0.62 && pRock < 0.45
+            ? clamp((pGravel - 0.62) * 2.1, 0, 0.62)
+            : 0;
+        wEarth = Math.max(byLandform, byNaturalPatch * (1 - cMask));
+        if (wEarth > 0.35 && cMask < 0.35) {
+          wRock *= 1.0 - wEarth * 0.72;
+        }
+      }
+
+      // 4) Loose scree / gravel on moderate slopes and mineral patches
       const gravBySlope = slope >= 9.0 && slope <= 21.0
         ? Math.sin(clamp((slope - 9.0) / 12.0, 0, 1) * Math.PI) * 0.88
         : 0;
       const gravByPatch = pGravel > 0.56 ? clamp((pGravel - 0.56) * 1.9, 0, 0.76) : 0;
-      wGravel = Math.max(gravBySlope, gravByPatch * (1 - wMudPebble * 0.7));
+      wGravel = Math.max(gravBySlope, gravByPatch * (1 - wMudPebble * 0.7)) * (1 - wEarth * 0.75);
 
-      // 4) Soft reddish-brown pine needle litter under dense conifers
+      // 5) Soft reddish-brown pine needle litter under dense conifers
       if (!isPebble && canopy > 0.16) {
-        wLitter = clamp((canopy - 0.14) / 0.52, 0, 0.94) * (1 - wMudPebble * 0.6) * (1 - wRock * 0.7);
+        wLitter =
+          clamp((canopy - 0.14) / 0.52, 0, 0.94) *
+          (1 - wMudPebble * 0.6) *
+          (1 - wRock * 0.7) *
+          (1 - wEarth * 0.75);
       }
 
       // Normalize splat weights so total <= 1.0 (remainder is base mossy grass)
-      const sum = wRock + wGravel + wMudPebble + wLitter;
+      const sum = wRock + wGravel + wMudPebble + wLitter + wEarth;
       if (sum > 1.0) {
         const inv = 1.0 / sum;
         wRock *= inv;
         wGravel *= inv;
         wMudPebble *= inv;
         wLitter *= inv;
+        wEarth *= inv;
       }
 
       const wOff = idx * 4;
@@ -269,10 +310,15 @@ export function buildGroundSurfaceGrids(
       surfaceWeights[wOff + 1] = wGravel;
       surfaceWeights[wOff + 2] = wMudPebble;
       surfaceWeights[wOff + 3] = wLitter;
+      earthWeights[idx] = wEarth;
 
       // Determine dominant physical material id
       if (isPebble) {
         domId = 'pebble';
+      } else if (wRock >= 0.52 && (cMask > 0.25 || slope >= 34)) {
+        domId = 'bedrock';
+      } else if (wEarth >= 0.34 && wEarth >= wRock && wEarth >= wGravel && wEarth >= wMudPebble && wEarth >= wLitter) {
+        domId = 'earth_slope';
       } else if (wMudPebble >= 0.34 && wMudPebble >= wRock && wMudPebble >= wGravel && wMudPebble >= wLitter) {
         domId = 'mud';
       } else if (wRock >= 0.36 && wRock >= wGravel && wRock >= wLitter) {
@@ -289,7 +335,7 @@ export function buildGroundSurfaceGrids(
     }
   }
 
-  return { surfaceGrid, surfaceWeights };
+  return { surfaceGrid, surfaceWeights, earthWeights };
 }
 
 export interface GroundSurfaceSample extends SurfacePhysics {

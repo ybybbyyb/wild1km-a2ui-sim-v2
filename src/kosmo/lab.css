@@ -1,0 +1,21 @@
+.kl{color:#dbeafe;font:14px/1.55 system-ui,sans-serif}
+.kl .workbench-body{grid-template-columns:clamp(230px,22vw,315px) minmax(0,1fr) clamp(220px,22vw,315px)}
+.kl .app-header{height:auto;min-height:54px;flex-wrap:wrap;gap:8px}
+.kl nav{display:flex;gap:22px}
+.kl small,.kl p,.kl .kl-row span{font-size:12px;color:#9eb3ca;font-weight:400}
+.kl h2{font-size:15px;margin:12px 0}
+.kl h2 small{float:right;padding-top:2px}
+.kl .sidebar-left,.kl .sidebar-right{padding:8px 18px 20px}
+.kl a{color:#9ad1fd;text-decoration:none}
+.kl b{color:#6af4ed}
+.kl button,.kl .kl-choice{padding:7px 10px;color:#dbeafe;background:#122138;border:1px solid #293e55;border-radius:7px;cursor:pointer;margin:0 4px 8px 0}
+.kl .kl-choice{display:block;padding:14px 12px}
+.kl .kl-choice p{margin:5px 0 0}
+.kl a:hover,.kl button:hover{color:white;border-color:#9ad1fd}
+.kl [aria-current=page],.kl button[aria-pressed=true]{color:#6af4ed;background:#11323b;border-color:#29acac}
+.kl .viewport-center canvas{touch-action:none;cursor:grab;position:absolute;inset:0}
+.kl .viewport-center .kl-tag{position:absolute;inset:14px auto auto 14px;width:auto;height:auto;padding:7px 12px;border-radius:5px;pointer-events:none;background:#081625da;font-size:12px}
+.kl img{display:block;width:100%;max-height:39vh;object-fit:contain}
+.kl .kl-row{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #25334a}
+.kl .protocol-footer{padding:12px 18px;height:auto;font-size:12px;color:#b7c8df}
+@media(max-width:830px){.kl{overflow:auto}.kl .sim-workspace{display:block}.kl .workbench-body{display:flex;flex-direction:column}.kl .viewport-center{order:-1;height:50vh;flex:none}.kl img{max-height:55vh}}

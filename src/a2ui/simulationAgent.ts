@@ -138,6 +138,7 @@ export class WildSimA2uiAgent {
       speedMultiplier: 1.5,
       cameraMode: 'follow',
       customGoal: null,
+      trenchPhysicsEnabled: Boolean(terrain.trenchSupport),
     };
 
     this.engine = new RsiSimulationEngine(terrain, initialConfig);

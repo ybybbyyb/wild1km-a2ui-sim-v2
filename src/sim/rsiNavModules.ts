@@ -9,6 +9,11 @@ import {
 import { getDefaultMechanismsForModule, RSI_NAV_PROFILES } from './profiles';
 import { stationHit } from './station';
 import { isTerrainValidCell, sampleTerrainHeight, sampleTerrainSlopeDeg } from './terrainLoader';
+import {
+  queryTrenchCell,
+  queryTrenchPlanHazard,
+  TRENCH_STEP_CLIMB_LIMIT_M,
+} from './trenchPhysics';
 import type {
   DynamicObstacle,
   GuardPredicate,
@@ -493,6 +498,13 @@ function evalUnicycleArc(
   let minClearance = 8.0 * scaleFactor;
   let prevWx = px;
   let prevWy = py;
+  const startTrenchCell = terrain.trenchSupport
+    ? queryTrenchCell(terrain.trenchSupport, px, py)
+    : null;
+  let prevWz =
+    startTrenchCell && Number.isFinite(startTrenchCell.topSupportZ)
+      ? startTrenchCell.topSupportZ
+      : sampleTerrainHeight(terrain, px, py);
   let lx = 0;
   let ly = 0;
 
@@ -520,11 +532,34 @@ function evalUnicycleArc(
       safe = false;
       minClearance = 0;
     }
-    if ((terrain.isSmall3dgs || terrain.drive || terrain.miami) && !isTerrainValidCell(terrain, wx, wy)) {
+    const trenchCell = terrain.trenchSupport
+      ? queryTrenchCell(terrain.trenchSupport, wx, wy)
+      : null;
+    if (terrain.trenchSupport && trenchCell !== null) {
+      const thz = queryTrenchPlanHazard(terrain.trenchSupport, wx, wy, robotRadius, 0.12, prevWz);
+      const stepJump =
+        Number.isFinite(trenchCell.topSupportZ) && Number.isFinite(prevWz)
+          ? Math.abs(trenchCell.topSupportZ - prevWz)
+          : 0;
+      if (!thz.safe || stepJump > TRENCH_STEP_CLIMB_LIMIT_M) {
+        safe = false;
+        minClearance = Math.min(minClearance, 0.02);
+      } else if (thz.nearEdge) {
+        minClearance = Math.min(minClearance, 0.18);
+      }
+      if (Number.isFinite(trenchCell.topSupportZ)) {
+        prevWz = trenchCell.topSupportZ;
+      }
+    } else if (
+      (terrain.isSmall3dgs || terrain.drive || terrain.miami) &&
+      !isTerrainValidCell(terrain, wx, wy)
+    ) {
       safe = false;
       minClearance = Math.min(minClearance, 0.05);
     }
-    const slope = sampleTerrainSlopeDeg(terrain, wx, wy);
+    const slope = trenchCell
+      ? (Math.acos(clamp(trenchCell.normal[2], -1, 1)) * 180) / Math.PI
+      : sampleTerrainSlopeDeg(terrain, wx, wy);
     if (slope > maxSlopeDeg * 1.15) {
       safe = false;
       minClearance = Math.min(minClearance, 0.08);
@@ -544,6 +579,74 @@ function evalUnicycleArc(
   }
 
   return { safe, minClearance: Math.max(0, minClearance), endLocal: [lx, ly], worldPts };
+}
+
+const RECOVERY_OFFSETS_RAD = [0.45, -0.45, 0.9, -0.9, 1.4, -1.4, 2.0, -2.0, 2.7, -2.7];
+
+/**
+ * Choose a non-chattering recovery yaw rate when all forward arcs are blocked,
+ * probing candidate headings with the same safety evaluator instead of flipping around bearing ≈ 0.
+ */
+function pickSafeRecoveryYawRate(params: {
+  px: number;
+  py: number;
+  pyaw: number;
+  desiredYaw: number;
+  bearing: number;
+  prevW: number;
+  vTop: number;
+  scaleFactor: number;
+  horizon: number;
+  maxTurnRate: number;
+  terrain: TerrainData;
+  localObs: LocalObstaclePoint[];
+  nearbyStatic: ObstacleInstance[];
+  dynamicObstacles: DynamicObstacle[];
+  marginM: number;
+  robotRadius: number;
+  bodyHeightM: number;
+  maxSlopeDeg: number;
+}): number {
+  const probeV = Math.max(0.12 * params.scaleFactor, Math.min(params.vTop, 0.35 * params.scaleFactor));
+  const prevSign = Math.abs(params.prevW) > 0.1 ? Math.sign(params.prevW) : 0;
+  let bestScore = -Infinity;
+  let bestOffset = 0;
+
+  for (const offset of RECOVERY_OFFSETS_RAD) {
+    const candYaw = wrapAngle(params.pyaw + offset);
+    const res = evalUnicycleArc(
+      probeV,
+      0,
+      params.horizon,
+      params.px,
+      params.py,
+      candYaw,
+      params.terrain,
+      params.localObs,
+      params.nearbyStatic,
+      params.dynamicObstacles,
+      params.marginM,
+      params.robotRadius,
+      params.bodyHeightM,
+      params.maxSlopeDeg,
+      params.scaleFactor
+    );
+    if (!res.safe) continue;
+    const goalErr = Math.abs(wrapAngle(params.desiredYaw - candYaw));
+    const consistencyBonus = prevSign !== 0 && Math.sign(offset) === prevSign ? 0.12 : 0;
+    const score = -goalErr + 0.08 * res.minClearance + consistencyBonus;
+    if (score > bestScore) {
+      bestScore = score;
+      bestOffset = offset;
+    }
+  }
+
+  const turnMag = Math.min(1.2, params.maxTurnRate);
+  if (bestOffset !== 0) {
+    return clamp(Math.sign(bestOffset) * turnMag, -params.maxTurnRate, params.maxTurnRate);
+  }
+  const fallbackSign = prevSign !== 0 ? prevSign : params.bearing >= 0 ? 1 : -1;
+  return clamp(fallbackSign * turnMag, -params.maxTurnRate, params.maxTurnRate);
 }
 
 export function stepRsiUnderlyingNav(input: RsiNavStepInput): RsiNavStepResult {
@@ -865,11 +968,26 @@ export function stepRsiUnderlyingNav(input: RsiNavStepInput): RsiNavStepResult {
       }
       if (!picked) {
         chosenV = 0;
-        chosenW = clamp(
-          (bearing >= 0 ? 1 : -1) * Math.min(1.2, maxTurnRate),
-          -maxTurnRate,
-          maxTurnRate
-        );
+        chosenW = pickSafeRecoveryYawRate({
+          px,
+          py,
+          pyaw,
+          desiredYaw,
+          bearing,
+          prevW: input.prevW ?? 0,
+          vTop,
+          scaleFactor,
+          horizon,
+          maxTurnRate,
+          terrain,
+          localObs: effectiveLocalObs,
+          nearbyStatic: effectiveNearbyStatic,
+          dynamicObstacles,
+          marginM: effectiveArcMarginM,
+          robotRadius,
+          bodyHeightM,
+          maxSlopeDeg: robot.maxSlopeDeg,
+        });
         blocked = true;
         nextHeldDetourSteps = Math.max(nextHeldDetourSteps, 2);
       }
@@ -970,11 +1088,26 @@ export function stepRsiUnderlyingNav(input: RsiNavStepInput): RsiNavStepResult {
         }
       } else {
         chosenV = 0;
-        chosenW = clamp(
-          (bearing >= 0 ? 1 : -1) * Math.min(1.2, maxTurnRate),
-          -maxTurnRate,
-          maxTurnRate
-        );
+        chosenW = pickSafeRecoveryYawRate({
+          px,
+          py,
+          pyaw,
+          desiredYaw,
+          bearing,
+          prevW: input.prevW ?? 0,
+          vTop,
+          scaleFactor,
+          horizon,
+          maxTurnRate,
+          terrain,
+          localObs: effectiveLocalObs,
+          nearbyStatic: effectiveNearbyStatic,
+          dynamicObstacles,
+          marginM: effectiveArcMarginM,
+          robotRadius,
+          bodyHeightM,
+          maxSlopeDeg: robot.maxSlopeDeg,
+        });
         blocked = true;
         nextHeldDetourSteps = Math.max(nextHeldDetourSteps, 3);
         for (const cand of perWPreview.slice(0, 4)) {
@@ -1127,11 +1260,26 @@ export function stepRsiUnderlyingNav(input: RsiNavStepInput): RsiNavStepResult {
         }
       } else {
         chosenV = 0;
-        chosenW = clamp(
-          (bearing >= 0 ? 1 : -1) * Math.min(1.2, maxTurnRate),
-          -maxTurnRate,
-          maxTurnRate
-        );
+        chosenW = pickSafeRecoveryYawRate({
+          px,
+          py,
+          pyaw,
+          desiredYaw,
+          bearing,
+          prevW: input.prevW ?? 0,
+          vTop,
+          scaleFactor,
+          horizon,
+          maxTurnRate,
+          terrain,
+          localObs: effectiveLocalObs,
+          nearbyStatic: effectiveNearbyStatic,
+          dynamicObstacles,
+          marginM: effectiveArcMarginM,
+          robotRadius,
+          bodyHeightM,
+          maxSlopeDeg: robot.maxSlopeDeg,
+        });
         blocked = true;
         nextHeldDetourSteps = Math.max(nextHeldDetourSteps, 3);
         for (const s of samples.slice(0, 4)) {
@@ -1235,7 +1383,26 @@ export function stepRsiUnderlyingNav(input: RsiNavStepInput): RsiNavStepResult {
       } else {
         // Safe in-place turn recovery when all forward arcs are blocked
         chosenV = 0;
-        chosenW = clamp((bearing >= 0 ? 1 : -1) * Math.min(1.2, maxTurnRate), -maxTurnRate, maxTurnRate);
+        chosenW = pickSafeRecoveryYawRate({
+          px,
+          py,
+          pyaw,
+          desiredYaw,
+          bearing,
+          prevW: input.prevW ?? 0,
+          vTop,
+          scaleFactor,
+          horizon,
+          maxTurnRate,
+          terrain,
+          localObs: effectiveLocalObs,
+          nearbyStatic: effectiveNearbyStatic,
+          dynamicObstacles,
+          marginM: effectiveArcMarginM,
+          robotRadius,
+          bodyHeightM,
+          maxSlopeDeg: robot.maxSlopeDeg,
+        });
         blocked = true;
         nextHeldDetourSteps = Math.max(nextHeldDetourSteps, 3);
         for (const cand of evaluatedForPreview.slice(0, 4)) {

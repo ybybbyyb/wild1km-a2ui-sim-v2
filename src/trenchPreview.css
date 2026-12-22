@@ -1,0 +1,265 @@
+:root {
+  color-scheme: dark;
+  --bg: #070d19;
+  --panel: rgba(13, 21, 38, 0.94);
+  --border: rgba(148, 163, 184, 0.18);
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --danger: #f87171;
+  --warn: #fbbf24;
+  --ok: #34d399;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, monospace;
+  font-size: 12px;
+}
+
+.tp-shell {
+  display: grid;
+  grid-template-columns: 390px 1fr;
+  width: 100%;
+  height: 100%;
+}
+
+.tp-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+}
+
+.tp-header h1 {
+  margin: 0 0 4px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.tp-sub {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.tp-banner {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  line-height: 1.45;
+  font-size: 11px;
+}
+
+.tp-banner.hold {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+}
+
+.tp-banner.ok {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.4);
+  color: #a7f3d0;
+}
+
+.tp-banner.physics {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #bae6fd;
+}
+
+.tp-card {
+  padding: 10px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid var(--border);
+}
+
+.tp-card-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #93c5fd;
+  margin-bottom: 8px;
+}
+
+.tp-btn-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tp-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tp-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.85);
+  color: var(--text);
+  padding: 6px 9px;
+  border-radius: 5px;
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.tp-btn:hover {
+  background: rgba(51, 65, 85, 0.9);
+}
+
+.tp-btn.active {
+  background: rgba(14, 165, 233, 0.22);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+}
+
+.tp-btn.primary {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: #34d399;
+  color: #d1fae5;
+  font-weight: 600;
+}
+
+.tp-btn.warn {
+  background: rgba(245, 158, 11, 0.2);
+  border-color: #fbbf24;
+  color: #fef3c7;
+}
+
+.tp-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+}
+
+.tp-kv {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+  padding-bottom: 3px;
+}
+
+.tp-kv span:first-child {
+  color: var(--muted);
+}
+
+.tp-kv span:last-child {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #f8fafc;
+}
+
+.tp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tp-table th,
+.tp-table td {
+  padding: 4px 5px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  text-align: left;
+}
+
+.tp-table th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.tp-pill {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.tp-pill.ok {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+.tp-pill.bad {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+}
+
+.tp-pill.hold {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+}
+
+.tp-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.tp-canvas-host {
+  width: 100%;
+  height: 100%;
+}
+
+.tp-hud-overlay {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  max-width: 410px;
+  padding: 8px 11px;
+  border-radius: 6px;
+  background: rgba(7, 13, 25, 0.84);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.tp-legend {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: rgba(7, 13, 25, 0.84);
+  border: 1px solid var(--border);
+  pointer-events: none;
+  font-size: 10px;
+}
+
+.tp-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}

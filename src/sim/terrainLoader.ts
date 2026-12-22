@@ -333,7 +333,13 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
   }
 
   // Amplify local topographic relief inspired by real DEM geomorphology before carving water
-  applyTopographicRelief(heights, gridSize, stepM, buildMeta.seed || 20261212, allRoutes);
+  const { cliffMask, earthenSlopeMask } = applyTopographicRelief(
+    heights,
+    gridSize,
+    stepM,
+    buildMeta.seed || 20261212,
+    allRoutes
+  );
 
   // Carve rivers, tributary creek, highland tarn & woodland pond before computing slopes
   applyWaterCarving(heights, gridSize, stepM, routeTerminals);
@@ -381,6 +387,12 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
     return slopesDeg[fr * gridSize + fc];
   };
 
+  const sampleCellIdxLocal = (x: number, y: number): number => {
+    const fc = clamp(Math.round((x + 500) / stepM), 0, gridSize - 1);
+    const fr = clamp(Math.round((y + 500) / stepM), 0, gridSize - 1);
+    return fr * gridSize + fc;
+  };
+
   const packedRng = createRng((buildMeta.seed || 20261212) + 313);
   const devStart = allRoutes[0]?.start_xyz;
   const followCamX = devStart ? devStart[0] - 7.5 : -9999;
@@ -395,7 +407,10 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
       const kind: ObstacleKind = id < 3 ? 'rocks' : id < 6 ? 'trees' : id < 9 ? 'bushes' : 'logs';
       if (kind === 'trees' && Math.hypot(x - followCamX, y - followCamY) < 4.5) continue;
       const slopeDeg = sampleSlopeLocal(x, y);
+      const cellIdx = sampleCellIdxLocal(x, y);
       if (kind === 'trees') {
+        if (slopeDeg > 33 || cliffMask[cellIdx] > 0.22) continue;
+        if (earthenSlopeMask[cellIdx] > 0.36 && slopeDeg > 16 && packedRng() < 0.88) continue;
         const heightM = computeTreeHeightM(x, y, slopeDeg, packedRng(), packedRng());
         const widthM = heightM * (0.34 + 0.16 * packedRng());
         const treeSpecies = (n * 73) % 100 < (sceneId === 'wild_A' ? 16 : sceneId === 'wild_B' ? 88 : 48) ? 1 : 0;
@@ -413,6 +428,8 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
           treeSpecies,
         });
       } else if (kind === 'bushes') {
+        if (slopeDeg > 40 || cliffMask[cellIdx] > 0.32) continue;
+        if (earthenSlopeMask[cellIdx] > 0.48 && slopeDeg > 20 && packedRng() < 0.75) continue;
         const sp = pickWoodlandShrubSpec(slopeDeg, packedRng(), packedRng());
         obstacles.push({
           x,
@@ -548,7 +565,9 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
     if (wInfo.depth > -0.05 || wInfo.bankDistM < 1.2) continue;
 
     const slopeDeg = sampleSlopeLocal(x, y);
-    if (slopeDeg > 36) continue;
+    const cellIdx = sampleCellIdxLocal(x, y);
+    if (slopeDeg > 33 || cliffMask[cellIdx] > 0.22) continue;
+    if (earthenSlopeMask[cellIdx] > 0.36 && slopeDeg > 16 && forestRng() < 0.88) continue;
 
     let blockedRoute = false;
     for (let i = 0; i < allRoutes.length; i++) {
@@ -667,6 +686,9 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
     if (sampleWaterInfo(x, y, z).depth > 0.06) continue;
 
     const slopeDeg = sampleSlopeLocal(x, y);
+    const cellIdx = sampleCellIdxLocal(x, y);
+    if (slopeDeg > 40 || cliffMask[cellIdx] > 0.32) continue;
+    if (earthenSlopeMask[cellIdx] > 0.48 && slopeDeg > 20 && shrubRng() < 0.75) continue;
     const sp = pickWoodlandShrubSpec(slopeDeg, shrubRng(), shrubRng());
     obstacles.push({
       kind: 'bushes',
@@ -686,13 +708,15 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
 
   // Build canopy density grid & multi-material ground surface physics + splat weights
   const canopyDensity = buildCanopyDensityGrid(gridSize, stepM, obstacles);
-  const { surfaceGrid, surfaceWeights } = buildGroundSurfaceGrids(
+  const { surfaceGrid, surfaceWeights, earthWeights } = buildGroundSurfaceGrids(
     gridSize,
     stepM,
     heights,
     slopesDeg,
     canopyDensity,
-    sceneId
+    sceneId,
+    cliffMask,
+    earthenSlopeMask
   );
 
   // Sync route start/goal elevations & delta to the relief-enhanced terrain heights
@@ -741,6 +765,7 @@ export async function loadWild1kmTerrain(sceneId: HighlandsId | 'highlands_1km' 
     slopesDeg,
     surfaceGrid,
     surfaceWeights,
+    earthWeights,
     canopyDensity,
     obstacles,
     tasks: syncedTasks,

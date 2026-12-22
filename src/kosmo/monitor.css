@@ -1,0 +1,13 @@
+.kosmo-monitor{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:6px 12px;color:#abc3da;background:#071728;font:12px system-ui}
+.kosmo-monitor button,.kosmo-monitor a,.bench button,.bench a{display:inline-block;background:#13354a;color:#adfaef;padding:7px 12px;border:1px solid #276074;border-radius:6px;text-decoration:none;cursor:pointer}
+.kosmo-alert{color:#ffc565}
+.immersed .kosmo-monitor{position:fixed;top:14px;right:16px;z-index:200;background:#071728ed;border-radius:10px}
+.immersed .app-header,.immersed .sidebar-left,.immersed .sidebar-right,.immersed .protocol-footer,.immersed .viewport-shell>:not(.webgl-canvas-host){display:none!important}
+.immersed .workbench-body{display:block!important}
+.immersed .viewport-center{width:100vw;height:100dvh}
+.immersed .webgl-canvas-host{inset:0!important}
+.desktop-local .workspace-tabs,.desktop-local .audit-link{display:none}
+.bench{height:100vh;overflow:auto;padding:22px;background:#091828;color:#deefff;font:14px system-ui}
+.bench button,.bench a{margin:5px}
+.bench td,.bench th{padding:7px 14px;text-align:left;border-bottom:1px solid #264258}
+.bench h2{color:#7be6cc}

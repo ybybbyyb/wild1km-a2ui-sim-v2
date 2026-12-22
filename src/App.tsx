@@ -1,3 +1,5 @@
+import { Monitor } from './kosmo/Monitor'
+import { mapless, walkthrough } from './kosmo/scene';
 import { useEffect, useRef, useState } from 'react';
 import { A2uiSurface, type ReactCatalogComponent } from '@a2ui/react';
 import type { SurfaceModel } from '@a2ui/web_core';
@@ -198,7 +200,7 @@ export default function App() {
   const sceneMeta = SCENE_PROFILES[activeSceneId] || SCENE_PROFILES.highlands_1km;
 
   return (
-    <div className="app-shell">
+    <div className={'app-shell '+(location.protocol==='kosmo:'?'desktop-local':'')}>
       <header className="app-header">
         <div className="brand-group">
           <span className="brand-dot" />
@@ -292,9 +294,16 @@ export default function App() {
         </div>
       </header>
 
+      {agentRef.current && activeTab==='sim' && activeSceneId==='indoor_kosmo1124' && <Monitor agent={agentRef.current}/>}
       <div className={`sim-workspace ${activeTab === 'sim' ? '' : 'is-hidden'}`}>
         <main className="workbench-body">
           <aside className="sidebar-left">
+            {activeSceneId === 'indoor_kosmo1124' && (
+              <nav style={{display:'flex',gap:14,padding:'6px 0 12px'}}>
+                <a style={{color:'#7dd3fc'}} href={mapless('frontier')}>B · 无图观察</a>
+                <a style={{color:'#99f6e4'}} href={walkthrough}>Solid 步行与调光</a>
+              </nav>
+            )}
             {surfaces['control-surface'] && <A2uiSurface surface={surfaces['control-surface']} />}
           </aside>
 

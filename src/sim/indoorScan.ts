@@ -1,6 +1,13 @@
+import {lod} from '../kosmo/tiles'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {
+  KosmoHybridGaussianLayer,
+  type KosmoHybridStats,
+} from './kosmoHybridGaussians';
 import { SCENE_PROFILES } from './profiles';
+import { loadTrenchSupportPatch, type TrenchSupportPatch } from './trenchPhysics';
 import type {
   IndoorScanId,
   ObstacleInstance,
@@ -28,7 +35,7 @@ export const INDOOR_SCAN_LABELS: Record<IndoorScanId, string> = {
   indoor_kosmo1124: '变电站1124',
 };
 
-export type IndoorVisualMode = '3dgs' | 'pointcloud' | 'mesh';
+export type IndoorVisualMode = '3dgs' | 'pointcloud' | 'mesh' | 'hybrid';
 
 export function isIndoorScanSceneId(id: SceneId): id is IndoorScanId {
   return (INDOOR_SCAN_IDS as readonly string[]).includes(id);
@@ -43,6 +50,19 @@ export function resolveDefaultIndoorVisualMode(data: IndoorScanData): IndoorVisu
   if (data.gsSplats) return '3dgs';
   if (data.meta.visual_mode === 'mesh' && data.meshUrl) return 'mesh';
   return 'pointcloud';
+}
+
+export function resolveInitialIndoorVisualMode(
+  data: IndoorScanData,
+  search = ''
+): IndoorVisualMode {
+  if (data.meta.scene_id === 'indoor_kosmo1124' && search) {
+    const visual = new URLSearchParams(search).get('visual');
+    if (visual === 'hybrid') return 'hybrid';
+    if (visual === 'mesh' && data.meshUrl) return 'mesh';
+    if (visual === 'pointcloud') return 'pointcloud';
+  }
+  return resolveDefaultIndoorVisualMode(data);
 }
 
 export interface IndoorTrajSample {
@@ -105,6 +125,9 @@ export interface IndoorScanMeta {
   has_mesh?: boolean;
   mesh_file?: string;
   mesh_triangles?: number;
+  has_rgb_texture?: boolean;
+  texture_res?: number;
+  texture_coverage_pct?: number;
   is_outdoor?: boolean;
   floor_z?: number;
   default_camera?: {
@@ -209,8 +232,24 @@ function validateSplatBuffer(buf: ArrayBuffer, label: string): Float32Array {
   return new Float32Array(buf);
 }
 
-export async function loadIndoorScanScene(sceneId: IndoorScanId): Promise<TerrainData> {
+function isSolidMeshAsset(url: string | null | undefined): boolean {
+  return Boolean(
+    url && (url.endsWith('solid.glb') || url.endsWith('solid_trench_candidate.glb'))
+  );
+}
+
+export async function loadIndoorScanScene(
+  sceneId: IndoorScanId,
+  opts?: { loadTrenchCandidate?: boolean }
+): Promise<TerrainData> {
   const base = `/assets/indoor-scans/${sceneId}/`;
+  const wantTrenchCandidate =
+    sceneId === 'indoor_kosmo1124' &&
+    (opts?.loadTrenchCandidate === true ||
+      (typeof location !== 'undefined' &&
+        new URLSearchParams(location.search).get('trench_candidate') !== '0' &&
+        (new URLSearchParams(location.search).get('trench_candidate') === '1' ||
+          new URLSearchParams(location.search).get('visual') === 'solid')));
   const [metaRes, gridRes, trajRes, obsRes] = await Promise.all([
     fetch(`${base}meta.json`),
     fetch(`${base}grid.bin`),
@@ -254,7 +293,21 @@ export async function loadIndoorScanScene(sceneId: IndoorScanId): Promise<Terrai
     gsSplats = validateSplatBuffer(await gsRes.arrayBuffer(), `${sceneId}/${meta.upgrade_3dgs_file}`);
   }
   const visualSource: 'pointcloud' | '3dgs' = gsSplats ? '3dgs' : 'pointcloud';
-  const meshUrl = meta.has_mesh && meta.mesh_file ? `${base}${meta.mesh_file}` : null;
+  let trenchSupport: TrenchSupportPatch | undefined = undefined;
+  if (wantTrenchCandidate) {
+    trenchSupport = await loadTrenchSupportPatch(base, { allowGeometryHold: true });
+  }
+  const useSolid =
+    sceneId === 'indoor_kosmo1124' &&
+    (opts?.loadTrenchCandidate === true ||
+      (typeof location !== 'undefined' &&
+        new URLSearchParams(location.search).get('visual') === 'solid'));
+  const solidMeshFile = trenchSupport ? trenchSupport.candidateVisualFile : 'solid.glb';
+  const meshUrl = useSolid
+    ? `${base}${solidMeshFile}`
+    : meta.has_mesh && meta.mesh_file
+      ? `${base}${meta.mesh_file}`
+      : null;
 
   const { rows, cols, minX, maxX, minY, maxY, stepX, stepY } = meta.grid;
   const cellCount = rows * cols;
@@ -348,6 +401,7 @@ export async function loadIndoorScanScene(sceneId: IndoorScanId): Promise<Terrai
     slopesDeg,
     validCells,
     indoorScan,
+    trenchSupport,
     obstacles,
     tasks: {
       schema: meta.is_outdoor ? 'kosmo1124-outdoor-v1' : 'swls-h70-indoor-v1',
@@ -461,6 +515,7 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
 
   const disposableGeos: THREE.BufferGeometry[] = [];
   const disposableMats: THREE.Material[] = [];
+  const disposableTexs: THREE.Texture[] = [];
 
   // 1a. LiDAR Colorized Point Cloud Layer
   const pcLayer = createSplatPoints(data.splats, 2.2, 0.08, disposableGeos, disposableMats);
@@ -475,18 +530,50 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
   }
 
   // 1c. Local Open3D Poisson Colored 3D Surface Mesh (loaded lazily from mesh.glb)
+  const isKosmo1124 = data.meta.scene_id === 'indoor_kosmo1124';
   const meshGroup = new THREE.Group();
   meshGroup.visible = false;
   group.add(meshGroup);
   const meshClipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 9999.0);
+  let meshFailed = false;
+  const kosmoMeshMats: THREE.MeshStandardMaterial[] = [];
+  let kosmoMeshHybridStyled = false;
   let meshLoading = false;
   let meshLoaded = false;
 
+  // 1d. Isolated anisotropic 3D Gaussian fusion layer (indoor_kosmo1124 ONLY)
+  const kosmoHybridLayer = isKosmo1124 ? new KosmoHybridGaussianLayer(group) : null;
+
+  const applyKosmoMeshFusionStyle = (hybridStyle: boolean) => {
+    if (!isKosmo1124 || kosmoMeshHybridStyled === hybridStyle) return;
+    kosmoMeshHybridStyled = hybridStyle;
+    for (const mat of kosmoMeshMats) {
+      if (hybridStyle) {
+        mat.polygonOffset = true;
+        mat.polygonOffsetFactor = 1.5;
+        mat.polygonOffsetUnits = 2.0;
+        mat.roughness = 0.86;
+        mat.metalness = 0.04;
+        mat.envMapIntensity = 0.14;
+      } else {
+        mat.polygonOffset = false;
+        mat.polygonOffsetFactor = 0;
+        mat.polygonOffsetUnits = 0;
+        mat.roughness = 0.78;
+        mat.metalness = 0.08;
+        mat.envMapIntensity = 0.16;
+      }
+      mat.needsUpdate = true;
+    }
+  };
+
+  let tile:ReturnType<typeof lod>|undefined
   const ensureMeshLoaded = () => {
-    if (!data.meshUrl || meshLoading || meshLoaded || disposed) return;
+    if (meshFailed || !data.meshUrl || meshLoading || meshLoaded || disposed) return;
     meshLoading = true;
-    new GLTFLoader().load(
-      data.meshUrl,
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
+      location.protocol==='kosmo:' && new URLSearchParams(location.search).get('render')==='cpu'
+        ? data.meshUrl.replace('solid_trench_candidate.glb','solid_trench_cpu.glb'):data.meshUrl,
       (gltf) => {
         if (disposed) {
           gltf.scene.traverse((obj) => {
@@ -504,27 +591,76 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
             if (!obj.geometry.attributes.normal) {
               obj.geometry.computeVertexNormals();
             }
-            const mat = new THREE.MeshStandardMaterial({
-              vertexColors: Boolean(obj.geometry.attributes.color),
-              color: obj.geometry.attributes.color ? 0xffffff : 0xcbd5e1,
-              roughness: 0.85,
-              metalness: 0.04,
-              side: THREE.DoubleSide,
-              clippingPlanes: [meshClipPlane],
-            });
+            const origMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
             disposableGeos.push(obj.geometry);
-            disposableMats.push(mat);
-            obj.material = mat;
-            obj.castShadow = true;
-            obj.receiveShadow = true;
+            if (origMat instanceof THREE.MeshBasicMaterial) {
+              // Corridor KHR_materials_unlit photo-atlas or fallback vertex-color primitive
+              const texMap = origMat.map ?? null;
+              if (texMap) {
+                texMap.colorSpace = THREE.SRGBColorSpace;
+                texMap.anisotropy = 8;
+                texMap.needsUpdate = true;
+                disposableTexs.push(texMap);
+              }
+              const mat = new THREE.MeshBasicMaterial({
+                map: texMap,
+                vertexColors: !texMap && Boolean(obj.geometry.attributes.color),
+                color: 0xffffff,
+                side: THREE.DoubleSide,
+                clippingPlanes: [meshClipPlane],
+                toneMapped: false,
+              });
+              disposableMats.push(mat);
+              obj.material = mat;
+              obj.castShadow = false;
+              obj.receiveShadow = false;
+            } else {
+              const texMap =
+                origMat instanceof THREE.MeshStandardMaterial ? origMat.map : null;
+              if (texMap) {
+                texMap.colorSpace = THREE.SRGBColorSpace;
+                texMap.anisotropy = 8;
+                texMap.needsUpdate = true;
+                disposableTexs.push(texMap);
+              }
+              const mat = new THREE.MeshStandardMaterial({
+                map: texMap,
+                emissiveMap: texMap,
+                emissive: texMap ? new THREE.Color(0xffffff) : new THREE.Color(0x000000),
+                emissiveIntensity: texMap ? 0.56 : 0,
+                vertexColors: !texMap && Boolean(obj.geometry.attributes.color),
+                color: texMap ? 0xffffff : obj.geometry.attributes.color ? 0xffffff : 0xcbd5e1,
+                roughness: isKosmo1124 ? 0.78 : 0.92,
+                metalness: isKosmo1124 ? 0.08 : 0.02,
+                ...(isKosmo1124 ? { envMapIntensity: 0.16 } : {}),
+                side: THREE.DoubleSide,
+                clippingPlanes: [meshClipPlane],
+              });
+              if (isKosmo1124) {
+                kosmoMeshMats.push(mat);
+              }
+              disposableMats.push(mat);
+              obj.material = mat;
+              obj.castShadow = true;
+              obj.receiveShadow = true;
+            }
           }
         });
+        if (isKosmo1124 && kosmoMeshHybridStyled) {
+          kosmoMeshHybridStyled = false;
+          applyKosmoMeshFusionStyle(true);
+        }
         meshGroup.add(mRoot);
+        if(data.meshUrl?.endsWith('solid_trench_candidate.glb'))tile=lod(mRoot)
         meshLoaded = true;
       },
       undefined,
       (err) => {
         console.error('Failed to load indoor mesh.glb:', err);
+        if (isSolidMeshAsset(data.meshUrl)) {
+          meshFailed = true;
+          window.dispatchEvent(new Event('kosmo-load-error'));
+        }
         meshLoading = false;
       }
     );
@@ -539,7 +675,14 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
   const grid = new THREE.GridHelper(span, Math.min(80, Math.max(12, span)), 0x264b63, 0x132234);
   const gridCx = 0.5 * (data.meta.bounds_m.minX + data.meta.bounds_m.maxX);
   const gridCy = 0.5 * (data.meta.bounds_m.minY + data.meta.bounds_m.maxY);
-  grid.position.set(gridCx, (data.meta.floor_z ?? 0) - 0.02, -gridCy);
+  grid.position.set(
+    gridCx,
+    isKosmo1124 ? data.meta.bounds_m.minZ - 0.15 : (data.meta.floor_z ?? 0) - 0.02,
+    -gridCy
+  );
+  if (isKosmo1124 && resolveDefaultIndoorVisualMode(data) === 'mesh') {
+    grid.visible = false;
+  }
   group.add(grid);
 
   // 3. Real SWLS-H70 handheld scan trajectory & moving scanner marker
@@ -596,7 +739,13 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
   group.add(obstaclesGroup);
 
   return {
-    update(timeSec: number, opts: IndoorLayerOpts, viewportHeightPx = 720): IndoorTrajSample {
+    update(
+      timeSec: number,
+      opts: IndoorLayerOpts,
+      viewportHeightPx = 720,
+      camera?: THREE.Camera,
+      viewportWidthPx = 1280
+    ): IndoorTrajSample {
       const pose = sampleIndoorPose(data.trajectory, timeSec);
       egoCone.position.set(pose.x, pose.z, -pose.y);
       egoCone.rotation.y = pose.yaw;
@@ -605,7 +754,7 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
       const cutY = opts.ceilingClip ? opts.ceilingCutZ : 9999.0;
 
       pcLayer.uniforms.uProjScale.value = projScale;
-      pcLayer.uniforms.uPointScale.value = opts.pointScale;
+      pcLayer.uniforms.uPointScale.value = opts.pointScale * (isSolidMeshAsset(data.meshUrl) ? 0.12 : 1);
       pcLayer.uniforms.uCeilingCutY.value = cutY;
 
       if (gsLayer) {
@@ -614,32 +763,73 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
         gsLayer.uniforms.uCeilingCutY.value = cutY;
       }
 
+      if(camera)tile?.update(camera)
       meshClipPlane.constant = cutY;
 
       const effectiveMode: IndoorVisualMode =
-        opts.visualMode === '3dgs' && !gsLayer
-          ? 'pointcloud'
-          : opts.visualMode === 'mesh' && !data.meshUrl
+        opts.visualMode === 'hybrid' && !kosmoHybridLayer
+          ? data.meshUrl
+            ? 'mesh'
+            : 'pointcloud'
+          : opts.visualMode === '3dgs' && !gsLayer
             ? 'pointcloud'
-            : opts.visualMode;
+            : opts.visualMode === 'mesh' && !data.meshUrl
+              ? 'pointcloud'
+              : opts.visualMode;
 
-      if (effectiveMode === 'mesh') {
+      const wantsMesh = effectiveMode === 'mesh' || effectiveMode === 'hybrid';
+      if (wantsMesh) {
         ensureMeshLoaded();
       }
 
+      let hybridReady = false;
+      if (kosmoHybridLayer) {
+        applyKosmoMeshFusionStyle(effectiveMode === 'hybrid');
+        if (camera) {
+          const st = kosmoHybridLayer.update({
+            visible: effectiveMode === 'hybrid',
+            ceilingCutY: cutY,
+            splatScale: opts.pointScale,
+            camera,
+            viewportWidthPx,
+            viewportHeightPx,
+          });
+          hybridReady = st.status === 'ready';
+        } else if (effectiveMode === 'hybrid') {
+          kosmoHybridLayer.ensureLoaded();
+        }
+      }
+
       if (gsLayer) gsLayer.points.visible = effectiveMode === '3dgs';
-      meshGroup.visible = effectiveMode === 'mesh' && meshLoaded;
+      meshGroup.visible = wantsMesh && meshLoaded;
       pcLayer.points.visible =
-        effectiveMode === 'pointcloud' || (effectiveMode === 'mesh' && !meshLoaded);
+        effectiveMode === 'pointcloud' ||
+        (effectiveMode === 'mesh' && !meshLoaded) ||
+        (effectiveMode === 'hybrid' && !meshLoaded && !hybridReady);
+      if (isKosmo1124) {
+        grid.visible = effectiveMode === 'pointcloud';
+      }
       trajGroup.visible = opts.showTrajectory;
       obstaclesGroup.visible = opts.showObstacles;
       return pose;
     },
+    getHybridStats(): KosmoHybridStats | null {
+      return kosmoHybridLayer ? kosmoHybridLayer.getStats() : null;
+    },
+    retryHybridLoad(): void {
+      kosmoHybridLayer?.retryIfMissing();
+    },
+    isMeshLoaded(): boolean {
+      return meshLoaded;
+    },
     dispose() {
       disposed = true;
+      tile?.dispose()
+      kosmoHybridLayer?.dispose();
       group.removeFromParent();
       for (const g of disposableGeos) g.dispose();
       for (const m of disposableMats) m.dispose();
+      for (const tex of disposableTexs) tex.dispose();
     },
   };
 }
