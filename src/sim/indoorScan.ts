@@ -572,7 +572,7 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
     if (meshFailed || !data.meshUrl || meshLoading || meshLoaded || disposed) return;
     meshLoading = true;
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
-      location.protocol==='kosmo:' && new URLSearchParams(location.search).get('render')==='cpu'
+      data.meta.scene_id==='indoor_kosmo1124'
         ? data.meshUrl.replace('solid_trench_candidate.glb','solid_trench_cpu.glb'):data.meshUrl,
       (gltf) => {
         if (disposed) {

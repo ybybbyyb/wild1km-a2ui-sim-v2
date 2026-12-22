@@ -125,7 +125,7 @@ export default function App() {
 
         const loop = (now: number) => {
           if (cancelled) return;
-          const dt = (now - lastTime) / 1000;
+          const dt = document.hidden ? 0 : Math.min(.15,(now-lastTime)/1000);
           lastTime = now;
 
           const prevStatus = agent.engine.getSnapshot().status;

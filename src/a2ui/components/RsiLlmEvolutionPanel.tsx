@@ -19,21 +19,6 @@ import type {
   RsiGenerationRecord,
 } from '../../sim/types';
 
-interface LlmStatusPayload {
-  ok: boolean;
-  envKeys: { gemini: boolean; openai: boolean };
-  defaultProvider: LlmProviderId;
-  defaultModel: string;
-  defaultThinkingLevel: LlmThinkingLevel;
-  endpoints: {
-    geminiNative: string;
-    geminiOpenai: string;
-    deepseek: string;
-    openai: string;
-    openrouter: string;
-    ollama: string;
-  };
-}
 
 const DEFAULT_ENDPOINTS = {
   geminiNative: 'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',
@@ -77,7 +62,7 @@ export function RsiLlmEvolutionPanel({
   const [endpoint, setEndpoint] = useState<string>(DEFAULT_ENDPOINTS.geminiNative);
   const [apiKey, setApiKey] = useState<string>('');
   const [configOpen, setConfigOpen] = useState<boolean>(true);
-  const [envKeys, setEnvKeys] = useState<{ gemini: boolean; openai: boolean }>({
+  const [envKeys] = useState<{ gemini: boolean; openai: boolean }>({
     gemini: false,
     openai: false,
   });
@@ -103,17 +88,7 @@ export function RsiLlmEvolutionPanel({
   }, [provider, endpoint, model, thinkingLevel, apiKey]);
 
   useEffect(() => {
-    let active = true;
-    fetch('/api/rsi/llm-status', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data: LlmStatusPayload | null) => {
-        if (!active || !data?.ok) return;
-        setEnvKeys(data.envKeys);
-      })
-      .catch(() => {
-        // Ignore if status endpoint unavailable
-      });
-
+    // Standalone touch build has no external language model service.
     const unsub = simRuntimeStore.subscribeFrame(() => {
       setLlmState({
         busy: simRuntimeStore.llmBusy,
@@ -127,7 +102,7 @@ export function RsiLlmEvolutionPanel({
     });
 
     return () => {
-      active = false;
+
       unsub();
     };
   }, []);

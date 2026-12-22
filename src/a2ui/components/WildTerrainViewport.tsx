@@ -546,12 +546,13 @@ export const WildTerrainViewport = createComponentImplementation(
       const initialTerrain = simRuntimeStore.terrain;
       if (!container || !initialTerrain) return;
 
-      let lap=performance.now(),frames=0
+      let lap=performance.now(),frames=0,slow=0
       const reviewParams=new URLSearchParams(location.search)
-      const local=location.protocol==='kosmo:'
+      const local=true
+      perfHD.status='简模'
       const renderer = new THREE.WebGLRenderer({
         preserveDrawingBuffer: reviewParams.get('measure')==='1',
-        antialias: reviewParams.get("aa")!=="0",
+        antialias:false,
         powerPreference: local?'low-power':'high-performance',
       });
       renderer.setPixelRatio(local ? (reviewParams.get("scale")==="half"?.5:1) : Math.min(window.devicePixelRatio, walkMode ? 1.35 : 2));
@@ -2133,9 +2134,11 @@ varying vec3 vWorldNormal;
         renderer.render(scene, camera);
         frames++;perfHD.frames++
         const nowHD=performance.now()
-        if(nowHD-lap>=1000){perfHD.fps=frames*1000/(nowHD-lap);frames=0;lap=nowHD}
+        if(nowHD-lap>=1000){perfHD.fps=frames*1000/(nowHD-lap);frames=0;lap=nowHD
+          slow=perfHD.fps<15?slow+1:0
+          if(slow>=2&&renderer.getPixelRatio()>.6){renderer.setPixelRatio(.6);perfHD.status='简模 60%'}}
         if(reviewParams.get('measure')==='1'){
-          Object.assign(window,{reviewStats:{...perfHD,eye:camera.position.toArray(),quat:camera.quaternion.toArray(),ready:indoor?.isMeshLoaded(),calls:renderer.info.render.calls,tris:renderer.info.render.triangles,step:simRuntimeStore.engine?.getSnapshot().stepCount}})
+          Object.assign(window,{reviewStats:{...perfHD,distance:camera.position.distanceTo(controls.target),scale:renderer.getPixelRatio(),eye:camera.position.toArray(),quat:camera.quaternion.toArray(),ready:indoor?.isMeshLoaded(),calls:renderer.info.render.calls,tris:renderer.info.render.triangles,step:simRuntimeStore.engine?.getSnapshot().stepCount}})
         }
       };
       animate();
