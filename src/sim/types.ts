@@ -161,6 +161,7 @@ export type ObstacleKind =
   | 'rigid_entity';
 
 export interface ObstacleInstance {
+  parkedVehicle?: string;
   kind: ObstacleKind;
   x: number;
   y: number;

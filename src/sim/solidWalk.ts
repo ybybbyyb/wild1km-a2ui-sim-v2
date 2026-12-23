@@ -23,7 +23,7 @@ const route = [
 const length = route.map(()=>0)
 for(let i=1;i<route.length;i++)length[i]=length[i-1]+Math.hypot(route[i][0]-route[i-1][0],route[i][1]-route[i-1][1])
 const rad=Math.PI/180
-export function mountWalk(host:HTMLElement, renderer:THREE.WebGLRenderer, camera:THREE.PerspectiveCamera, controls:OrbitControls, scene:THREE.Scene, sun:THREE.DirectionalLight, setCloud:(on:boolean)=>void, loaded:()=>boolean){
+export function mountWalk(host:HTMLElement, renderer:THREE.WebGLRenderer, camera:THREE.PerspectiveCamera, controls:OrbitControls, scene:THREE.Scene, sun:THREE.DirectionalLight, setCloud:(on:boolean)=>void, loaded:()=>boolean, sampleZ?:(x:number,y:number)=>number){
  const canvas=renderer.domElement
  const hud=document.createElement('section')
  hud.className='kw'
@@ -56,6 +56,10 @@ export function mountWalk(host:HTMLElement, renderer:THREE.WebGLRenderer, camera
    if(!grid||i<0||i>=960||j<0||j>=1340)return 0
    return grid[j*960+i]
  }
+ function eyeHeight(){
+   const z0 = sampleZ?.(x,y)
+   return (z0 !== undefined && Number.isFinite(z0) ? z0 : (ground(x,y)-110)*.01)+1.64
+ }
  function error(){if(!dead)load.innerHTML='模型或步行地图加载失败　<a href="">重新载入</a>　<a href="'+kosmoUrl+'">原版</a>'}
  window.addEventListener('kosmo-load-error',error,opt)
  fetch('/assets/indoor-scans/indoor_kosmo1124/walk.bin',opt).then(r=>r.arrayBuffer()).then(b=>{
@@ -85,7 +89,7 @@ export function mountWalk(host:HTMLElement, renderer:THREE.WebGLRenderer, camera
  function select(i:number){
    keys.clear();tap=''
    pause(true);orbit=false;controls.enabled=false;projection(68)
-   const [,a,b,h,t]=stops[i];x=a;y=b;yaw=h*rad;pitch=t*rad;z=(ground(x,y)-110)*.01+1.64
+   const [,a,b,h,t]=stops[i];x=a;y=b;yaw=h*rad;pitch=t*rad;z=eyeHeight()
    mark(get('[data-stop="'+i+'"]'))
  }
  function overview(){
@@ -95,7 +99,7 @@ export function mountWalk(host:HTMLElement, renderer:THREE.WebGLRenderer, camera
  function tour(){
    if(playing){pause();return}
    orbit=false;controls.enabled=false;projection(68)
-   playing=true;mark(play);play.textContent='Ⅱ 暂停漫游';follow(0);z=(ground(x,y)-110)*.01+1.64
+   playing=true;mark(play);play.textContent='Ⅱ 暂停漫游';follow(0);z=eyeHeight()
  }
  function follow(dt:number){
    s=Math.min(length.at(-1)!,s+dt*1.85)
@@ -155,7 +159,7 @@ export function mountWalk(host:HTMLElement, renderer:THREE.WebGLRenderer, camera
       step+=dt*speed
     }
     tap=''
-    z+=((ground(x,y)-110)*.01+1.64-z)*(1-Math.exp(-12*dt))
+    z+=(eyeHeight()-z)*(1-Math.exp(-12*dt))
     camera.position.set(x,z+((f||r) ? .012*Math.sin(step*8):0),-y)
     camera.lookAt(x+Math.cos(yaw)*Math.cos(pitch),camera.position.y+Math.sin(pitch),-y-Math.sin(yaw)*Math.cos(pitch))
    }

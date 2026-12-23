@@ -1,3 +1,4 @@
+import { groundIndex, groundNormal, surfaceZ } from './kosmoGround';
 import {loadDrive} from './drive';
 import {isIndoorScanSceneId, loadIndoorScanScene} from './indoorScan';
 import {loadMiami} from './miami';
@@ -1030,6 +1031,20 @@ export function loadSceneTerrain(sceneId: SceneId): Promise<TerrainData> {
 }
 
 export function isTerrainValidCell(terrain: TerrainData, x: number, y: number): boolean {
+  const field = terrain.trenchSupport?.siteGround;
+  if (field) {
+    const k=groundIndex(field,x,y);
+    if (k<0 || !field.clearance[k]) return false;
+    const patch=terrain.trenchSupport!;
+    const {minX,minY,stepM,cols,rows}=patch.grid;
+    const i=Math.round((x-minX)/stepM), j=Math.round((y-minY)/stepM);
+    if(i>=0 && j>=0 && i<cols && j<rows){
+      const cls=patch.surfaceClass[j*cols+i];
+      // Use measured support for ground and deck. Robot footprint and
+      // clearance are checked by the per-edge and per-step guards.
+      return cls===1 || cls===2;
+    }
+  }
   if (!terrain.validCells) return true;
   if (x < terrain.minX || x > terrain.maxX || y < terrain.minY || y > terrain.maxY) {
     return false;
@@ -1040,6 +1055,11 @@ export function isTerrainValidCell(terrain: TerrainData, x: number, y: number): 
 }
 
 export function sampleTerrainHeight(terrain: TerrainData, x: number, y: number): number {
+  const field = terrain.trenchSupport?.siteGround;
+  if (field) {
+    const z = surfaceZ(field,x,y);
+    if (Number.isFinite(z)) return z;
+  }
   const { rows, cols, minX, minY, stepX, stepY, heights } = terrain;
   const fc = clamp((x - minX) / stepX, 0, cols - 1.0001);
   const fr = clamp((y - minY) / stepY, 0, rows - 1.0001);
@@ -1055,6 +1075,8 @@ export function sampleTerrainHeight(terrain: TerrainData, x: number, y: number):
 }
 
 export function sampleTerrainSlopeDeg(terrain: TerrainData, x: number, y: number): number {
+  const field = terrain.trenchSupport?.siteGround;
+  if (field) return Math.acos(groundNormal(field,x,y)[2])*180/Math.PI;
   const { rows, cols, minX, minY, stepX, stepY, slopesDeg } = terrain;
   const fc = clamp((x - minX) / stepX, 0, cols - 1.0001);
   const fr = clamp((y - minY) / stepY, 0, rows - 1.0001);
@@ -1074,6 +1096,8 @@ export function sampleTerrainNormal(
   x: number,
   y: number
 ): [number, number, number] {
+  const field = terrain.trenchSupport?.siteGround;
+  if (field) return groundNormal(field,x,y);
   const eps = terrain.isSmall3dgs ? Math.max(0.12, terrain.stepX * 1.5) : 1.0;
   const hx0 = sampleTerrainHeight(terrain, x - eps, y);
   const hx1 = sampleTerrainHeight(terrain, x + eps, y);

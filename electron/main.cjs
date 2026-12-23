@@ -4,7 +4,7 @@ const base=path.join(__dirname,'dist')
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex')
 let win,pack,manifest
 app.enableSandbox()
-app.commandLine.appendSwitch('use-angle','swiftshader')
+// Let Chromium select native Metal on macOS and manage its own fallback.
 app.commandLine.appendSwitch('disable-background-networking')
 protocol.registerSchemesAsPrivileged([{scheme:'kosmo',privileges:{standard:true,secure:true,supportFetchAPI:true,corsEnabled:true}}])
 const types={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml',json:'application/json',png:'image/png',jpg:'image/jpeg',glb:'model/gltf-binary',obj:'text/plain'}
@@ -59,7 +59,7 @@ app.whenReady().then(async()=>{
  Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Kosmo',submenu:[{label:'导入高模目录…',accelerator:'CmdOrCtrl+O',click:choose},{role:'quit'}]},{label:'窗口',submenu:[{role:'minimize'},{role:'togglefullscreen'}]}]))
  win=new BrowserWindow({title:'Kosmo',width:1440,height:920,minWidth:1024,minHeight:680,backgroundColor:'#091728',webPreferences:{sandbox:true,nodeIntegration:false,contextIsolation:true,webSecurity:true,devTools:false}})
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
- win.webContents.on('will-navigate',(e,url)=>{const u=new URL(url);if(u.protocol!=='kosmo:'||u.host!=='local'||!['/','/index.html'].includes(u.pathname))e.preventDefault()})
+ win.webContents.on('will-navigate',(e,url)=>{const u=new URL(url);if(u.protocol!=='kosmo:'||u.host!=='local'||!['/','/index.html','/trench_candidate.html'].includes(u.pathname))e.preventDefault()})
  await win.loadURL('kosmo://local/index.html?scene=indoor_kosmo1124&visual=solid&nav=mapped')
 })
 app.on('window-all-closed',()=>app.quit())

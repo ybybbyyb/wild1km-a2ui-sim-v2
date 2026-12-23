@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { loadDetailedRobotRig, type AnimatedRobotRig } from './sim/detailedModels';
+import { sampleTerrainHeight } from './sim/terrainLoader';
 import { loadIndoorScanScene } from './sim/indoorScan';
 import { createDefaultUnderlyingModules } from './sim/profiles';
 import { RsiSimulationEngine } from './sim/rsiEngine';
@@ -20,6 +21,7 @@ import type { SimConfig, SimSnapshot, TerrainData } from './sim/types';
 import './trenchPreview.css';
 
 type ScenarioId =
+  | 'low_kerb'
   | 'forced_open_trench_from_deck'
   | 'normal_planner_deck_edge_avoid'
   | 'cover_plate_on_deck_support'
@@ -41,6 +43,7 @@ interface PreviewScenarioSpec {
 type CameraPreset = 'rim' | 'trench' | 'cover' | 'follow';
 
 const SCENARIO_ORDER: ScenarioId[] = [
+  'low_kerb',
   'forced_open_trench_from_deck',
   'normal_planner_deck_edge_avoid',
   'cover_plate_on_deck_support',
@@ -51,6 +54,15 @@ const SCENARIO_ORDER: ScenarioId[] = [
 ];
 
 const DEFAULT_FALLBACK_SCENARIOS: Record<ScenarioId, PreviewScenarioSpec> = {
+  low_kerb: {
+    id: 'low_kerb',
+    label: '跨越低路缘（约 12 cm）',
+    startPose: [20.55, -1.225, -0.152, 0],
+    goalXY: [22.85, -1.225],
+    goalSuccessRadiusM: 0.15,
+    forcedDrive: null,
+    trenchPhysicsEnabled: true,
+  },
   forced_open_trench_from_deck: {
     id: 'forced_open_trench_from_deck',
     label: '1A. 盖板台面强制越无盖开口 (v2 实跌)',
@@ -102,7 +114,7 @@ const DEFAULT_FALLBACK_SCENARIOS: Record<ScenarioId, PreviewScenarioSpec> = {
   },
   cover_plate_support: {
     id: 'cover_plate_support',
-    label: '3B. 原地面跨0.317m盖板台阶 (保守安全停)',
+    label: '3B. 盖板高差约 32 cm · 台阶前停车',
     startPose: [22.8, -1.225, -0.1774, 0],
     goalXY: [25.85, -1.225],
     forcedDrive: null,
@@ -373,7 +385,9 @@ function TrenchCandidatePreviewApp() {
     updateLine(objs.gtLine, nextSnap.gtPath, 0.08);
 
     const spec = scenarioSpecRef.current;
-    objs.goalMarker.position.set(spec.goalXY[0], groundRefZRef.current + 0.15, -spec.goalXY[1]);
+    const goalZ = terrainRef.current
+      ? sampleTerrainHeight(terrainRef.current, ...spec.goalXY) : groundRefZRef.current;
+    objs.goalMarker.position.set(spec.goalXY[0], goalZ + 0.15, -spec.goalXY[1]);
 
     const feet = nextSnap.trenchTelemetry?.feet ?? [];
     for (let i = 0; i < objs.footMarkers.length; i++) {
@@ -414,7 +428,9 @@ function TrenchCandidatePreviewApp() {
     });
     engine.resetSimulation();
     syncSceneFromSnapshot(engine.getSnapshot());
-    if (
+    if (id === 'low_kerb') {
+      applyCameraPreset('follow');
+    } else if (
       id === 'cover_plate_support' ||
       id === 'cover_plate_on_deck_support' ||
       id === 'forced_open_trench_from_deck' ||
@@ -707,7 +723,8 @@ function TrenchCandidatePreviewApp() {
     <div className="tp-shell">
       <aside className="tp-sidebar">
         <div className="tp-header">
-          <h1>Kosmo1124 电缆沟物理候选独立预览</h1>
+          <a style={{color:'#82cfff'}} href="/index.html?scene=indoor_kosmo1124&amp;visual=solid&amp;nav=mapped">← 返回变电站</a>
+          <h1>Kosmo1124 电缆沟与低路缘</h1>
           <div className="tp-sub">
             排水沟仿真实验 ({patchMeta?.candidateVisualFile ?? 'solid_trench_candidate.glb'}) · 几何完整验收待完成
           </div>
@@ -736,7 +753,7 @@ function TrenchCandidatePreviewApp() {
         {loadError && <div className="tp-banner hold">加载失败: {loadError}</div>}
 
         <div className="tp-card">
-          <div className="tp-card-title">多场景物理与台阶对照 (v2)</div>
+          <div className="tp-card-title">Go2 地面与沟沿对照</div>
           <div className="tp-btn-col">
             {SCENARIO_ORDER.map((id) => (
               <button
@@ -926,7 +943,7 @@ function TrenchCandidatePreviewApp() {
 
         {regressionSummary && (
           <div className="tp-card">
-            <div className="tp-card-title">离线回归摘要 (trenchPhysicsRegression)</div>
+            <div className="tp-card-title">历史回归记录（地面校正前）</div>
             <div style={{ fontSize: 11, marginBottom: 6 }}>
               <span>独立物理/12路线检查: </span>
               <span className={`tp-pill ${regressionSummary.independentPhysicsPassed ? 'ok' : 'bad'}`}>

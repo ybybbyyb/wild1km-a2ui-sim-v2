@@ -898,6 +898,21 @@ export class RsiSimulationEngine {
       return;
     }
 
+    // Preserve the recorded endpoints. Do not spawn a driving episode in
+    // a trench or replace a failed route with a straight line through a void.
+    const site = this.terrain.trenchSupport?.siteGround;
+    if (site && !this.config.forcedDrive && !this.config.customGoal) {
+      const startOK = this.segmentTrenchSafe(x,y,x,y,radius,0);
+      const goalOK = this.segmentTrenchSafe(gx,gy,gx,gy,radius,0);
+      if (!startOK || !goalOK || !this.snapshot.plannedPath.length) {
+        this.snapshot.plannedPath = [];
+        this.snapshot.status = this.snapshot.outcome = 'stopped_blocked';
+        this.snapshot.velocityMps = 0;
+        this.snapshot.statusMessage = !startOK ? '起点缺少安全支撑，已阻止启动' :
+          !goalOK ? '终点靠近沟口或高差过大，已阻止启动' : '未找到连续支撑的安全路线，已停车';
+        return;
+      }
+    }
     if (!this.terrain.station || this.snapshot.plannedPath.length) return;
     const hit =
       stationHit(this.terrain.station, gx, gy, gx, gy, radius) ??
@@ -1197,7 +1212,7 @@ export class RsiSimulationEngine {
       : !enforceValidCells || isTerrainValidCell(this.terrain, goal[0], goal[1]);
     const pad = small
       ? enforceValidCells && this.terrain.indoorScan?.meta.is_outdoor
-        ? 6.0
+        ? (trenchPatch?.siteGround ? 8 : 6)
         : 3.0
       : entering
         ? 45
@@ -1237,7 +1252,7 @@ export class RsiSimulationEngine {
       : enforceValidCells
         ? Math.max(
             0.16,
-            Math.min(this.terrain.stepX, this.terrain.stepY),
+            trenchPatch?.siteGround ? 0.25 : Math.min(this.terrain.stepX, this.terrain.stepY),
             (maxX - minX) / 130,
             (maxY - minY) / 130
           )
@@ -1254,7 +1269,7 @@ export class RsiSimulationEngine {
     const rows = Math.max(6, Math.ceil((maxY - minY) / cellM) + 1);
     const total = rows * cols;
 
-    if (total > 18000 && !crosses) {
+    if (total > 18000 && !crosses && !trenchPatch?.siteGround) {
       // Direct geodesic-interpolated fallback for huge custom goals across 1km
       const pts: Array<[number, number, number]> = [];
       const segs = 40;
@@ -1322,6 +1337,8 @@ export class RsiSimulationEngine {
 
         for (const o of rowObs) {
           const d = obstacleDistanceXY(o, x, y);
+          // Leave turning room along parked chassis without closing narrow routes.
+          if (o.parkedVehicle && d < radius + 0.75) penalty += 12;
           if (d < radius) {
             penalty += 500;
             break;
@@ -1427,6 +1444,8 @@ export class RsiSimulationEngine {
         const midX = 0.5 * (ex0 + ex1);
         const midY = 0.5 * (ey0 + ey1);
         const edgeInTrench = Boolean(trenchPatch && queryTrenchCell(trenchPatch, midX, midY));
+        if (!edgeInTrench && trenchPatch?.siteGround && !this.config.forcedDrive &&
+            !this.segmentTrenchSafe(ex0, ey0, ex1, ey1, radius)) continue;
         if (edgeInTrench && trenchPatch && !this.config.forcedDrive) {
           const eCell = queryTrenchCell(trenchPatch, ex0, ey0);
           const edgeRefZ =
@@ -1467,7 +1486,7 @@ export class RsiSimulationEngine {
     }
 
     if (!found) {
-      if (station) return [];
+      if (station || (trenchPatch?.siteGround && !this.config.forcedDrive)) return [];
       if (
         trenchPatch &&
         !this.config.forcedDrive &&
@@ -1528,6 +1547,8 @@ export class RsiSimulationEngine {
               : enforceValidCells && goalIsValid && !segmentValidCells(this.terrain, sx0, sy0, x, y);
           return (
             maskBad ||
+            (trenchPatch?.siteGround && !this.config.forcedDrive &&
+              !this.segmentTrenchSafe(sx0, sy0, x, y, radius)) ||
             sweptCollision(this.terrain, [], sx0, sy0, x, y, radius, {
               staticObstacles: nearObs,
               ignoreDynamic: true,
@@ -1987,12 +2008,12 @@ export class RsiSimulationEngine {
 
       const curInPatch = queryTrenchCell(this.terrain.trenchSupport, px, py) !== null;
       const curSafe =
-        !curInPatch ||
+        !curInPatch ? this.segmentTrenchSafe(px, py, px, py, radius, 0.06) :
         queryTrenchPlanHazard(this.terrain.trenchSupport, px, py, radius, 0.06, curZForCheck).safe;
 
       const noSafeGlobalPath =
         path.length === 0 &&
-        curInPatch &&
+        (curInPatch || this.terrain.trenchSupport.siteGround) &&
         !this.segmentTrenchSafe(px, py, goalXY[0], goalXY[1], radius, 0.08, curZForCheck);
 
       const blockedByTrenchBarrier =
@@ -2052,7 +2073,7 @@ export class RsiSimulationEngine {
       this.snapshot.maxPenetrationM = Math.max(this.snapshot.maxPenetrationM, contact.penetrationM);
       this.snapshot.gateBlockCount++;
 
-      if (contact.isStation) {
+      if (contact.isStation || (forced && !contact.isDynamic && this.config.sceneId === 'indoor_kosmo1124')) {
         const fraction = Math.max(0, contact.fraction - 0.005 / Math.max(travel, 0.005));
         nx = px + (nx - px) * fraction;
         ny = py + (ny - py) * fraction;

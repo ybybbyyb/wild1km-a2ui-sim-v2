@@ -1,3 +1,4 @@
+import { groundIndex, groundZ, type KosmoGround } from './kosmoGround';
 import { sampleTerrainHeight, sampleTerrainNormal } from './terrainLoader';
 import type { RobotId, TerrainData } from './types';
 
@@ -108,6 +109,7 @@ export interface TrenchSupportManifest {
 }
 
 export interface TrenchSupportPatch extends TrenchSupportManifest {
+  siteGround?: KosmoGround;
   topSupportZ: Float32Array;
   bottomZ: Float32Array;
   upperDeckZ: Float32Array;
@@ -362,6 +364,9 @@ export function sampleSupportForElevation(
 } {
   const cell = queryTrenchCell(patch, x, y);
   if (!cell) {
+    if (patch.siteGround && !Number.isFinite(groundZ(patch.siteGround,x,y))) {
+      return {surfaceClass: TrenchSurfaceClass.UNKNOWN, supportZ: NaN, normal:[0,0,1], inPatch:false};
+    }
     return {
       surfaceClass: TrenchSurfaceClass.SOLID_GROUND,
       supportZ: sampleTerrainHeight(terrain, x, y),
@@ -420,7 +425,8 @@ export function sampleSupportForElevation(
 
   return {
     surfaceClass: cls,
-    supportZ: cell.topSupportZ,
+    supportZ: cls === TrenchSurfaceClass.SOLID_GROUND && patch.siteGround
+      ? sampleTerrainHeight(terrain,x,y) : cell.topSupportZ,
     normal: cell.normal,
     inPatch: true,
   };
@@ -686,7 +692,14 @@ export function queryTrenchStepSegmentSafe(
     const x = x0 + (x1 - x0) * t;
     const y = y0 + (y1 - y0) * t;
     const cell = queryTrenchCell(patch, x, y);
-    if (!cell) continue;
+    if (!cell) {
+      const field = patch.siteGround;
+      if (field && !(field.clearance[groundIndex(field,x,y)] > (robotRadius+edgeMarginM)*100)) {
+        return {safe:false, reason:'step_height'};
+      }
+      prevZ = field ? groundZ(field,x,y) : NaN;
+      continue;
+    }
     const hz = queryTrenchPlanHazard(patch, x, y, robotRadius, edgeMarginM, prevZ);
     if (!hz.safe) {
       return {
@@ -856,18 +869,15 @@ function resolveWallSegmentsCollision(
 
 function resolveGridStepHeightCollision(
   patch: TrenchSupportPatch,
+  prevX: number, prevY: number,
   state: TrenchRigidBodyState,
   radius: number
 ): boolean {
-  const g = patch.grid;
-  if (
-    state.x < g.minX ||
-    state.x > g.maxX ||
-    state.y < g.minY ||
-    state.y > g.maxY
-  ) {
-    return false;
-  }
+  const p = patch.grid;
+  const outside = state.x < p.minX || state.x > p.maxX || state.y < p.minY || state.y > p.maxY;
+  const site = outside ? patch.siteGround : undefined;
+  if (outside && !site) return false;
+  const g = site ? { ...site, stepM: 0.05 } : p;
   let hit = false;
   const rCells = Math.ceil((radius + g.stepM) / g.stepM);
   const c0 = clamp(Math.round((state.x - g.minX) / g.stepM), 0, g.cols - 1);
@@ -881,7 +891,7 @@ function resolveGridStepHeightCollision(
       const c = c0 + dc;
       if (c < 0 || c >= g.cols) continue;
       const idx = r * g.cols + c;
-      const cls = patch.surfaceClass[idx];
+      const cls = site ? TrenchSurfaceClass.SOLID_GROUND : patch.surfaceClass[idx];
       if (
         cls !== TrenchSurfaceClass.SOLID_GROUND &&
         cls !== TrenchSurfaceClass.COVER_PLATE &&
@@ -890,9 +900,9 @@ function resolveGridStepHeightCollision(
       ) {
         continue;
       }
-      const cellTopZ = patch.topSupportZ[idx];
+      const cellTopZ = site ? site.mm[idx] / 1000 : patch.topSupportZ[idx];
       const blocksAtHeight =
-        cls === TrenchSurfaceClass.OBSTACLE_HIGH ||
+        (site && site.mm[idx] === -32768) || cls === TrenchSurfaceClass.OBSTACLE_HIGH ||
         (Number.isFinite(cellTopZ) && cellTopZ > state.z + TRENCH_STEP_CLIMB_LIMIT_M);
       if (!blocksAtHeight) continue;
 
@@ -905,11 +915,19 @@ function resolveGridStepHeightCollision(
       const dist = Math.hypot(dx, dy);
       if (dist >= radius) continue;
 
+      // A surface behind the feet can become higher than the body as it
+      // tips off a ledge. Only resolve new horizontal intrusion, never push
+      // out the entire footprint once for every previously overlapped cell.
+      const oldDist = Math.hypot(
+        prevX - clamp(prevX, cx - half, cx + half),
+        prevY - clamp(prevY, cy - half, cy + half)
+      );
+      const push = Math.min(radius, oldDist) - dist;
+      if (push <= 1e-10) continue;
       hit = true;
       const nx = dist > 1e-6 ? dx / dist : 0;
       const ny = dist > 1e-6 ? dy / dist : 0;
       if (dist > 1e-6) {
-        const push = radius - dist + 0.0005;
         state.x += nx * push;
         state.y += ny * push;
         const vn = state.vx * nx + state.vy * ny;
@@ -1022,7 +1040,7 @@ export function stepTrenchRigidBody(
     state.y += state.vy * h;
 
     const wallSegHit = resolveWallSegmentsCollision(patch, state, radius, bodyHeightM);
-    const gridWallHit = resolveGridStepHeightCollision(patch, state, radius);
+    const gridWallHit = resolveGridStepHeightCollision(patch, prevX, prevY, state, radius);
     const wallHitNow = wallSegHit || gridWallHit;
     if (wallHitNow && (state.fellIntoTrench || state.z < patch.groundRefZ - 0.35)) {
       if (!state.inWallContact) {

@@ -1,3 +1,5 @@
+import { loadKosmoGround } from './kosmoGround';
+import { kosmoVehicleObstacles, markVehicleCells } from './kosmoVehicles';
 import {lod} from '../kosmo/tiles'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as THREE from 'three';
@@ -7,7 +9,7 @@ import {
   type KosmoHybridStats,
 } from './kosmoHybridGaussians';
 import { SCENE_PROFILES } from './profiles';
-import { loadTrenchSupportPatch, type TrenchSupportPatch } from './trenchPhysics';
+import { TRENCH_STEP_CLIMB_LIMIT_M, loadTrenchSupportPatch, type TrenchSupportPatch } from './trenchPhysics';
 import type {
   IndoorScanId,
   ObstacleInstance,
@@ -321,6 +323,11 @@ export async function loadIndoorScanScene(
   const slopesDeg = new Float32Array(gridBuf, cellCount * 4, cellCount);
   const validCells = new Uint8Array(gridBuf, cellCount * 8, cellCount);
 
+  if (trenchSupport) {
+    trenchSupport.siteGround = await loadKosmoGround(base, meta.grid, trenchSupport,
+      heights, slopesDeg, validCells, TRENCH_STEP_CLIMB_LIMIT_M);
+  }
+
   const rawObstacles = Array.isArray(obsJson.obstacles) ? obsJson.obstacles : [];
   const obstacles: ObstacleInstance[] = rawObstacles.map((o) => {
     const r = Math.max(0.18, o.radius);
@@ -339,6 +346,12 @@ export async function loadIndoorScanScene(
       colorRgb: o.color_rgb,
     };
   });
+
+  if (sceneId === 'indoor_kosmo1124') {
+    const vehicles = kosmoVehicleObstacles();
+    obstacles.push(...vehicles);
+    markVehicleCells(validCells, meta.grid, vehicles);
+  }
 
   const splits: TasksPayload['splits'] = { dev: [], protection: [], confirm: [] };
   for (const rt of trajJson.routes || []) {

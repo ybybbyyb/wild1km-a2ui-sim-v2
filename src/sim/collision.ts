@@ -67,6 +67,7 @@ const PART_LABELS: Record<string, string> = {
 };
 
 function obstacleLabel(o: ObstacleInstance): string {
+  if (o.parkedVehicle) return o.parkedVehicle;
   if (o.stationPart) return o.stationPart;
   return PART_LABELS[o.kind] || o.kind;
 }
@@ -600,7 +601,7 @@ export function sweptCollision(
             ? sweepSegmentOBB(x0, y0, dx, dy, obb.cx, obb.cy, obb.hx, obb.hy, obb.yaw, robotRadius)
             : sweepSegmentCircle(x0, y0, dx, dy, o.x, o.y, o.radius + robotRadius);
           if (res) {
-            consider(res, { kind: o.kind, label: obstacleLabel(o), isStation: false, isDynamic: false });
+            consider(res, { kind: o.parkedVehicle ? 'parked_vehicle' : o.kind, label: obstacleLabel(o), isStation: false, isDynamic: false });
           }
         }
       }
@@ -626,7 +627,7 @@ export function sweptCollision(
         ? sweepSegmentOBB(x0, y0, dx, dy, obb.cx, obb.cy, obb.hx, obb.hy, obb.yaw, robotRadius)
         : sweepSegmentCircle(x0, y0, dx, dy, o.x, o.y, o.radius + robotRadius);
       if (res) {
-        consider(res, { kind: o.kind, label: obstacleLabel(o), isStation: false, isDynamic: false });
+        consider(res, { kind: o.parkedVehicle ? 'parked_vehicle' : o.kind, label: obstacleLabel(o), isStation: false, isDynamic: false });
       }
     }
   }

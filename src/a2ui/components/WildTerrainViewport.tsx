@@ -1875,7 +1875,7 @@ varying vec3 vWorldNormal;
       const walk = walkMode ? mountWalk(container,renderer,camera,controls,scene,sun,(on)=>{
         indoorModeRef.current=on?'pointcloud':'mesh';
         setIndoorMode(indoorModeRef.current);
-      },()=>indoor?.isMeshLoaded() ?? false) : null;
+      },()=>indoor?.isMeshLoaded() ?? false, (x,y)=>sampleTerrainHeight(initialTerrain,x,y)) : null;
       if(walk){
         for(const obj of [robotAnchor,slamGhost,gtLine,slamLine,planLine,startMarker,goalBeacon,rayPoints,lidarCloudPoints,lidarBeamLines,anchorGroup,dynGroup,rsiArcGroup])obj.visible=false;
         sceneRefs.current.terrainMesh.visible=false;

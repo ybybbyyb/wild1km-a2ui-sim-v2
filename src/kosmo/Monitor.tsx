@@ -30,6 +30,7 @@ export function Monitor({agent}:{agent:WildSimA2uiAgent}){
    <button id="hd"  onClick={()=>void requestHD()}>{stats.enabled?'返回 V4':'高模 LOD'}</button>
    <span id="hd-state">{cpu&&!stats.enabled&&stats.status==='V4'?'CPU':stats.status} · {stats.fps.toFixed(1)} fps</span>
    <span id="nav-state" data-step={s.stepCount} data-status={s.status}>{id} → {active?backend:'等待执行'} · {fallback} · {s.stepCount} 步</span>
+   <a href="/trench_candidate.html">沟区与路缘</a>
    <a href="?scene=indoor_kosmo1124&visual=solid&bench=1">轨迹对比</a>
   </>}
  </div>
