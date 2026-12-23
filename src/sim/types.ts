@@ -221,6 +221,7 @@ export interface TerrainData {
   miami?: import('./miami').MiamiData;
   miamiIntegrity?: MiamiIntegrityStatus;
   indoorScan?: import('./indoorScan').IndoorScanData;
+  trenchSupport?: import('./trenchPhysics').TrenchSupportPatch;
   hasWater?: boolean;
   station?: import('./station').StationBox[];
   obstacles: ObstacleInstance[];
@@ -503,6 +504,9 @@ export interface SimConfig {
   speedMultiplier: number;
   cameraMode: CameraMode;
   customGoal: [number, number] | null;
+  trenchPhysicsEnabled?: boolean;
+  goalSuccessRadiusM?: number;
+  forcedDrive?: { vMps: number; wRadps: number; bypassEdgeGuard: boolean } | null;
 }
 
 export type SimOutcome =
@@ -560,4 +564,8 @@ export interface SimSnapshot {
   activePolicyVersion: string;
   statusMessage: string;
   rsiNavState: RsiNavRuntimeState;
+  physicsEngine?: string;
+  poseAttitude?: [number, number];
+  verticalVelMps?: number;
+  trenchTelemetry?: import('./trenchPhysics').TrenchPhysicsTelemetry;
 }

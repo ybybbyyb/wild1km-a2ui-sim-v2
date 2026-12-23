@@ -40,6 +40,19 @@ import {
   validateExportedPolicyContract,
   type ExportedPythonPolicy,
 } from './pythonPolicyBridge';
+import {
+  buildTrenchTelemetry,
+  createTrenchRigidBodyState,
+  evaluateMultiFootSupport,
+  queryTrenchCell,
+  queryTrenchPlanHazard,
+  queryTrenchStepSegmentSafe,
+  sampleSupportForElevation,
+  stepTrenchRigidBody,
+  TRENCH_PHYSICS_ENGINE_ID,
+  TRENCH_STEP_CLIMB_LIMIT_M,
+  type TrenchRigidBodyState,
+} from './trenchPhysics';
 import type {
   DynamicObstacle,
   ExportedPolicyMeta,
@@ -87,6 +100,44 @@ function wrapAngle(a: number): number {
 
 function clamp(v: number, lo: number, hi: number): number {
   return v < lo ? lo : v > hi ? hi : v;
+}
+
+const validMaskHasVoidCache = new WeakMap<Uint8Array, boolean>();
+
+function hasInvalidTerrainCells(terrain: TerrainData): boolean {
+  if (!terrain.validCells) return false;
+  let cached = validMaskHasVoidCache.get(terrain.validCells);
+  if (cached === undefined) {
+    cached = false;
+    for (let i = 0; i < terrain.validCells.length; i++) {
+      if (terrain.validCells[i] === 0) {
+        cached = true;
+        break;
+      }
+    }
+    validMaskHasVoidCache.set(terrain.validCells, cached);
+  }
+  return cached;
+}
+
+function segmentValidCells(
+  terrain: TerrainData,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number
+): boolean {
+  if (!terrain.validCells) return true;
+  const dist = Math.hypot(x1 - x0, y1 - y0);
+  const ds = Math.max(0.08, 0.45 * Math.min(terrain.stepX, terrain.stepY));
+  const steps = Math.max(2, Math.ceil(dist / ds));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    if (!isTerrainValidCell(terrain, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /**
@@ -173,6 +224,9 @@ export class RsiSimulationEngine {
   }> = [];
   private readonly recordStepTrace: boolean;
   private readonly headlessRollout: boolean;
+  private trenchBody: TrenchRigidBodyState | null = null;
+  private trenchEdgeHoldSteps = 0;
+  private customStartPose: [number, number, number] | null = null;
   private cachedBaseEvalKey = '';
   private policyVersions = new Map<
     number,
@@ -587,8 +641,16 @@ export class RsiSimulationEngine {
     return this.snapshot;
   }
 
+  public setCustomStartPose(pose: [number, number, number] | null): void {
+    this.customStartPose = pose ? [pose[0], pose[1], pose[2]] : null;
+    this.resetSimulation();
+  }
+
   public switchTerrain(newTerrain: TerrainData): void {
     this.terrain = newTerrain;
+    this.trenchBody = null;
+    this.customStartPose = null;
+    this.config.forcedDrive = null;
     this.policyProfile=undefined;
     this.exportedPolicyMeta=undefined;
     this.policySource='ts_demo_template';
@@ -597,6 +659,7 @@ export class RsiSimulationEngine {
     const firstRoute = newTerrain.tasks.splits.dev[0] || this.getAllRoutes()[0];
     this.config.sceneId = newTerrain.sceneId;
     this.config.customGoal = null;
+    this.config.trenchPhysicsEnabled = Boolean(newTerrain.trenchSupport);
     if (firstRoute) {
       this.config.routeId = firstRoute.route_id;
     }
@@ -605,6 +668,7 @@ export class RsiSimulationEngine {
     this.activeSpeedBonusMps = 0;
     this.heldDetourSteps = 0;
     this.consecutiveBlocks = 0;
+    this.trenchEdgeHoldSteps = 0;
     this.lastReplanStep = -10;
     this.lastChosenV = 0;
     this.lastChosenW = 0;
@@ -660,6 +724,16 @@ export class RsiSimulationEngine {
       patch.customGoal !== undefined &&
       (patch.customGoal?.[0] !== this.config.customGoal?.[0] ||
         patch.customGoal?.[1] !== this.config.customGoal?.[1]);
+    const forcedChanged =
+      patch.forcedDrive !== undefined &&
+      (Boolean(patch.forcedDrive) !== Boolean(this.config.forcedDrive) ||
+        patch.forcedDrive?.vMps !== this.config.forcedDrive?.vMps ||
+        patch.forcedDrive?.wRadps !== this.config.forcedDrive?.wRadps ||
+        patch.forcedDrive?.bypassEdgeGuard !== this.config.forcedDrive?.bypassEdgeGuard);
+    const trenchChanged =
+      (patch.trenchPhysicsEnabled !== undefined &&
+        patch.trenchPhysicsEnabled !== this.config.trenchPhysicsEnabled) ||
+      forcedChanged;
     const dynChanged =
       patch.dynamicObstacles !== undefined &&
       patch.dynamicObstacles !== this.config.dynamicObstacles;
@@ -727,7 +801,7 @@ export class RsiSimulationEngine {
       this.syncRsiNavIdleState();
     }
 
-    if (routeChanged || customGoalChanged) {
+    if (routeChanged || customGoalChanged || trenchChanged) {
       this.resetSimulation();
       return;
     }
@@ -886,16 +960,33 @@ export class RsiSimulationEngine {
       routes.find((r) => r.route_id === this.config.routeId) || this.terrain.tasks.splits.dev[0];
     this.config.routeId = route.route_id;
 
-    const sx = route.start_xyz[0];
-    const sy = route.start_xyz[1];
-    const sz = sampleTerrainHeight(this.terrain, sx, sy);
+    const sx = this.customStartPose ? this.customStartPose[0] : route.start_xyz[0];
+    const sy = this.customStartPose ? this.customStartPose[1] : route.start_xyz[1];
     const goalXY = this.getGoalXY();
     const gx = goalXY[0];
     const gy = goalXY[1];
 
-    const yaw = this.config.customGoal
-      ? Math.atan2(gy - sy, gx - sx)
-      : route.initial_yaw_rad;
+    const yaw = this.customStartPose
+      ? this.customStartPose[2]
+      : this.config.customGoal
+        ? Math.atan2(gy - sy, gx - sx)
+        : route.initial_yaw_rad;
+
+    const useTrenchPhysics = Boolean(
+      this.terrain.trenchSupport && this.config.trenchPhysicsEnabled
+    );
+    this.trenchBody =
+      useTrenchPhysics && this.terrain.trenchSupport
+        ? createTrenchRigidBodyState(
+            this.terrain.trenchSupport,
+            this.terrain,
+            this.config.robotId,
+            sx,
+            sy,
+            yaw
+          )
+        : null;
+    const sz = this.trenchBody ? this.trenchBody.z : sampleTerrainHeight(this.terrain, sx, sy);
 
     const robot = ROBOT_PROFILES[this.config.robotId];
     const optDist = Math.hypot(gx - sx, gy - sy);
@@ -908,6 +999,7 @@ export class RsiSimulationEngine {
     this.waypointIdx = 1;
     this.heldDetourSteps = 0;
     this.consecutiveBlocks = 0;
+    this.trenchEdgeHoldSteps = 0;
     this.lastReplanStep = -10;
     this.lastChosenV = 0;
     this.lastChosenW = 0;
@@ -970,6 +1062,26 @@ export class RsiSimulationEngine {
       anchors: [],
       dynamicObstacles: [],
       telemetryHistory: [{ step: 0, ateM: 0, rpeM: 0, clearanceM: robot.nominalClearanceM }],
+      physicsEngine: this.trenchBody ? TRENCH_PHYSICS_ENGINE_ID : 'kinematic_heightfield',
+      poseAttitude: this.trenchBody ? [this.trenchBody.roll, this.trenchBody.pitch] : [0, 0],
+      verticalVelMps: this.trenchBody ? this.trenchBody.vz : 0,
+      trenchTelemetry:
+        this.trenchBody && this.terrain.trenchSupport
+          ? buildTrenchTelemetry(
+              this.trenchBody,
+              evaluateMultiFootSupport(
+                this.terrain.trenchSupport,
+                this.terrain,
+                this.config.robotId,
+                sx,
+                sy,
+                sz,
+                yaw,
+                this.trenchBody.roll,
+                this.trenchBody.pitch
+              )
+            )
+          : undefined,
       statusMessage: `就绪 · ${SCENE_PROFILES[this.terrain.sceneId]?.shortName ?? this.terrain.sceneId} · 任务 ${route.route_id} (${optDist.toFixed(1)} m) · 按 "开始 RSI 导航" 启动`,
     };
 
@@ -1013,6 +1125,20 @@ export class RsiSimulationEngine {
     this.snapshot.dynamicObstacles = obs;
   }
 
+  private segmentTrenchSafe(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    radius: number,
+    edgeMarginM = 0.08,
+    startRefZ?: number
+  ): boolean {
+    const patch = this.terrain.trenchSupport;
+    if (!patch) return true;
+    return queryTrenchStepSegmentSafe(patch, x0, y0, x1, y1, radius, edgeMarginM, startRefZ).safe;
+  }
+
   private planSlopeAwarePath(
     start: [number, number],
     goal: [number, number]
@@ -1051,16 +1177,79 @@ export class RsiSimulationEngine {
       return [];
     }
     const crosses = stationHit(station,...start,...goal,radius);
-    const pad = small ? 3.0 : entering ? 45 : inYard ? 18 : crosses ? 53 : 45;
-    const minX = Math.max(this.terrain.minX + 0.08, Math.min(start[0], goal[0]) - pad);
+    const enforceValidCells = Boolean(
+      (small || this.terrain.drive || this.terrain.miami) && hasInvalidTerrainCells(this.terrain)
+    );
+    const trenchPatch = this.terrain.trenchSupport;
+    const startTrenchCell = trenchPatch ? queryTrenchCell(trenchPatch, start[0], start[1]) : null;
+    const goalTrenchCell = trenchPatch ? queryTrenchCell(trenchPatch, goal[0], goal[1]) : null;
+    const startRefZ =
+      this.trenchBody && Math.hypot(this.trenchBody.x - start[0], this.trenchBody.y - start[1]) < 0.25
+        ? this.trenchBody.z
+        : startTrenchCell && Number.isFinite(startTrenchCell.topSupportZ)
+          ? startTrenchCell.topSupportZ
+          : undefined;
+    const startIsValid = trenchPatch && startTrenchCell
+      ? queryTrenchPlanHazard(trenchPatch, start[0], start[1], radius, 0.08, startRefZ).safe
+      : !enforceValidCells || isTerrainValidCell(this.terrain, start[0], start[1]);
+    const goalIsValid = trenchPatch && goalTrenchCell
+      ? queryTrenchPlanHazard(trenchPatch, goal[0], goal[1], radius, 0.08).safe
+      : !enforceValidCells || isTerrainValidCell(this.terrain, goal[0], goal[1]);
+    const pad = small
+      ? enforceValidCells && this.terrain.indoorScan?.meta.is_outdoor
+        ? 6.0
+        : 3.0
+      : entering
+        ? 45
+        : inYard
+          ? 18
+          : crosses
+            ? 53
+            : 45;
+    const rawMinX = Math.max(this.terrain.minX + 0.08, Math.min(start[0], goal[0]) - pad);
     const maxX = Math.min(this.terrain.maxX - 0.08, Math.max(start[0], goal[0]) + pad);
-    const minY = Math.max(this.terrain.minY + 0.08, Math.min(start[1], goal[1]) - pad);
+    const rawMinY = Math.max(this.terrain.minY + 0.08, Math.min(start[1], goal[1]) - pad);
     const maxY = Math.min(this.terrain.maxY - 0.08, Math.max(start[1], goal[1]) + pad);
+    const minX = enforceValidCells
+      ? Math.max(
+          this.terrain.minX,
+          this.terrain.minX + Math.floor((rawMinX - this.terrain.minX) / this.terrain.stepX) * this.terrain.stepX
+        )
+      : rawMinX;
+    const minY = enforceValidCells
+      ? Math.max(
+          this.terrain.minY,
+          this.terrain.minY + Math.floor((rawMinY - this.terrain.minY) / this.terrain.stepY) * this.terrain.stepY
+        )
+      : rawMinY;
 
-    // Use finer cells inside the yard. Bound the grid for long cross-map detours.
-    const cellM = small ? Math.max(0.16, this.terrain.stepX * 2) :
-      entering ? Math.max(.6,(maxX-minX)/130,(maxY-minY)/130) :
-      inYard ? .65 : crosses ? Math.max(2.5,(maxX-minX)/125,(maxY-minY)/125) : 2.5;
+    const overlapsTrench = Boolean(
+      trenchPatch &&
+        maxX >= trenchPatch.grid.minX &&
+        minX <= trenchPatch.grid.maxX &&
+        maxY >= trenchPatch.grid.minY &&
+        minY <= trenchPatch.grid.maxY
+    );
+
+    // Use finer cells inside the yard or when aligning to validCells/trench voids.
+    const cellM = overlapsTrench
+      ? Math.max(0.12, (maxX - minX) / 130, (maxY - minY) / 130)
+      : enforceValidCells
+        ? Math.max(
+            0.16,
+            Math.min(this.terrain.stepX, this.terrain.stepY),
+            (maxX - minX) / 130,
+            (maxY - minY) / 130
+          )
+        : small
+          ? Math.max(0.16, this.terrain.stepX * 2)
+          : entering
+            ? Math.max(.6,(maxX-minX)/130,(maxY-minY)/130)
+            : inYard
+              ? .65
+              : crosses
+                ? Math.max(2.5,(maxX-minX)/125,(maxY-minY)/125)
+                : 2.5;
     const cols = Math.max(6, Math.ceil((maxX - minX) / cellM) + 1);
     const rows = Math.max(6, Math.ceil((maxY - minY) / cellM) + 1);
     const total = rows * cols;
@@ -1103,14 +1292,32 @@ export class RsiSimulationEngine {
         : nearObs;
       for (let c = 0; c < cols; c++) {
         const x = minX + c * cellM;
-        const slope = sampleTerrainSlopeDeg(this.terrain, x, y);
+        const tCell = trenchPatch ? queryTrenchCell(trenchPatch, x, y) : null;
+        const slope = tCell
+          ? (Math.acos(clamp(tCell.normal[2], -1, 1)) * 180) / Math.PI
+          : sampleTerrainSlopeDeg(this.terrain, x, y);
         let penalty = 1 + (slope / Math.max(10, robot.maxSlopeDeg)) * 1.8;
         if (this.terrain.surfaceGrid) {
           penalty += sampleGroundSurface(this.terrain, x, y).astarCostAdd;
         }
         if (slope > robot.maxSlopeDeg) penalty += 35;
-        if ((small || this.terrain.drive || this.terrain.miami) && !isTerrainValidCell(this.terrain, x, y)) {
+        if (trenchPatch && tCell) {
+          const thz = queryTrenchPlanHazard(trenchPatch, x, y, radius, 0.10);
+          if (!thz.safe) {
+            penalty += 450;
+          } else if (thz.nearEdge) {
+            penalty += 18.0;
+          }
+        } else if ((small || this.terrain.drive || this.terrain.miami) && !isTerrainValidCell(this.terrain, x, y)) {
           penalty += 200;
+        } else if (
+          enforceValidCells &&
+          (!isTerrainValidCell(this.terrain, x + this.terrain.stepX, y) ||
+            !isTerrainValidCell(this.terrain, x - this.terrain.stepX, y) ||
+            !isTerrainValidCell(this.terrain, x, y + this.terrain.stepY) ||
+            !isTerrainValidCell(this.terrain, x, y - this.terrain.stepY))
+        ) {
+          penalty += 6.0;
         }
 
         for (const o of rowObs) {
@@ -1217,6 +1424,27 @@ export class RsiSimulationEngine {
         const ey0 = idx === startCell ? start[1] : minY + cr * cellM;
         const ex1 = nIdx === goalCell ? goal[0] : minX + nc * cellM;
         const ey1 = nIdx === goalCell ? goal[1] : minY + nr * cellM;
+        const midX = 0.5 * (ex0 + ex1);
+        const midY = 0.5 * (ey0 + ey1);
+        const edgeInTrench = Boolean(trenchPatch && queryTrenchCell(trenchPatch, midX, midY));
+        if (edgeInTrench && trenchPatch && !this.config.forcedDrive) {
+          const eCell = queryTrenchCell(trenchPatch, ex0, ey0);
+          const edgeRefZ =
+            eCell && Number.isFinite(eCell.topSupportZ) ? eCell.topSupportZ : startRefZ;
+          if (
+            (startIsValid || idx !== startCell) &&
+            !this.segmentTrenchSafe(ex0, ey0, ex1, ey1, radius, 0.08, edgeRefZ)
+          ) {
+            continue;
+          }
+        } else if (
+          enforceValidCells &&
+          goalIsValid &&
+          (startIsValid || idx !== startCell) &&
+          !segmentValidCells(this.terrain, ex0, ey0, ex1, ey1)
+        ) {
+          continue;
+        }
         if (
           sweptCollision(this.terrain, [], ex0, ey0, ex1, ey1, radius, {
             staticObstacles: nearObs,
@@ -1240,6 +1468,13 @@ export class RsiSimulationEngine {
 
     if (!found) {
       if (station) return [];
+      if (
+        trenchPatch &&
+        !this.config.forcedDrive &&
+        !this.segmentTrenchSafe(start[0], start[1], goal[0], goal[1], radius, 0.08, startRefZ)
+      ) {
+        return [];
+      }
       const activeRoute = this.getAllRoutes().find((r) => r.route_id === this.config.routeId);
       if (small && !this.config.customGoal && activeRoute?.astar_path_xy_m?.length) {
         return activeRoute.astar_path_xy_m.map(([px, py]) => [
@@ -1277,14 +1512,29 @@ export class RsiSimulationEngine {
       }
       smoothed.push(rawPts[rawPts.length - 1]);
       if (
-        smoothed.some(([x, y], i) =>
-          i > 0 &&
-          sweptCollision(this.terrain, [], smoothed[i - 1][0], smoothed[i - 1][1], x, y, radius, {
-            staticObstacles: nearObs,
-            ignoreDynamic: true,
-            bodyHeightM,
-          })
-        )
+        smoothed.some(([x, y], i) => {
+          if (i === 0) return false;
+          const sx0 = smoothed[i - 1][0];
+          const sy0 = smoothed[i - 1][1];
+          const inTrench = Boolean(
+            trenchPatch &&
+              (queryTrenchCell(trenchPatch, sx0, sy0) || queryTrenchCell(trenchPatch, x, y))
+          );
+          const sCell = trenchPatch ? queryTrenchCell(trenchPatch, sx0, sy0) : null;
+          const sRefZ = sCell && Number.isFinite(sCell.topSupportZ) ? sCell.topSupportZ : startRefZ;
+          const maskBad =
+            inTrench && trenchPatch && !this.config.forcedDrive
+              ? !this.segmentTrenchSafe(sx0, sy0, x, y, radius, 0.08, sRefZ)
+              : enforceValidCells && goalIsValid && !segmentValidCells(this.terrain, sx0, sy0, x, y);
+          return (
+            maskBad ||
+            sweptCollision(this.terrain, [], sx0, sy0, x, y, radius, {
+              staticObstacles: nearObs,
+              ignoreDynamic: true,
+              bodyHeightM,
+            })
+          );
+        })
       ) {
         return rawPts;
       }
@@ -1311,10 +1561,23 @@ export class RsiSimulationEngine {
         const ly = iy * stepY;
         const wx = clamp(rx + lx * cosY - ly * sinY, this.terrain.minX, this.terrain.maxX);
         const wy = clamp(ry + lx * sinY + ly * cosY, this.terrain.minY, this.terrain.maxY);
-        const wz = sampleTerrainHeight(this.terrain, wx, wy);
-        const slope = sampleTerrainSlopeDeg(this.terrain, wx, wy);
+        const tPatch = this.terrain.trenchSupport;
+        const inPatch = Boolean(tPatch && queryTrenchCell(tPatch, wx, wy));
+        let wz: number;
+        let slope: number;
+        let cellOk: boolean;
+        if (tPatch && inPatch) {
+          const sq = sampleSupportForElevation(tPatch, this.terrain, wx, wy, this.snapshot.poseGt[2]);
+          wz = Number.isFinite(sq.supportZ) ? sq.supportZ : sampleTerrainHeight(this.terrain, wx, wy);
+          slope = (Math.acos(clamp(sq.normal[2], -1, 1)) * 180) / Math.PI;
+          cellOk = queryTrenchPlanHazard(tPatch, wx, wy, 0.14, 0.04).safe;
+        } else {
+          wz = sampleTerrainHeight(this.terrain, wx, wy);
+          slope = sampleTerrainSlopeDeg(this.terrain, wx, wy);
+          cellOk = isTerrainValidCell(this.terrain, wx, wy);
+        }
         const traversable =
-          isTerrainValidCell(this.terrain, wx, wy) &&
+          cellOk &&
           !sweptCollision(this.terrain, this.snapshot.dynamicObstacles, rx, ry, wx, wy, 0.05, {
             bodyHeightM: getRobotBodyHeightM(this.config.robotId),
             allowEscapingOverlap: true,
@@ -1359,7 +1622,12 @@ export class RsiSimulationEngine {
     const goalXY = this.getGoalXY();
     const distToGoal = Math.hypot(goalXY[0] - px, goalXY[1] - py);
 
-    const goalRadius = this.terrain.tasks.goal_success_radius_m || (small ? 0.45 : 2.5);
+    const goalRadius =
+      typeof this.config.goalSuccessRadiusM === 'number' &&
+      Number.isFinite(this.config.goalSuccessRadiusM) &&
+      this.config.goalSuccessRadiusM > 0
+        ? this.config.goalSuccessRadiusM
+        : this.terrain.tasks.goal_success_radius_m || (small ? 0.45 : 2.5);
     const station = this.terrain.station;
     const radius = getRobotCollisionRadius(robot.id, this.terrain);
     const bodyHeightM = getRobotBodyHeightM(robot.id);
@@ -1372,7 +1640,29 @@ export class RsiSimulationEngine {
         bodyHeightM,
       })
     );
+    const curZForCheck = this.trenchBody
+      ? this.trenchBody.z
+      : sampleTerrainHeight(this.terrain, px, py);
+    const trenchUnstableOrFallen = Boolean(
+      this.trenchBody &&
+        (this.trenchBody.fellIntoTrench ||
+          Math.abs(this.trenchBody.vz) > 0.25 ||
+          (this.trenchBody.zeroSupportDurationSec > 0.12 &&
+            this.trenchBody.peakZ - this.trenchBody.z > 0.22) ||
+          Math.abs(this.trenchBody.pitch) > 0.35 ||
+          Math.abs(this.trenchBody.roll) > 0.35 ||
+          (this.terrain.trenchSupport &&
+            this.trenchBody.z < this.terrain.trenchSupport.groundRefZ - 0.35) ||
+          (this.snapshot.trenchTelemetry && !this.snapshot.trenchTelemetry.staticallySupported))
+    );
+    const finalGoalStepUnsafe = Boolean(
+      !this.config.forcedDrive &&
+        this.terrain.trenchSupport &&
+        !this.segmentTrenchSafe(px, py, goalXY[0], goalXY[1], radius, 0.04, curZForCheck)
+    );
     const arrivalBlocked =
+      trenchUnstableOrFallen ||
+      finalGoalStepUnsafe ||
       goalBlocked ||
       Boolean(
         sweptCollision(this.terrain, [], px, py, goalXY[0], goalXY[1], radius, {
@@ -1403,11 +1693,18 @@ export class RsiSimulationEngine {
     const [cxCtrl, cyCtrl, , cyawCtrl] = ctrlPose;
     const path = this.snapshot.plannedPath;
     const wpReach = small ? 0.32 : byStation ? 0.42 : 2.2;
+    const enforceValidCells = Boolean(
+      (small || this.terrain.drive || this.terrain.miami) && hasInvalidTerrainCells(this.terrain)
+    );
     while (this.waypointIdx < path.length - 1) {
       const wp = path[this.waypointIdx];
       const next = path[this.waypointIdx + 1];
+      const segSafe = this.terrain.trenchSupport && !this.config.forcedDrive
+        ? this.segmentTrenchSafe(px, py, next[0], next[1], radius, 0.08, curZForCheck)
+        : !enforceValidCells || segmentValidCells(this.terrain, px, py, next[0], next[1]);
       if (
         Math.hypot(wp[0] - cxCtrl, wp[1] - cyCtrl) < wpReach &&
+        segSafe &&
         !sweptCollision(this.terrain, [], px, py, next[0], next[1], radius, {
           ignoreDynamic: true,
           bodyHeightM,
@@ -1516,12 +1813,27 @@ export class RsiSimulationEngine {
     const surface = sampleGroundSurface(this.terrain, px, py);
     let newYaw: number;
     let travel: number;
+    let navBlockedThisStep = false;
 
     const effectiveMods = this.getEffectiveUnderlyingModules();
     const useUnderlyingNav =
       this.getRsiNavEnabled() && effectiveMods.controllerId !== 'baseline_astar';
+    const forced = this.config.forcedDrive;
 
-    if (useUnderlyingNav) {
+    if (forced && this.trenchBody && this.terrain.trenchSupport) {
+      newYaw = wrapAngle(pyaw + forced.wRadps * dt);
+      travel = forced.vMps * dt;
+      this.lastChosenV = forced.vMps;
+      this.lastChosenW = forced.wRadps;
+      this.snapshot.rsiNavState = {
+        ...this.snapshot.rsiNavState,
+        enabled: false,
+        activeBackend: 'baseline_astar',
+        controllerId: effectiveMods.controllerId,
+        activeMechanisms: effectiveMods.mechanisms,
+        arcPreview: [],
+      };
+    } else if (useUnderlyingNav) {
       const navRes = stepRsiUnderlyingNav({
         policyProfile:this.policyProfile,
         terrain: this.terrain,
@@ -1556,6 +1868,7 @@ export class RsiSimulationEngine {
       this.lastChosenV = navRes.chosenV;
       this.lastChosenW = navRes.chosenW;
       this.heldDetourSteps = navRes.nextHeldDetourSteps;
+      navBlockedThisStep = navRes.blocked;
       if (navRes.blocked) {
         this.consecutiveBlocks++;
         this.snapshot.gateBlockCount++;
@@ -1660,6 +1973,66 @@ export class RsiSimulationEngine {
         const slipDist = surface.slipFactor * Math.sin(slopeRad) * dt * 0.42;
         nx = clamp(nx + (tnx / gLen) * slipDist, this.terrain.minX + 0.08, this.terrain.maxX - 0.08);
         ny = clamp(ny + (tny / gLen) * slipDist, this.terrain.minY + 0.08, this.terrain.maxY - 0.08);
+      }
+    }
+
+    // Normal planner high-res 0.05m trench & step-height safety guard (active unless forcedDrive bypasses it)
+    if (!forced && this.terrain.trenchSupport) {
+      const nextInPatch = queryTrenchCell(this.terrain.trenchSupport, nx, ny) !== null;
+      const nextHazard = nextInPatch
+        ? queryTrenchPlanHazard(this.terrain.trenchSupport, nx, ny, radius, 0.08, curZForCheck)
+        : null;
+      const nextSegOk = this.segmentTrenchSafe(px, py, nx, ny, radius, 0.08, curZForCheck);
+      const nextSafe = (!nextHazard || nextHazard.safe) && nextSegOk;
+
+      const curInPatch = queryTrenchCell(this.terrain.trenchSupport, px, py) !== null;
+      const curSafe =
+        !curInPatch ||
+        queryTrenchPlanHazard(this.terrain.trenchSupport, px, py, radius, 0.06, curZForCheck).safe;
+
+      const noSafeGlobalPath =
+        path.length === 0 &&
+        curInPatch &&
+        !this.segmentTrenchSafe(px, py, goalXY[0], goalXY[1], radius, 0.08, curZForCheck);
+
+      const blockedByTrenchBarrier =
+        (!nextSafe && curSafe) ||
+        (noSafeGlobalPath && (navBlockedThisStep || travel < 1e-3));
+
+      if (blockedByTrenchBarrier) {
+        if (!nextSafe && curSafe) {
+          nx = px;
+          ny = py;
+          travel = 0;
+          if (!navBlockedThisStep) {
+            this.snapshot.gateBlockCount++;
+          }
+        }
+        this.trenchEdgeHoldSteps++;
+      } else {
+        this.trenchEdgeHoldSteps = 0;
+      }
+
+      const isPhysicallyStandstillAndSupported = Boolean(
+        !this.trenchBody ||
+          (!this.trenchBody.fellIntoTrench &&
+            Math.hypot(this.trenchBody.vx, this.trenchBody.vy) < 0.05 &&
+            Math.abs(this.trenchBody.vz) < 0.05 &&
+            Math.abs(this.trenchBody.pitch) < 0.25 &&
+            Math.abs(this.trenchBody.roll) < 0.25 &&
+            (this.snapshot.trenchTelemetry?.staticallySupported ?? true))
+      );
+
+      if (
+        this.trenchEdgeHoldSteps >= 12 &&
+        isPhysicallyStandstillAndSupported &&
+        this.snapshot.status === 'running'
+      ) {
+        this.snapshot.status = 'stopped_blocked';
+        this.snapshot.outcome = 'stopped_blocked';
+        this.snapshot.velocityMps = 0;
+        this.snapshot.statusMessage =
+          `沟沿/台阶安全护栏触发：前方存在无盖沟口、未知缺测或 >${TRENCH_STEP_CLIMB_LIMIT_M.toFixed(2)} m 实测台阶且连续无可行动作，已在安全姿态稳停（未跌落）`;
       }
     }
 
@@ -1828,7 +2201,65 @@ export class RsiSimulationEngine {
         this.snapshot.statusMessage = `检测到${postOverlap.label}残留接触（接触 ${this.snapshot.contactEventCount} 次 · 最大穿透 ${this.snapshot.maxPenetrationM.toFixed(3)} m）`;
       }
     }
-    const nz = sampleTerrainHeight(this.terrain, nx, ny);
+    let nz: number;
+    if (this.trenchBody && this.terrain.trenchSupport) {
+      const effDist = Math.hypot(nx - px, ny - py);
+      const cmdV = forced
+        ? contact
+          ? 0
+          : forced.vMps
+        : contact || this.snapshot.status !== 'running'
+          ? 0
+          : effDist / Math.max(1e-4, dt);
+      const cmdW = forced ? forced.wRadps : wrapAngle(newYaw - pyaw) / Math.max(1e-4, dt);
+      if (contact) {
+        this.trenchBody.x = nx;
+        this.trenchBody.y = ny;
+        this.trenchBody.vx = 0;
+        this.trenchBody.vy = 0;
+      }
+      const footEval = stepTrenchRigidBody(
+        this.terrain.trenchSupport,
+        this.terrain,
+        this.config.robotId,
+        this.trenchBody,
+        cmdV,
+        cmdW,
+        dt
+      );
+      nx = clamp(this.trenchBody.x, this.terrain.minX + 0.08, this.terrain.maxX - 0.08);
+      ny = clamp(this.trenchBody.y, this.terrain.minY + 0.08, this.terrain.maxY - 0.08);
+      this.trenchBody.x = nx;
+      this.trenchBody.y = ny;
+      nz = this.trenchBody.z;
+      newYaw = this.trenchBody.yaw;
+
+      const telem = buildTrenchTelemetry(this.trenchBody, footEval);
+      this.snapshot.physicsEngine = TRENCH_PHYSICS_ENGINE_ID;
+      this.snapshot.poseAttitude = [this.trenchBody.roll, this.trenchBody.pitch];
+      this.snapshot.verticalVelMps = this.trenchBody.vz;
+      this.snapshot.trenchTelemetry = telem;
+
+      if (
+        this.trenchBody.stopReason === 'trench_fall_bottom_arrest' ||
+        this.trenchBody.stopReason === 'trench_wall_blocked'
+      ) {
+        this.snapshot.status = 'stopped_blocked';
+        this.snapshot.outcome = 'stopped_blocked';
+        this.snapshot.statusMessage =
+          `失稳坠入电缆沟并触底/碰壁停滞 (${this.trenchBody.stopReason} · 最低高程 ${telem.minZ.toFixed(3)} m · 最小竖速 ${telem.minVzMps.toFixed(2)} m/s · 首次触底 ${telem.firstBottomContactTimeSec ?? 'N/A'} s)`;
+      } else if (this.trenchBody.stopReason === 'curb_step_blocked') {
+        this.snapshot.status = 'stopped_blocked';
+        this.snapshot.outcome = 'stopped_blocked';
+        this.snapshot.statusMessage =
+          `实测台阶高差超过 ${TRENCH_STEP_CLIMB_LIMIT_M.toFixed(2)} m 不可攀爬，已在路缘/沟壁前停滞 (curb_step_blocked · Z=${telem.minZ.toFixed(3)} m)`;
+      }
+    } else {
+      nz = sampleTerrainHeight(this.terrain, nx, ny);
+      this.snapshot.physicsEngine = 'kinematic_heightfield';
+      this.snapshot.poseAttitude = [0, 0];
+      this.snapshot.verticalVelMps = 0;
+    }
     const stepDist = Math.hypot(nx - px, ny - py);
 
     // Update SLAM pose estimate: real 2D EKF+LiDAR backend vs synthetic drift telemetry
@@ -1902,7 +2333,8 @@ export class RsiSimulationEngine {
     this.snapshot.poseGt = [nx, ny, nz, newYaw];
     this.snapshot.poseSlam = [sx, sy, sz, syaw];
     this.snapshot.slamTelemetryMode = slam.mode;
-    this.snapshot.velocityMps = contact || !dt ? 0 : stepDist / dt;
+    this.snapshot.velocityMps =
+      contact || !dt || this.snapshot.status !== 'running' ? 0 : stepDist / dt;
     this.snapshot.currentSlopeDeg = sampleTerrainSlopeDeg(this.terrain, nx, ny);
     this.snapshot.groundClearanceM = clearance;
     this.snapshot.surfaceMaterialId = surface.id;
@@ -1917,7 +2349,13 @@ export class RsiSimulationEngine {
     this.snapshot.remainingDistM = Math.hypot(goalXY[0] - nx, goalXY[1] - ny);
     this.snapshot.validScanPct = validScanPctNow;
 
-    if (!this.headlessRollout && (contact || this.snapshot.stepCount % 2 === 0)) {
+    if (
+      !this.headlessRollout &&
+      (contact ||
+        this.snapshot.stepCount % 2 === 0 ||
+        Boolean(this.trenchBody?.fellIntoTrench) ||
+        Math.abs(this.trenchBody?.vz ?? 0) > 0.15)
+    ) {
       this.snapshot.gtPath.push([nx, ny, nz]);
       this.snapshot.slamPath.push([sx, sy, sz]);
       this.snapshot.rayHits = this.computeRayScan(nx, ny, newYaw);

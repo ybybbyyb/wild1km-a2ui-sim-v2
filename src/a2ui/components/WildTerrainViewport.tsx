@@ -1,3 +1,4 @@
+import { mountWalk, solidMode, walkMode, kosmoUrl, solidUrl, walkUrl } from '../../sim/solidWalk';
 import {driveLayer} from '../../sim/drive';
 import {
   INDOOR_SCAN_IDS,
@@ -454,6 +455,9 @@ export const WildTerrainViewport = createComponentImplementation(
     const [indoorFollow, setIndoorFollow] = useState(false);
     const [indoorPlaying, setIndoorPlaying] = useState(false);
     const [indoorScrubSec, setIndoorScrubSec] = useState(0);
+    const [indoorExpanded, setIndoorExpanded] = useState<boolean>(
+      () => ((props.sceneId as SceneId) || simRuntimeStore.terrain?.sceneId) !== 'indoor_kosmo1124'
+    );
     const lodRef = useRef<HTMLSpanElement>(null);
     const containerRef = useRef<HTMLDivElement | null>(null);
     const [hudSnap, setHudSnap] = useState(() => simRuntimeStore.engine?.getSnapshot() ?? null);
@@ -473,6 +477,10 @@ export const WildTerrainViewport = createComponentImplementation(
     lidarAssistRef.current = lidarAssist;
 
     const sceneId = (props.sceneId as SceneId) || simRuntimeStore.terrain?.sceneId || 'highlands_1km';
+    const isKosmo1124Scene = sceneId === 'indoor_kosmo1124';
+    useEffect(() => {
+      setIndoorExpanded(!isKosmo1124Scene);
+    }, [isKosmo1124Scene]);
     const [lightingPreset, setLightingPreset] = useState<LightingPresetId>(() =>
       getDefaultLightingForScene(sceneId)
     );
@@ -586,7 +594,7 @@ export const WildTerrainViewport = createComponentImplementation(
         antialias: true,
         powerPreference: 'high-performance',
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, walkMode ? 1.35 : 2));
       renderer.setSize(container.clientWidth || 800, container.clientHeight || 600);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -599,6 +607,7 @@ export const WildTerrainViewport = createComponentImplementation(
       const scene = new THREE.Scene();
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      if(walkMode)scene.environmentIntensity=.52;
 
       const daylightSky = new THREE.Color(0xcfdde9);
       const tacticalSky = new THREE.Color(0x070c16);
@@ -1031,8 +1040,9 @@ export const WildTerrainViewport = createComponentImplementation(
             const initMode: IndoorVisualMode = resolveDefaultIndoorVisualMode(t.indoorScan);
             indoorModeRef.current = initMode;
             setIndoorMode(initMode);
-            indoorTrajRef.current = true;
-            setIndoorTraj(true);
+            const drawTrace = !(solidMode && t.sceneId === 'indoor_kosmo1124');
+            indoorTrajRef.current = drawTrace;
+            setIndoorTraj(drawTrace);
             indoorObsRef.current = false;
             setIndoorObs(false);
             indoorCeilClipRef.current = t.indoorScan.meta.default_ceiling_clip;
@@ -1097,20 +1107,37 @@ export const WildTerrainViewport = createComponentImplementation(
         }
 
         // Adapt lights, controls & markers to scene scale
+        const isKosmo1124 = t.sceneId === 'indoor_kosmo1124';
         const outdoorScan = Boolean(t.indoorScan?.meta.is_outdoor);
         const spanXY = Math.max(widthX, depthY);
-        const dShadow = outdoorScan
-          ? Math.min(64, Math.max(28, spanXY * 0.55))
-          : t.isSmall3dgs ? 16 : 42;
+        const dShadow = isKosmo1124
+          ? 58
+          : outdoorScan
+            ? Math.min(64, Math.max(28, spanXY * 0.55))
+            : t.isSmall3dgs ? 16 : 42;
         sun.shadow.camera.left = -dShadow;
         sun.shadow.camera.right = dShadow;
         sun.shadow.camera.top = dShadow;
         sun.shadow.camera.bottom = -dShadow;
-        sun.shadow.camera.far = outdoorScan ? Math.max(260, Math.ceil(t.maxZ + 60) * 3) : 220;
+        sun.shadow.camera.far = isKosmo1124
+          ? 320
+          : outdoorScan
+            ? Math.max(260, Math.ceil(t.maxZ + 60) * 3)
+            : 220;
+        sun.shadow.bias = isKosmo1124 ? -0.0005 : outdoorScan || t.isSmall3dgs ? -0.0004 : -0.0006;
+        sun.shadow.normalBias = isKosmo1124 ? 0.06 : outdoorScan || t.isSmall3dgs ? 0.025 : 0.08;
         sun.shadow.camera.updateProjectionMatrix();
 
         controls.minDistance = outdoorScan ? 1.5 : t.isSmall3dgs ? 0.8 : 2.2;
-        controls.maxDistance = t.drive?4000:t.indoorScan ? Math.max(75, spanXY * 2.8) : t.isSmall3dgs ? 65 : 950;
+        controls.maxDistance = t.drive
+          ? 4000
+          : isKosmo1124
+            ? Math.max(360, spanXY * 4.5)
+            : t.indoorScan
+              ? Math.max(75, spanXY * 2.8)
+              : t.isSmall3dgs
+                ? 65
+                : 950;
         controls.maxPolarAngle = t.indoorScan ? (outdoorScan ? Math.PI * 0.495 : Math.PI * 0.62) : Math.PI * 0.485;
         camera.far=t.drive?6000:2400;camera.updateProjectionMatrix();
 
@@ -1231,8 +1258,36 @@ export const WildTerrainViewport = createComponentImplementation(
         colorAttr.needsUpdate = true;
       };
 
+      const applyKosmo1124Lighting = (meshMode: boolean) => {
+        if (meshMode) {
+          scene.background = new THREE.Color(0xcfdcf0);
+          scene.fog = null;
+          renderer.toneMappingExposure = 0.86;
+          sun.color.setHex(0xfff9ee);
+          sun.intensity = solidMode ? 2.15 : 1.65;
+          fillLight.intensity = 0;
+          hemi.color.setHex(0xd6e6f8);
+          hemi.groundColor.setHex(0x6e5a44);
+          hemi.intensity = solidMode ? .72 : 0.42;
+        } else {
+          scene.background = new THREE.Color(0x0b1220);
+          scene.fog = null;
+          renderer.toneMappingExposure = 1.05;
+          sun.color.setHex(0xfff6e5);
+          sun.intensity = 1.85;
+          fillLight.intensity = 0;
+          hemi.color.setHex(0xeef6ff);
+          hemi.groundColor.setHex(0x4f4634);
+          hemi.intensity = 0.85;
+        }
+      };
+
       let lastAppliedLighting: LightingPresetId | null = null;
       const applyModeAtmosphere = (mId: MappingId, isSmall: boolean, presetId?: LightingPresetId) => {
+        if (sceneRefs.current?.activeTerrain.sceneId === 'indoor_kosmo1124') {
+          applyKosmo1124Lighting(indoorModeRef.current === 'mesh');
+          return;
+        }
         if (drive || miami || indoor) {
           const outdoorMeshBg =
             Boolean(sceneRefs.current?.activeTerrain.indoorScan?.meta.is_outdoor) &&
@@ -1317,6 +1372,84 @@ export const WildTerrainViewport = createComponentImplementation(
         refs: NonNullable<typeof sceneRefs.current>,
         t: TerrainData
       ) => {
+        if (t.sceneId === 'indoor_kosmo1124') {
+          const w = container.clientWidth || 800;
+          const h = container.clientHeight || 600;
+          const aspect = Math.max(0.25, w / Math.max(1, h));
+          const overviewFov = 44;
+          if (refs.camera.fov !== overviewFov || Math.abs(refs.camera.aspect - aspect) > 1e-4) {
+            refs.camera.fov = overviewFov;
+            refs.camera.aspect = aspect;
+            refs.camera.updateProjectionMatrix();
+          }
+
+          // Fit full real model bounds (70.5 x 76.5 x 36.85 m) cleanly into HUD-free viewport
+          const b = t.indoorScan?.meta.bounds_m ?? {
+            minX: -36.5,
+            maxX: 34.0,
+            minY: -40.5,
+            maxY: 36.0,
+            minZ: -0.5,
+            maxZ: 36.35,
+          };
+          const minThree = new THREE.Vector3(b.minX, b.minZ, -b.maxY);
+          const maxThree = new THREE.Vector3(b.maxX, b.maxZ, -b.minY);
+          const center = minThree.clone().add(maxThree).multiplyScalar(0.5);
+
+          // Match preview.jpg Z-up 3/4 isometric framing: sim (+X, -Y, +Z) => Three.js (+X, +Y, +Z)
+          const azRad = THREE.MathUtils.degToRad(50);
+          const elRad = THREE.MathUtils.degToRad(29);
+          const camBack = new THREE.Vector3(
+            Math.cos(elRad) * Math.cos(azRad),
+            Math.sin(elRad),
+            Math.cos(elRad) * Math.sin(azRad)
+          ).normalize();
+          const worldUp = new THREE.Vector3(0, 1, 0);
+          const camRight = new THREE.Vector3().crossVectors(worldUp, camBack).normalize();
+          const camUp = new THREE.Vector3().crossVectors(camBack, camRight).normalize();
+
+          const shell = container.parentElement;
+          const topHudH = shell?.querySelector('.viewport-hud-top')?.getBoundingClientRect().height ?? 112;
+          const botHudH = shell?.querySelector('.viewport-hud-bottom')?.getBoundingClientRect().height ?? 56;
+          const topPadPx = Math.min(h * 0.25, topHudH + 18);
+          const botPadPx = Math.min(h * 0.22, botHudH + 34);
+
+          const ndcTop = Math.max(0.18, 1 - (2 * topPadPx) / h);
+          const ndcBot = Math.min(-0.18, -1 + (2 * botPadPx) / h);
+          const halfNdcY = Math.max(0.24, 0.5 * (ndcTop - ndcBot));
+          const centerNdcY = 0.5 * (ndcTop + ndcBot);
+          const halfNdcX = 0.93;
+
+          const tanV = Math.tan(THREE.MathUtils.degToRad(refs.camera.fov * 0.5));
+          const tanH = tanV * aspect;
+
+          let requiredDist = 60;
+          const corner = new THREE.Vector3();
+          for (const x of [minThree.x, maxThree.x]) {
+            for (const y of [minThree.y, maxThree.y]) {
+              for (const z of [minThree.z, maxThree.z]) {
+                corner.set(x, y, z).sub(center);
+                const u = corner.dot(camRight);
+                const v = corner.dot(camUp);
+                const wDepth = corner.dot(camBack);
+                const dX = wDepth + Math.abs(u) / (halfNdcX * tanH);
+                const dYTop = (v / tanV + ndcTop * wDepth) / halfNdcY;
+                const dYBot = (-v / tanV - ndcBot * wDepth) / halfNdcY;
+                requiredDist = Math.max(requiredDist, dX, dYTop, dYBot);
+              }
+            }
+          }
+
+          const dist = requiredDist * 1.01;
+          const target = center.clone().addScaledVector(camUp, -centerNdcY * dist * tanV);
+          const eye = target.clone().addScaledVector(camBack, dist);
+
+          refs.controls.target.copy(target);
+          refs.camera.position.copy(eye);
+          refs.controls.maxDistance = Math.max(refs.controls.maxDistance, dist * 2.4);
+          refs.controls.update();
+          return;
+        }
         if (refs.camera.fov !== 48) {
           refs.camera.fov = 48;
           refs.camera.updateProjectionMatrix();
@@ -1378,7 +1511,7 @@ export const WildTerrainViewport = createComponentImplementation(
       const pointer = new THREE.Vector2();
       const handlePointerDown = (ev: MouseEvent) => {
         const refs = sceneRefs.current;
-        if (!ev.shiftKey || !refs || refs.activeTerrain.drive || refs.activeTerrain.miami) return;
+        if (walkMode || !ev.shiftKey || !refs || refs.activeTerrain.drive || refs.activeTerrain.miami) return;
         const rect = renderer.domElement.getBoundingClientRect();
         pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1413,6 +1546,7 @@ export const WildTerrainViewport = createComponentImplementation(
       const rotMat = new THREE.Matrix4();
 
       const updateSceneFromEngine = () => {
+        if (walkMode) return;
         const refs = sceneRefs.current;
         const engine = simRuntimeStore.engine;
         const liveTerrain = simRuntimeStore.terrain;
@@ -1476,13 +1610,28 @@ export const WildTerrainViewport = createComponentImplementation(
         const sinkY = (snap.surfaceSinkageM ?? 0) * 0.65;
         refs.robotAnchor.position.set(gx, gz - sinkY, -gy);
 
-        const [nx, ny, nz] = sampleTerrainNormal(t, gx, gy);
-        upVec.set(nx, nz, -ny).normalize();
-        const desiredFwd = new THREE.Vector3(Math.cos(gyaw), 0, -Math.sin(gyaw));
-        rightVec.crossVectors(desiredFwd, upVec).normalize();
-        fwdVec.crossVectors(upVec, rightVec).normalize();
-        rotMat.makeBasis(fwdVec, upVec, rightVec);
-        refs.robotAnchor.quaternion.setFromRotationMatrix(rotMat);
+        if (t.trenchSupport && snap.poseAttitude) {
+          const [roll, pitch] = snap.poseAttitude;
+          const cy = Math.cos(gyaw);
+          const sy = Math.sin(gyaw);
+          const cp = Math.cos(pitch);
+          const sp = Math.sin(pitch);
+          const cr = Math.cos(roll);
+          const sr = Math.sin(roll);
+          fwdVec.set(cy * cp, -sp, -(sy * cp)).normalize();
+          upVec.set(cy * sp * cr + sy * sr, cp * cr, -(sy * sp * cr - cy * sr)).normalize();
+          rightVec.crossVectors(fwdVec, upVec).normalize();
+          rotMat.makeBasis(fwdVec, upVec, rightVec);
+          refs.robotAnchor.quaternion.setFromRotationMatrix(rotMat);
+        } else {
+          const [nx, ny, nz] = sampleTerrainNormal(t, gx, gy);
+          upVec.set(nx, nz, -ny).normalize();
+          const desiredFwd = new THREE.Vector3(Math.cos(gyaw), 0, -Math.sin(gyaw));
+          rightVec.crossVectors(desiredFwd, upVec).normalize();
+          fwdVec.crossVectors(upVec, rightVec).normalize();
+          rotMat.makeBasis(fwdVec, upVec, rightVec);
+          refs.robotAnchor.quaternion.setFromRotationMatrix(rotMat);
+        }
 
         const steerApprox = Math.atan2(Math.sin(gyaw - refs.prevYaw), Math.cos(gyaw - refs.prevYaw)) * 6;
         refs.prevYaw = gyaw;
@@ -1694,6 +1843,15 @@ export const WildTerrainViewport = createComponentImplementation(
         }
       });
 
+      const walk = walkMode ? mountWalk(container,renderer,camera,controls,scene,sun,(on)=>{
+        indoorModeRef.current=on?'pointcloud':'mesh';
+        setIndoorMode(indoorModeRef.current);
+      },()=>indoor?.isMeshLoaded() ?? false) : null;
+      if(walk){
+        for(const obj of [robotAnchor,slamGhost,gtLine,slamLine,planLine,startMarker,goalBeacon,rayPoints,lidarCloudPoints,lidarBeamLines,anchorGroup,dynGroup,rsiArcGroup])obj.visible=false;
+        sceneRefs.current.terrainMesh.visible=false;
+        lidarAssistRef.current=false;
+      }
       let lastLidarTickMs = 0;
       let lastIndoorTickMs = performance.now();
       const animate = () => {
@@ -1763,7 +1921,7 @@ export const WildTerrainViewport = createComponentImplementation(
           }
         }
 
-        controls.update();
+        if (controls.enabled) controls.update();
         if(refs && engine){
           const t=refs.activeTerrain;
           const outdoorScan = Boolean(t.indoorScan?.meta.is_outdoor);
@@ -1778,10 +1936,17 @@ export const WildTerrainViewport = createComponentImplementation(
             Math.abs(controls.target.x-stationX)<54 && Math.abs(controls.target.z+stationY)<41;
           const [x,y,z]=engine.getSnapshot().poseGt;
           const target=sun.target.position;
-          if(nearStation) target.copy(controls.target);
+          const isKosmo1124 = t.sceneId === 'indoor_kosmo1124';
+          if(isKosmo1124){
+            const b = t.indoorScan?.meta.bounds_m;
+            const cx = b ? 0.5 * (b.minX + b.maxX) : -1.25;
+            const cy = b ? 0.5 * (b.minY + b.maxY) : -2.25;
+            target.set(cx, 0, solidMode ? -14 : -cy);
+          } else if(nearStation) target.copy(controls.target);
+
           else target.set(x,z,-y);
           const spanXY = Math.max(t.maxX - t.minX, t.maxY - t.minY);
-          const extent=nearStation
+          const extent=isKosmo1124 ? (solidMode ? 78 : 58) : nearStation
             ? Math.min(64,Math.max(14,camera.position.distanceTo(target)*.68))
             : outdoorScan
               ? Math.min(64, Math.max(28, spanXY * 0.55))
@@ -1801,7 +1966,9 @@ export const WildTerrainViewport = createComponentImplementation(
           const sdy = preset.sunDir[1];
           const sdz = preset.sunDir[2];
           const sLen = Math.hypot(sdx, sdy, sdz) || 1;
-          sun.position.set(
+          if (isKosmo1124) {
+            sun.position.set(target.x - 82, target.y + 88, target.z + 36);
+          } else sun.position.set(
             target.x + (sdx / sLen) * d,
             target.y + (sdy / sLen) * d,
             target.z + (sdz / sLen) * d
@@ -1900,7 +2067,13 @@ export const WildTerrainViewport = createComponentImplementation(
             indoorDotRef.current.setAttribute('cx', String(p.x));
             indoorDotRef.current.setAttribute('cy', String(-p.y));
           }
-          if (iMeta.is_outdoor) {
+          if (iMeta.scene_id === 'indoor_kosmo1124') {
+            const wantMesh = indoorModeRef.current === 'mesh';
+            const wantHex = wantMesh ? 0xcfdcf0 : 0x0b1220;
+            if (!(scene.background instanceof THREE.Color) || scene.background.getHex() !== wantHex) {
+              applyKosmo1124Lighting(wantMesh);
+            }
+          } else if (iMeta.is_outdoor) {
             const wantHex = indoorModeRef.current === 'mesh' ? 0xc5d6e6 : 0x0b1220;
             if (!(scene.background instanceof THREE.Color) || scene.background.getHex() !== wantHex) {
               scene.background = new THREE.Color(wantHex);
@@ -1953,6 +2126,7 @@ export const WildTerrainViewport = createComponentImplementation(
           const text = '近 '+near+' · 中 '+mid+' · 远 '+far+' · 草蕨 '+cover;
           if (lodRef.current.textContent !== text) lodRef.current.textContent=text;
         }
+        walk?.tick(dtIndoor);
         renderer.render(scene, camera);
       };
       animate();
@@ -1963,6 +2137,7 @@ export const WildTerrainViewport = createComponentImplementation(
         unsub();
         resizeObs.disconnect();
         renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
+        walk?.dispose();
         controls.dispose();
         lidarCloudPoints.geometry.dispose();
         (lidarCloudPoints.material as THREE.Material).dispose();
@@ -2020,7 +2195,7 @@ export const WildTerrainViewport = createComponentImplementation(
     }, [hudSnap?.status, hudSnap?.outcome, hudSnap?.contactEventCount, props.simStatus, props.outcome, props.contactEventCount]);
 
     return (
-      <div className="viewport-shell">
+      <div className={walkMode ? 'viewport-shell kw-shell' : 'viewport-shell'}>
         <div className="viewport-hud-top">
           <div className="hud-pills">
             <span className={`hud-status ${statusBadge.cls}`}>{statusBadge.label}</span>
@@ -2041,7 +2216,12 @@ export const WildTerrainViewport = createComponentImplementation(
               <Crosshair size={13} /> {slamInfo.shortName}
             </span>
             <span className="hud-chip">
-              <Layers size={13} /> {mappingInfo.shortName}
+              <Layers size={13} />{' '}
+              {isKosmo1124Scene && mappingId === '3dgs_physics'
+                ? indoorMode === 'pointcloud'
+                  ? '激光点云 · 物理高度场'
+                  : solidMode ? (simRuntimeStore.terrain?.trenchSupport ? 'Solid V4 · 电缆沟' : 'Solid · 原版高度场') : '实采 3D 网格 · 物理高度场'
+                : mappingInfo.shortName}
             </span>
             <span
               className={`hud-chip ${rsiNavEnabled ? 'rsi-nav-active' : 'muted'}`}
@@ -2238,16 +2418,32 @@ export const WildTerrainViewport = createComponentImplementation(
             <circle ref={miamiDotRef} r="5.5" fill="#ffb454" stroke="#fff" strokeWidth="1.5" />
           </svg>
         </div>}
-        {isIndoorScanSceneId(sceneId) && indoorData && <div className="drive-replay indoor-panel">
-          <div>
+        {isIndoorScanSceneId(sceneId) && indoorData && <div className={`drive-replay indoor-panel${isKosmo1124Scene && !indoorExpanded ? ' indoor-panel-compact' : ''}`}>
+          <div className="indoor-panel-head">
             <strong>{indoorData.meta.device_model} / {indoorData.meta.label}</strong>
-            <span ref={indoorReadoutRef} />
+            {(!isKosmo1124Scene || indoorExpanded) && <span ref={indoorReadoutRef} />}
+            {isKosmo1124Scene && (
+              <button
+                type="button"
+                className="cam-btn"
+                onClick={() => setIndoorExpanded((v) => !v)}
+              >
+                {indoorExpanded ? '收起预览' : '展开详情'}
+              </button>
+            )}
           </div>
-          <img
-            src={indoorData.previewUrl}
-            alt={`${indoorData.meta.label} 实采预览`}
-            className="indoor-preview-img"
-          />
+          {(!isKosmo1124Scene || indoorExpanded) && (
+            <img
+              src={indoorData.previewUrl}
+              alt={`${indoorData.meta.label} 实采预览`}
+              className="indoor-preview-img"
+            />
+          )}
+           {isKosmo1124Scene && <div className="indoor-toggle-row">
+            <a className="kw-link" href={walkUrl}>步行漫游</a>
+            <a className="kw-link" href={solidMode?kosmoUrl:solidUrl}>{solidMode?'原始网格':'切换 Solid V4'}</a>
+            {solidMode && <><a className="kw-link" href="/trench_candidate.html">排水沟物理实验</a><small>{simRuntimeStore.terrain?.trenchSupport ? 'Solid V4 · 电缆沟几何待验收' : 'Solid · 原版高度场'}</small></>}
+          </div>}
           <div className="indoor-room-chips">
             {INDOOR_SCAN_IDS.map((id) => (
               <button
@@ -2263,15 +2459,28 @@ export const WildTerrainViewport = createComponentImplementation(
           <div className="indoor-toggle-row">
             <button
               type="button"
-              className={'cam-btn' + (indoorMode === '3dgs' ? ' active' : '')}
-              disabled={!indoorData.gsSplats}
+              className={'cam-btn' + (indoorMode === 'mesh' ? ' active' : '')}
+              disabled={!indoorData.meshUrl}
               onClick={() => {
-                indoorModeRef.current = '3dgs';
-                setIndoorMode('3dgs');
+                indoorModeRef.current = 'mesh';
+                setIndoorMode('mesh');
               }}
             >
-              2DGS高斯
+              {isKosmo1124Scene && solidMode ? 'Solid 网格' : '3D网格'}
             </button>
+            {!isKosmo1124Scene && (
+              <button
+                type="button"
+                className={'cam-btn' + (indoorMode === '3dgs' ? ' active' : '')}
+                disabled={!indoorData.gsSplats}
+                onClick={() => {
+                  indoorModeRef.current = '3dgs';
+                  setIndoorMode('3dgs');
+                }}
+              >
+                2DGS高斯
+              </button>
+            )}
             <button
               type="button"
               className={'cam-btn' + (indoorMode === 'pointcloud' ? ' active' : '')}
@@ -2284,17 +2493,6 @@ export const WildTerrainViewport = createComponentImplementation(
             </button>
             <button
               type="button"
-              className={'cam-btn' + (indoorMode === 'mesh' ? ' active' : '')}
-              disabled={!indoorData.meshUrl}
-              onClick={() => {
-                indoorModeRef.current = 'mesh';
-                setIndoorMode('mesh');
-              }}
-            >
-              3D网格
-            </button>
-            <button
-              type="button"
               className={'cam-btn' + (indoorCeilClip ? ' active' : '')}
               onClick={() => {
                 indoorCeilClipRef.current = !indoorCeilClipRef.current;
@@ -2303,126 +2501,136 @@ export const WildTerrainViewport = createComponentImplementation(
             >
               {indoorCeilClip ? '剖切:开' : '剖切:关'}
             </button>
-            <button
-              type="button"
-              className={'cam-btn' + (indoorTraj ? ' active' : '')}
-              onClick={() => {
-                indoorTrajRef.current = !indoorTrajRef.current;
-                setIndoorTraj(indoorTrajRef.current);
-              }}
-            >
-              {indoorTraj ? '轨迹:开' : '轨迹:关'}
-            </button>
-            <button
-              type="button"
-              className={'cam-btn' + (indoorObs ? ' active' : '')}
-              onClick={() => {
-                indoorObsRef.current = !indoorObsRef.current;
-                setIndoorObs(indoorObsRef.current);
-              }}
-            >
-              {indoorObs ? '障碍:开' : '障碍:关'}
-            </button>
-            <button
-              type="button"
-              className={'cam-btn' + (indoorPlaying ? ' active' : '')}
-              onClick={() => {
-                const next = !indoorPlayingRef.current;
-                indoorPlayingRef.current = next;
-                setIndoorPlaying(next);
-                if (next) {
-                  indoorFollowRef.current = true;
-                  setIndoorFollow(true);
-                }
-              }}
-            >
-              {indoorPlaying ? '暂停漫游' : '轨迹漫游'}
-            </button>
-            <button
-              type="button"
-              className={'cam-btn' + (indoorFollow ? ' active' : '')}
-              onClick={() => {
-                const next = !indoorFollowRef.current;
-                indoorFollowRef.current = next;
-                setIndoorFollow(next);
-              }}
-            >
-              {indoorFollow ? '自由观察' : '跟随采集'}
-            </button>
+            {(!isKosmo1124Scene || indoorExpanded) && (
+              <>
+                <button
+                  type="button"
+                  className={'cam-btn' + (indoorTraj ? ' active' : '')}
+                  onClick={() => {
+                    indoorTrajRef.current = !indoorTrajRef.current;
+                    setIndoorTraj(indoorTrajRef.current);
+                  }}
+                >
+                  {indoorTraj ? '轨迹:开' : '轨迹:关'}
+                </button>
+                <button
+                  type="button"
+                  className={'cam-btn' + (indoorObs ? ' active' : '')}
+                  onClick={() => {
+                    indoorObsRef.current = !indoorObsRef.current;
+                    setIndoorObs(indoorObsRef.current);
+                  }}
+                >
+                  {indoorObs ? '障碍:开' : '障碍:关'}
+                </button>
+                <button
+                  type="button"
+                  className={'cam-btn' + (indoorPlaying ? ' active' : '')}
+                  onClick={() => {
+                    const next = !indoorPlayingRef.current;
+                    indoorPlayingRef.current = next;
+                    setIndoorPlaying(next);
+                    if (next) {
+                      indoorFollowRef.current = true;
+                      setIndoorFollow(true);
+                    }
+                  }}
+                >
+                  {indoorPlaying ? '暂停漫游' : '轨迹漫游'}
+                </button>
+                <button
+                  type="button"
+                  className={'cam-btn' + (indoorFollow ? ' active' : '')}
+                  onClick={() => {
+                    const next = !indoorFollowRef.current;
+                    indoorFollowRef.current = next;
+                    setIndoorFollow(next);
+                  }}
+                >
+                  {indoorFollow ? '自由观察' : '跟随采集'}
+                </button>
+              </>
+            )}
           </div>
-          <label className="indoor-slider-row">
-            <span>剖切高度 {indoorCeilZ.toFixed(1)} m</span>
-            <input
-              type="range"
-              min={Number((indoorData.meta.bounds_m.minZ + 0.5).toFixed(1))}
-              max={Number(indoorData.meta.bounds_m.maxZ.toFixed(1))}
-              step={0.1}
-              value={indoorCeilZ}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                indoorCeilZRef.current = v;
-                setIndoorCeilZ(v);
-                if (!indoorCeilClipRef.current) {
-                  indoorCeilClipRef.current = true;
-                  setIndoorCeilClip(true);
-                }
-              }}
-            />
-          </label>
-          <label className="indoor-slider-row">
-            <span>点大小 {indoorPointScale.toFixed(2)}×</span>
-            <input
-              type="range"
-              min={0.5}
-              max={2.4}
-              step={0.05}
-              value={indoorPointScale}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                indoorPointScaleRef.current = v;
-                setIndoorPointScale(v);
-              }}
-            />
-          </label>
-          <label className="indoor-slider-row">
-            <span>采集进度 {indoorScrubSec.toFixed(0)} / {indoorData.meta.trajectory_duration_s.toFixed(0)}s</span>
-            <input
-              type="range"
-              min={0}
-              max={Math.max(1, indoorData.meta.trajectory_duration_s)}
-              step={0.5}
-              value={indoorScrubSec}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                indoorScrubRef.current = v;
-                setIndoorScrubSec(v);
-              }}
-            />
-          </label>
+          {(!isKosmo1124Scene || indoorExpanded) && (
+            <>
+              <label className="indoor-slider-row">
+                <span>剖切高度 {indoorCeilZ.toFixed(1)} m</span>
+                <input
+                  type="range"
+                  min={Number((indoorData.meta.bounds_m.minZ + 0.5).toFixed(1))}
+                  max={Number(indoorData.meta.bounds_m.maxZ.toFixed(1))}
+                  step={0.1}
+                  value={indoorCeilZ}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    indoorCeilZRef.current = v;
+                    setIndoorCeilZ(v);
+                    if (!indoorCeilClipRef.current) {
+                      indoorCeilClipRef.current = true;
+                      setIndoorCeilClip(true);
+                    }
+                  }}
+                />
+              </label>
+              <label className="indoor-slider-row">
+                <span>点大小 {indoorPointScale.toFixed(2)}×</span>
+                <input
+                  type="range"
+                  min={0.5}
+                  max={2.4}
+                  step={0.05}
+                  value={indoorPointScale}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    indoorPointScaleRef.current = v;
+                    setIndoorPointScale(v);
+                  }}
+                />
+              </label>
+              <label className="indoor-slider-row">
+                <span>采集进度 {indoorScrubSec.toFixed(0)} / {indoorData.meta.trajectory_duration_s.toFixed(0)}s</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={Math.max(1, indoorData.meta.trajectory_duration_s)}
+                  step={0.5}
+                  value={indoorScrubSec}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    indoorScrubRef.current = v;
+                    setIndoorScrubSec(v);
+                  }}
+                />
+              </label>
+            </>
+          )}
           <small>
-            {indoorData.meta.extent_m[0]}×{indoorData.meta.extent_m[1]}×{indoorData.meta.extent_m[2]}m
-            {indoorData.gsSplats ? ` · 2DGS ${(indoorData.gsSplats.length / 8 / 1000).toFixed(0)}k${indoorData.meta.gs_psnr_db ? ` (${indoorData.meta.gs_psnr_db}dB)` : ''}` : ` · 点云 ${indoorData.meta.splat_count.toLocaleString()}`}
-            {indoorData.meta.mesh_triangles ? ` · 网格 ${(indoorData.meta.mesh_triangles / 1000).toFixed(0)}k△` : ''}
+            {isKosmo1124Scene && solidMode ? "仿真区 " : ""}{indoorData.meta.extent_m[0]}×{indoorData.meta.extent_m[1]}×{indoorData.meta.extent_m[2]}m
+            {isKosmo1124Scene && solidMode ? " · Solid" : indoorData.meta.mesh_triangles ? ` · ${(indoorData.meta.mesh_triangles / 1000).toFixed(0)}k△` : ''}
+            {indoorData.gsSplats ? ` · 2DGS ${(indoorData.gsSplats.length / 8 / 1000).toFixed(0)}k` : ''}
           </small>
-          <svg className="drive-track" viewBox={indoorTrackInfo.viewBox} aria-label="室内采集轨迹，点击跳转" onClick={e => {
-            const inv = e.currentTarget.getScreenCTM()?.inverse();
-            const traj = indoorData.trajectory;
-            if (!traj.length || !inv) return;
-            const pick = new DOMPoint(e.clientX, e.clientY).matrixTransform(inv);
-            let closest = Infinity, sec = 0;
-            for (const p of traj) {
-              const dist = Math.hypot(pick.x - p.x, pick.y + p.y);
-              if (dist < closest) { closest = dist; sec = p.t_sec; }
-            }
-            indoorScrubRef.current = sec;
-            setIndoorScrubSec(sec);
-            indoorFollowRef.current = true;
-            setIndoorFollow(true);
-          }}>
-            <title>点击轨迹跳转到对应扫描位置</title>
-            <polyline points={indoorTrackInfo.points} fill="none" stroke="#38bdf8" strokeWidth={Math.max(0.18, Math.max(indoorData.meta.extent_m[0], indoorData.meta.extent_m[1]) * 0.015)} strokeLinejoin="round" />
-            <circle ref={indoorDotRef} r={Math.max(0.32, Math.max(indoorData.meta.extent_m[0], indoorData.meta.extent_m[1]) * 0.026)} fill="#ffb454" stroke="#fff" strokeWidth={Math.max(0.08, Math.max(indoorData.meta.extent_m[0], indoorData.meta.extent_m[1]) * 0.008)} />
-          </svg>
+          {(!isKosmo1124Scene || indoorExpanded) && (
+            <svg className="drive-track" viewBox={indoorTrackInfo.viewBox} aria-label="室内采集轨迹，点击跳转" onClick={e => {
+              const inv = e.currentTarget.getScreenCTM()?.inverse();
+              const traj = indoorData.trajectory;
+              if (!traj.length || !inv) return;
+              const pick = new DOMPoint(e.clientX, e.clientY).matrixTransform(inv);
+              let closest = Infinity, sec = 0;
+              for (const p of traj) {
+                const dist = Math.hypot(pick.x - p.x, pick.y + p.y);
+                if (dist < closest) { closest = dist; sec = p.t_sec; }
+              }
+              indoorScrubRef.current = sec;
+              setIndoorScrubSec(sec);
+              indoorFollowRef.current = true;
+              setIndoorFollow(true);
+            }}>
+              <title>点击轨迹跳转到对应扫描位置</title>
+              <polyline points={indoorTrackInfo.points} fill="none" stroke="#38bdf8" strokeWidth={Math.max(0.18, Math.max(indoorData.meta.extent_m[0], indoorData.meta.extent_m[1]) * 0.015)} strokeLinejoin="round" />
+              <circle ref={indoorDotRef} r={Math.max(0.32, Math.max(indoorData.meta.extent_m[0], indoorData.meta.extent_m[1]) * 0.026)} fill="#ffb454" stroke="#fff" strokeWidth={Math.max(0.08, Math.max(indoorData.meta.extent_m[0], indoorData.meta.extent_m[1]) * 0.008)} />
+            </svg>
+          )}
         </div>}
         <div ref={containerRef} className="webgl-canvas-host" />
 

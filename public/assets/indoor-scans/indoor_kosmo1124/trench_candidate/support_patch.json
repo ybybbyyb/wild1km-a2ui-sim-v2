@@ -1,0 +1,218 @@
+{
+  "schema": "kosmo1124_trench_support_patch_v1",
+  "generatedAt": "2026-12-22T14:31:45.619Z",
+  "verificationPassed": false,
+  "candidateVisualFile": "solid_trench_candidate.glb",
+  "windowingApplied": true,
+  "grid": {
+    "rows": 278,
+    "cols": 168,
+    "minX": 20.55,
+    "maxX": 28.9,
+    "minY": -8.4,
+    "maxY": 5.45,
+    "stepM": 0.05
+  },
+  "groundRefZ": -0.176,
+  "wallCopingMedianZ": 0.1041,
+  "coverTopMedianZ": 0.1394,
+  "trenchBottomMedianZ": -0.9329,
+  "trenchDepthM": 1.0371,
+  "trenchBounds": {
+    "minX": 23.566,
+    "maxX": 25.8668,
+    "minY": -5.3727,
+    "maxY": 2.4295,
+    "minZ": -1.1007,
+    "maxZ": 0.2524
+  },
+  "coverPlateBounds": {
+    "minX": 23.65,
+    "maxX": 25,
+    "minY": -1.8,
+    "maxY": -0.65
+  },
+  "openWindows": [
+    {
+      "minX": 23.78,
+      "maxX": 24.87,
+      "minY": -5.37,
+      "maxY": -3.88,
+      "cellCount": 660
+    },
+    {
+      "minX": 23.78,
+      "maxX": 24.87,
+      "minY": -3.37,
+      "maxY": -1.83,
+      "cellCount": 682
+    },
+    {
+      "minX": 23.78,
+      "maxX": 24.87,
+      "minY": -0.62,
+      "maxY": 2.42,
+      "cellCount": 1342
+    }
+  ],
+  "wallSegments": [
+    {
+      "x0": 24.875,
+      "y0": -5.375,
+      "x1": 24.875,
+      "y1": -3.875,
+      "nx": -1,
+      "ny": 0,
+      "zBottom": -0.9072,
+      "zTop": 0.1047
+    },
+    {
+      "x0": 24.875,
+      "y0": -3.375,
+      "x1": 24.875,
+      "y1": -1.825,
+      "nx": -1,
+      "ny": 0,
+      "zBottom": -0.9114,
+      "zTop": 0.116
+    },
+    {
+      "x0": 24.875,
+      "y0": -0.625,
+      "x1": 24.875,
+      "y1": 2.425,
+      "nx": -1,
+      "ny": 0,
+      "zBottom": -0.9148,
+      "zTop": 0.1271
+    },
+    {
+      "x0": 23.775,
+      "y0": -5.375,
+      "x1": 23.775,
+      "y1": -3.875,
+      "nx": 1,
+      "ny": 0,
+      "zBottom": -0.9197,
+      "zTop": 0.1047
+    },
+    {
+      "x0": 23.775,
+      "y0": -3.375,
+      "x1": 23.775,
+      "y1": -1.825,
+      "nx": 1,
+      "ny": 0,
+      "zBottom": -0.9187,
+      "zTop": 0.116
+    },
+    {
+      "x0": 23.775,
+      "y0": -0.625,
+      "x1": 23.775,
+      "y1": 2.425,
+      "nx": 1,
+      "ny": 0,
+      "zBottom": -0.9221,
+      "zTop": 0.1271
+    },
+    {
+      "x0": 23.775,
+      "y0": -3.875,
+      "x1": 24.875,
+      "y1": -3.875,
+      "nx": 0,
+      "ny": -1,
+      "zBottom": -0.9919,
+      "zTop": 0.1076
+    },
+    {
+      "x0": 23.775,
+      "y0": -3.375,
+      "x1": 24.875,
+      "y1": -3.375,
+      "nx": 0,
+      "ny": 1,
+      "zBottom": -0.9922,
+      "zTop": 0.1076
+    }
+  ],
+  "classCounts": {
+    "UNKNOWN": 2637,
+    "SOLID_GROUND": 38917,
+    "COVER_PLATE": 672,
+    "OPEN_TRENCH": 2684,
+    "TRENCH_WALL": 1312,
+    "OBSTACLE_HIGH": 482
+  },
+  "scenarios": {
+    "forced_open_trench": {
+      "id": "forced_open_trench",
+      "label": "1. 强制越过无盖开放沟口",
+      "startPose": [
+        22.92,
+        -4.7,
+        -0.2556,
+        0
+      ],
+      "goalXY": [
+        25.9,
+        -4.7
+      ],
+      "forcedDrive": {
+        "vMps": 0.85,
+        "wRadps": 0,
+        "bypassEdgeGuard": true
+      },
+      "trenchPhysicsEnabled": true
+    },
+    "normal_planner_edge_avoid": {
+      "id": "normal_planner_edge_avoid",
+      "label": "2. 同初态正常规划 (沟沿避险)",
+      "startPose": [
+        22.92,
+        -4.7,
+        -0.2556,
+        0
+      ],
+      "goalXY": [
+        25.9,
+        -4.7
+      ],
+      "forcedDrive": null,
+      "trenchPhysicsEnabled": true
+    },
+    "cover_plate_support": {
+      "id": "cover_plate_support",
+      "label": "3. 跨真实现场盖板支撑通过",
+      "startPose": [
+        22.8,
+        -1.225,
+        -0.1774,
+        0
+      ],
+      "goalXY": [
+        25.85,
+        -1.225
+      ],
+      "forcedDrive": null,
+      "trenchPhysicsEnabled": true
+    },
+    "normal_ground_baseline": {
+      "id": "normal_ground_baseline",
+      "label": "4. 正常实地基准巡检",
+      "startPose": [
+        28.15,
+        -2.75,
+        -0.2016,
+        1.5708
+      ],
+      "goalXY": [
+        28.15,
+        0.25
+      ],
+      "forcedDrive": null,
+      "trenchPhysicsEnabled": true
+    }
+  }
+}

@@ -1,0 +1,1112 @@
+{
+  "schema": "kosmo1124_trench_regression_v1",
+  "generatedAt": "2026-12-22T14:55:33.882Z",
+  "physicsEngine": "simplified_rigid_body_3d",
+  "isPhysX": false,
+  "modelNote": "200 Hz semi-implicit Euler multi-foot rigid-body gravity, tipping & 3D wall/floor contact solver (simplified dynamics, NOT NVIDIA PhysX / Isaac Sim)",
+  "geometryVerificationGate": {
+    "passed": false,
+    "status": "HOLD",
+    "failedChecks": [
+      "openPairDerived"
+    ],
+    "openPairDerived": false,
+    "routes12ClearOfOpenTrench": true,
+    "minRouteDistToOpenTrenchM": 1.2353,
+    "note": "Preserved strict 0.34m BFS HOLD status; independent physics diagnostics validate gravity fall, cover support, edge stop & 12 routes separately."
+  },
+  "independentPhysicsPassed": false,
+  "scenarios": {
+    "forced_open_trench": {
+      "id": "forced_open_trench",
+      "label": "1. 强制越过无盖开放沟口",
+      "startPose": [
+        22.92,
+        -4.7,
+        -0.2556,
+        0
+      ],
+      "goalXY": [
+        25.9,
+        -4.7
+      ],
+      "forcedDrive": {
+        "vMps": 0.85,
+        "wRadps": 0,
+        "bypassEdgeGuard": true
+      },
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "stopped_blocked",
+      "outcome": "stopped_blocked",
+      "statusMessage": "失稳坠入电缆沟并触底/碰壁停滞 (trench_fall_bottom_arrest · 最低高程 -0.937 m · 最小竖速 -4.37 m/s · 首次触底 2.275 s)",
+      "simTimeSec": 3.46,
+      "pathLengthM": 1.242,
+      "remainingDistM": 1.738,
+      "collisionCount": 0,
+      "gateBlockCount": 0,
+      "finalPose": [
+        24.1623,
+        -4.7,
+        -0.937,
+        0
+      ],
+      "minZ": -0.937,
+      "dropDepthM": 0.6814,
+      "peakDropDepthM": 1.2366,
+      "minVzMps": -4.369,
+      "maxRollDeg": 26.6,
+      "maxPitchDeg": 62,
+      "minSupportedFeet": 0,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 3,
+      "fellIntoTrench": true,
+      "firstSupportLossTimeSec": 0.01,
+      "firstBottomContactTimeSec": 2.275,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 23,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 0,
+      "stopReason": "trench_fall_bottom_arrest",
+      "avoidanceOutcome": null,
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": 3,
+          "footZ": -0.9797,
+          "supportZ": -0.9809,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": 3,
+          "footZ": -0.9722,
+          "supportZ": -0.9804,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": 3,
+          "footZ": -0.9017,
+          "supportZ": -0.9298,
+          "inContact": true
+        },
+        {
+          "name": "RR",
+          "surfaceClass": 3,
+          "footZ": -0.8942,
+          "supportZ": -0.9296,
+          "inContact": false
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 22.92,
+          "y": -4.7,
+          "z": -0.2556,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.5,
+          "x": 23.25,
+          "y": -4.7,
+          "z": -0.204,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": -0.15,
+          "rollDeg": 13.06,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1,
+          "x": 23.593,
+          "y": -4.7,
+          "z": 0.0157,
+          "vz": -0.577,
+          "supportedFeet": 0,
+          "pitchDeg": -36.46,
+          "rollDeg": -7.32,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.5,
+          "x": 23.822,
+          "y": -4.7,
+          "z": 0.2991,
+          "vz": -0.077,
+          "supportedFeet": 1,
+          "pitchDeg": -61.99,
+          "rollDeg": -9.51,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2,
+          "x": 24.007,
+          "y": -4.7,
+          "z": 0.0628,
+          "vz": -1.72,
+          "supportedFeet": 0,
+          "pitchDeg": 5.75,
+          "rollDeg": -5,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2.5,
+          "x": 24.159,
+          "y": -4.7,
+          "z": -0.7707,
+          "vz": -0.397,
+          "supportedFeet": 1,
+          "pitchDeg": 57.17,
+          "rollDeg": -17.51,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 3,
+          "x": 24.162,
+          "y": -4.7,
+          "z": -0.8962,
+          "vz": -0.098,
+          "supportedFeet": 2,
+          "pitchDeg": -8.29,
+          "rollDeg": 2,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 3.46,
+          "x": 24.162,
+          "y": -4.7,
+          "z": -0.937,
+          "vz": 0.006,
+          "supportedFeet": 3,
+          "pitchDeg": 11.64,
+          "rollDeg": -1.51,
+          "status": "stopped_blocked",
+          "stopReason": "trench_fall_bottom_arrest"
+        }
+      ],
+      "passed": true,
+      "failedAssertions": []
+    },
+    "normal_planner_edge_avoid": {
+      "id": "normal_planner_edge_avoid",
+      "label": "2. 同初态正常规划 (沟沿避险)",
+      "startPose": [
+        22.92,
+        -4.7,
+        -0.2556,
+        0
+      ],
+      "goalXY": [
+        25.9,
+        -4.7
+      ],
+      "forcedDrive": null,
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "timeout",
+      "outcome": "timeout",
+      "statusMessage": "导航超时未抵达 (余距 2.09 m · 碰撞事件 0)",
+      "simTimeSec": 12,
+      "pathLengthM": 7.46,
+      "remainingDistM": 2.089,
+      "collisionCount": 0,
+      "gateBlockCount": 20,
+      "finalPose": [
+        26.3418,
+        -2.6578,
+        -0.1756,
+        -1.5641
+      ],
+      "minZ": -0.2556,
+      "dropDepthM": 0,
+      "peakDropDepthM": 0.5993,
+      "minVzMps": -1.472,
+      "maxRollDeg": 38.88,
+      "maxPitchDeg": 62,
+      "minSupportedFeet": 0,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 4,
+      "fellIntoTrench": false,
+      "firstSupportLossTimeSec": 0.01,
+      "firstBottomContactTimeSec": null,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 0,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 1819,
+      "stopReason": "none",
+      "avoidanceOutcome": "failed",
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": 1,
+          "footZ": -0.1779,
+          "supportZ": -0.1974,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": 1,
+          "footZ": -0.1771,
+          "supportZ": -0.1989,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": 1,
+          "footZ": -0.1741,
+          "supportZ": -0.1984,
+          "inContact": true
+        },
+        {
+          "name": "RR",
+          "surfaceClass": 1,
+          "footZ": -0.1733,
+          "supportZ": -0.1975,
+          "inContact": true
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 22.92,
+          "y": -4.7,
+          "z": -0.2556,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.5,
+          "x": 23.127,
+          "y": -4.587,
+          "z": -0.1731,
+          "vz": 0.027,
+          "supportedFeet": 2,
+          "pitchDeg": -6.82,
+          "rollDeg": 15.45,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1,
+          "x": 23.12,
+          "y": -4.36,
+          "z": -0.1432,
+          "vz": -0.112,
+          "supportedFeet": 1,
+          "pitchDeg": -10.08,
+          "rollDeg": 2.84,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.5,
+          "x": 23.017,
+          "y": -3.97,
+          "z": -0.1374,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.21,
+          "rollDeg": 0.49,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2,
+          "x": 22.981,
+          "y": -3.553,
+          "z": -0.1374,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": -0.16,
+          "rollDeg": 2.75,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2.5,
+          "x": 22.978,
+          "y": -3.127,
+          "z": -0.1374,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.56,
+          "rollDeg": 1.84,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 3,
+          "x": 22.98,
+          "y": -2.703,
+          "z": -0.1426,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 1.19,
+          "rollDeg": 0.92,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 3.5,
+          "x": 22.98,
+          "y": -2.278,
+          "z": -0.1487,
+          "vz": -0.049,
+          "supportedFeet": 4,
+          "pitchDeg": 0.97,
+          "rollDeg": 0.8,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 4,
+          "x": 23.064,
+          "y": -1.872,
+          "z": -0.1538,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.75,
+          "rollDeg": 0.74,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 4.5,
+          "x": 23.232,
+          "y": -1.508,
+          "z": -0.16,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.77,
+          "rollDeg": 0.54,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 5,
+          "x": 23.48,
+          "y": -1.32,
+          "z": 0.0202,
+          "vz": -0.529,
+          "supportedFeet": 0,
+          "pitchDeg": -29.44,
+          "rollDeg": -27.89,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 5.5,
+          "x": 23.68,
+          "y": -1.268,
+          "z": 0.1394,
+          "vz": 0.024,
+          "supportedFeet": 0,
+          "pitchDeg": -62,
+          "rollDeg": -9.93,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 6,
+          "x": 23.787,
+          "y": -1.253,
+          "z": 0.2046,
+          "vz": -0.098,
+          "supportedFeet": 1,
+          "pitchDeg": -61.06,
+          "rollDeg": 25.63,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 6.5,
+          "x": 23.993,
+          "y": -1.255,
+          "z": 0.1964,
+          "vz": 0,
+          "supportedFeet": 2,
+          "pitchDeg": 12.64,
+          "rollDeg": -5.93,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 7,
+          "x": 24.101,
+          "y": -1.261,
+          "z": 0.1706,
+          "vz": 0,
+          "supportedFeet": 2,
+          "pitchDeg": -6.56,
+          "rollDeg": 2.95,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 7.5,
+          "x": 24.109,
+          "y": -1.262,
+          "z": 0.1642,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 1.98,
+          "rollDeg": 1.3,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 8,
+          "x": 24.415,
+          "y": -1.305,
+          "z": 0.1642,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.52,
+          "rollDeg": 0.16,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 8.5,
+          "x": 24.72,
+          "y": -1.291,
+          "z": 0.1642,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.04,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 9,
+          "x": 25.048,
+          "y": -1.282,
+          "z": 0.1325,
+          "vz": -0.343,
+          "supportedFeet": 0,
+          "pitchDeg": 26.85,
+          "rollDeg": -0.01,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 9.5,
+          "x": 25.372,
+          "y": -1.286,
+          "z": -0.0404,
+          "vz": -0.207,
+          "supportedFeet": 2,
+          "pitchDeg": 51.1,
+          "rollDeg": -0.01,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 10,
+          "x": 25.669,
+          "y": -1.385,
+          "z": -0.1421,
+          "vz": 0,
+          "supportedFeet": 2,
+          "pitchDeg": -15.34,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 10.5,
+          "x": 25.958,
+          "y": -1.611,
+          "z": -0.1739,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 1.61,
+          "rollDeg": 0.06,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 11,
+          "x": 26.213,
+          "y": -1.906,
+          "z": -0.1739,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": -0.42,
+          "rollDeg": 0.07,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 11.5,
+          "x": 26.324,
+          "y": -2.268,
+          "z": -0.1739,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.27,
+          "rollDeg": -0.16,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 12,
+          "x": 26.342,
+          "y": -2.658,
+          "z": -0.1756,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.57,
+          "rollDeg": -0.17,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 12,
+          "x": 26.342,
+          "y": -2.658,
+          "z": -0.1756,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.57,
+          "rollDeg": -0.17,
+          "status": "timeout",
+          "stopReason": "none"
+        }
+      ],
+      "passed": false,
+      "failedAssertions": [
+        "minSupportedFeet >= 3",
+        "honest safe avoidance outcome (safe_stopped or detoured_arrived)"
+      ]
+    },
+    "cover_plate_support": {
+      "id": "cover_plate_support",
+      "label": "3. 跨真实现场盖板支撑通过",
+      "startPose": [
+        22.8,
+        -1.225,
+        -0.1774,
+        0
+      ],
+      "goalXY": [
+        25.85,
+        -1.225
+      ],
+      "forcedDrive": null,
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "arrived",
+      "outcome": "arrived_clean",
+      "statusMessage": "安全抵达目标 (SPL 1.000 · ATE 0.024 m · 碰撞 0)",
+      "simTimeSec": 3.78,
+      "pathLengthM": 2.414,
+      "remainingDistM": 0.649,
+      "collisionCount": 0,
+      "gateBlockCount": 0,
+      "finalPose": [
+        25.2012,
+        -1.195,
+        -0.0098,
+        -0.1821
+      ],
+      "minZ": -0.1774,
+      "dropDepthM": 0,
+      "peakDropDepthM": 0.5343,
+      "minVzMps": -1.472,
+      "maxRollDeg": 19.22,
+      "maxPitchDeg": 62,
+      "minSupportedFeet": 0,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 3,
+      "fellIntoTrench": false,
+      "firstSupportLossTimeSec": 0.76,
+      "firstBottomContactTimeSec": null,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 0,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 1048,
+      "stopReason": "none",
+      "avoidanceOutcome": null,
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": 1,
+          "footZ": -0.1654,
+          "supportZ": -0.1941,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": 1,
+          "footZ": -0.1618,
+          "supportZ": -0.1943,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": 4,
+          "footZ": 0.1422,
+          "supportZ": -0.0227,
+          "inContact": false
+        },
+        {
+          "name": "RR",
+          "surfaceClass": 2,
+          "footZ": 0.1458,
+          "supportZ": 0.1394,
+          "inContact": true
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 22.8,
+          "y": -1.225,
+          "z": -0.1774,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.5,
+          "x": 23.171,
+          "y": -1.246,
+          "z": -0.17,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.56,
+          "rollDeg": 0.67,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1,
+          "x": 23.51,
+          "y": -1.221,
+          "z": 0.1076,
+          "vz": -0.38,
+          "supportedFeet": 1,
+          "pitchDeg": -19.63,
+          "rollDeg": -9.26,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.5,
+          "x": 23.831,
+          "y": -1.163,
+          "z": 0.3549,
+          "vz": -0.049,
+          "supportedFeet": 1,
+          "pitchDeg": -62,
+          "rollDeg": 18.28,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2,
+          "x": 24.087,
+          "y": -1.137,
+          "z": 0.1778,
+          "vz": -0.595,
+          "supportedFeet": 2,
+          "pitchDeg": 4.87,
+          "rollDeg": -4.03,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2.5,
+          "x": 24.384,
+          "y": -1.134,
+          "z": 0.17,
+          "vz": 0,
+          "supportedFeet": 2,
+          "pitchDeg": -6.81,
+          "rollDeg": -3.08,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 3,
+          "x": 24.689,
+          "y": -1.137,
+          "z": 0.1604,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 1.76,
+          "rollDeg": -0.86,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 3.5,
+          "x": 25.015,
+          "y": -1.165,
+          "z": 0.1394,
+          "vz": 0,
+          "supportedFeet": 0,
+          "pitchDeg": 21.07,
+          "rollDeg": 0.02,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 3.78,
+          "x": 25.201,
+          "y": -1.195,
+          "z": -0.0098,
+          "vz": -0.049,
+          "supportedFeet": 3,
+          "pitchDeg": 52.69,
+          "rollDeg": -0.73,
+          "status": "arrived",
+          "stopReason": "none"
+        }
+      ],
+      "passed": false,
+      "failedAssertions": [
+        "minSupportedFeet >= 2"
+      ]
+    },
+    "normal_ground_baseline": {
+      "id": "normal_ground_baseline",
+      "label": "4. 正常实地基准巡检",
+      "startPose": [
+        28.15,
+        -2.75,
+        -0.2016,
+        1.5708
+      ],
+      "goalXY": [
+        28.15,
+        0.25
+      ],
+      "forcedDrive": null,
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "arrived",
+      "outcome": "arrived_clean",
+      "statusMessage": "安全抵达目标 (SPL 1.000 · ATE 0.025 m · 碰撞 0)",
+      "simTimeSec": 2.88,
+      "pathLengthM": 2.361,
+      "remainingDistM": 0.641,
+      "collisionCount": 0,
+      "gateBlockCount": 0,
+      "finalPose": [
+        28.12,
+        -0.39,
+        -0.2006,
+        1.5708
+      ],
+      "minZ": -0.2016,
+      "dropDepthM": 0,
+      "peakDropDepthM": 0.0009,
+      "minVzMps": 0,
+      "maxRollDeg": 1.1,
+      "maxPitchDeg": 2.14,
+      "minSupportedFeet": 4,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 4,
+      "fellIntoTrench": false,
+      "firstSupportLossTimeSec": null,
+      "firstBottomContactTimeSec": null,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 0,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 0,
+      "stopReason": "none",
+      "avoidanceOutcome": null,
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": 1,
+          "footZ": -0.1972,
+          "supportZ": -0.2107,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": 1,
+          "footZ": -0.2027,
+          "supportZ": -0.2161,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": 1,
+          "footZ": -0.1986,
+          "supportZ": -0.2159,
+          "inContact": true
+        },
+        {
+          "name": "RR",
+          "surfaceClass": 1,
+          "footZ": -0.2041,
+          "supportZ": -0.2214,
+          "inContact": true
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 28.15,
+          "y": -2.75,
+          "z": -0.2016,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.5,
+          "x": 28.131,
+          "y": -2.37,
+          "z": -0.2006,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 1.97,
+          "rollDeg": 0.1,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1,
+          "x": 28.121,
+          "y": -1.947,
+          "z": -0.2006,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.93,
+          "rollDeg": 0.59,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.5,
+          "x": 28.12,
+          "y": -1.528,
+          "z": -0.2006,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": -0.1,
+          "rollDeg": 0.99,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2,
+          "x": 28.12,
+          "y": -1.115,
+          "z": -0.2006,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": -0.22,
+          "rollDeg": 1.09,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2.5,
+          "x": 28.12,
+          "y": -0.707,
+          "z": -0.2006,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": -0.21,
+          "rollDeg": 1.1,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2.88,
+          "x": 28.12,
+          "y": -0.39,
+          "z": -0.2006,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": -0.21,
+          "rollDeg": 1.1,
+          "status": "arrived",
+          "stopReason": "none"
+        }
+      ],
+      "passed": true,
+      "failedAssertions": []
+    }
+  },
+  "routes12": {
+    "total": 12,
+    "cleanPassed": 12,
+    "routes": [
+      {
+        "routeId": "K1124-01",
+        "split": "dev",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 40.4,
+        "spl": 0.989,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.1748,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-02",
+        "split": "dev",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 38.7,
+        "spl": 0.771,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.1669,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-03",
+        "split": "dev",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 27.18,
+        "spl": 1,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.3474,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-04",
+        "split": "dev",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 25.52,
+        "spl": 1,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.3041,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-05",
+        "split": "dev",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 19.72,
+        "spl": 0.741,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.4787,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-06",
+        "split": "dev",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 16.88,
+        "spl": 0.427,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.1532,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-07",
+        "split": "protection",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 25.76,
+        "spl": 1,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.2498,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-08",
+        "split": "protection",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 39.44,
+        "spl": 0.954,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.2335,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-09",
+        "split": "protection",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 35.5,
+        "spl": 0.802,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.2191,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-10",
+        "split": "confirm",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 40.22,
+        "spl": 0.595,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.2734,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-11",
+        "split": "confirm",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 41.08,
+        "spl": 0.979,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.3101,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-12",
+        "split": "confirm",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 22.64,
+        "spl": 1,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.246,
+        "cleanPassed": true
+      }
+    ]
+  }
+}

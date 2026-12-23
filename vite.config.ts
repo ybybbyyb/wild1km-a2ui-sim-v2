@@ -1,4 +1,6 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,6 +8,21 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// The uncompressed model exceeds GitHub's per-file size limit.
+// Restore the exact GLB before Vite serves or copies public/ on a clean checkout.
+function prepareKosmoModel() {
+  const file = 'solid_trench_candidate.glb';
+  const output = path.resolve(__dirname, 'public/assets/indoor-scans/indoor_kosmo1124', file);
+  const digest = 'dc28fd79b807e9005738b8ff0f67d33807980dd30d83538203cde302f09d5bac';
+  const sha256 = (data: Buffer) => createHash('sha256').update(data).digest('hex');
+  if (existsSync(output) && sha256(readFileSync(output)) === digest) return;
+  const model = gunzipSync(readFileSync(path.resolve(__dirname, 'assets/kosmo1124', file + '.gz')));
+  if (sha256(model) !== digest) throw new Error('Solid V4 模型校验失败');
+  writeFileSync(output, model);
+}
+
+prepareKosmoModel();
 
 const ALLOWED_PREDICATES = new Set([
   'occluded_cue',
@@ -963,5 +980,13 @@ export default defineConfig({
   server: {
     host: '127.0.0.1',
     port: 5174,
+  },
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        trench_candidate: path.resolve(__dirname, 'trench_candidate.html'),
+      },
+    },
   },
 });

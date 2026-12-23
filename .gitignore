@@ -6,3 +6,4 @@ tsconfig.tsbuildinfo
 .env
 .env.*
 *.log
+/public/assets/indoor-scans/indoor_kosmo1124/solid_trench_candidate.glb

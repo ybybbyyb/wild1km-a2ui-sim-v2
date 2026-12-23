@@ -1,3 +1,4 @@
+import { kosmoMode } from './kosmoMode';
 import type {
   LocalControllerId,
   LocalControllerProfile,
@@ -16,6 +17,8 @@ import type {
   SlamProfile,
   UnderlyingModuleConfig,
 } from './types';
+
+const kosmo = kosmoMode();
 
 export const SCENE_PROFILES: Record<SceneId, SceneProfile> = {
   indoor_floor1: {
@@ -85,16 +88,21 @@ export const SCENE_PROFILES: Record<SceneId, SceneProfile> = {
   },
   indoor_kosmo1124: {
     id: 'indoor_kosmo1124',
-    name: '变电站实测 1124 (实采网格 + 点云)',
-    shortName: '变电站实测 1124',
+    name: kosmo.solid ? '变电站实测 1124 (Solid + 点云)' : '变电站实测 1124 (实采网格 + 点云)',
+    shortName: kosmo.trench ? '变电站实测 1124 · Solid V4' : '变电站实测 1124',
     isSmall3dgs: true,
-    sourceFile: 'kosmo1124/mesh.glb',
+    sourceFile: kosmo.solid
+      ? (kosmo.trench ? 'kosmo1124/solid_trench_candidate.glb' : 'kosmo1124/solid.glb')
+      : 'kosmo1124/mesh.glb',
     extentM: [70.5, 76.5],
     validAreaM2: 1983.5,
     obstacleCount: 160,
     taskCount: 12,
     description:
-      'Kosmo One 露天变电站 1124 实测场景 · 70.5×76.5×36.9m · 默认显示 Z 向上彩色 3D 网格（48 节点 / 实例展开 229,996 三角面），支持切换 487,923 激光点云 · 露天默认关闭天花板剖切 · 12 条实测巡检通道避障路线。',
+      kosmo.trench
+        ? 'Kosmo Solid V4 变电站 1124 · 支持步行漫游、激光点云与 12 条巡检路线。电缆沟使用简化物理仿真，几何仍待验收。'
+        : kosmo.solid ? 'Kosmo Solid 1124 · 原版高度场，支持步行漫游与激光点云。'
+        : 'Kosmo One 露天变电站 1124 实测场景 · 70.5×76.5×36.9m · 默认显示 Z 向上彩色 3D 网格（48 节点 / 实例展开 229,996 三角面），支持切换 487,923 激光点云 · 露天默认关闭天花板剖切 · 12 条实测巡检通道避障路线。',
   },
   ashara_miami: {
     id: 'ashara_miami',

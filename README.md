@@ -9,6 +9,22 @@
 
 ---
 
+## 变电站实测 1124 · Solid V4
+
+在仿真台选择「变电站实测 1124」即可加载 Solid V4。其他场景仍使用原有模型。启动开发服务后，在同一站点打开以下路径。
+
+| 模式 | 路径 |
+| --- | --- |
+| Solid V4 控制台 | `/?scene=indoor_kosmo1124` |
+| 步行漫游 | `/?scene=indoor_kosmo1124&walk=1` |
+| 原始实测网格 | `/?scene=indoor_kosmo1124&visual=mesh` |
+| 原版 Solid 高度场 | `/?scene=indoor_kosmo1124&visual=solid&trench_candidate=0` |
+| 电缆沟实验 | `/trench_candidate.html` |
+
+漫游时用 WASD 移动，拖动鼠标环视，按 R 回到主通道。电缆沟采用简化刚体仿真，盖板与地面高差约 0.315 米，几何验收仍待完成。此版本未接入车辆碰撞实验。
+
+仓库以 gzip 保存 V4 模型。`npm run dev` 和 `npm run build` 会自动解压并校验模型。运行 `node tests/solidV4.mjs` 检查场景切换与 12 条巡检路线，运行 `node tests/solidWalk.mjs` 检查漫游地图。
+
 ## Windows 直接下载运行（免安装环境）
 
 前往 [**Releases 最新版本**](https://github.com/ybybbyyb/wild1km-a2ui-sim-v2/releases/latest) 下载 **`A2UI-Terminal-v2-win-x64.zip`**（约 222 MB）：

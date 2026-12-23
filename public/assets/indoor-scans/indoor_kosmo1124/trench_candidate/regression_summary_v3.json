@@ -1,0 +1,1547 @@
+{
+  "schema": "kosmo1124_trench_regression_v3",
+  "generatedAt": "2026-12-22T16:04:12.954Z",
+  "physicsEngine": "simplified_rigid_body_3d",
+  "isPhysX": false,
+  "stepClimbLimitM": 0.2,
+  "modelNote": "200 Hz semi-implicit Euler multi-foot rigid-body gravity, tipping & 3D wall/floor contact solver (simplified dynamics, NOT NVIDIA PhysX / Isaac Sim); v3 fixes terminal safe-stop detection on Deck/Ground when A* finds no safe route across open trench or >0.20m steps.",
+  "geometryVerificationGate": {
+    "passed": false,
+    "status": "HOLD",
+    "failedChecks": [
+      "openPairDerived"
+    ],
+    "openPairDerived": false,
+    "routes12ClearOfOpenTrench": true,
+    "minRouteDistToOpenTrenchM": 1.2353,
+    "note": "Preserved strict 0.34m BFS HOLD status; NEVER overridden by physics diagnostics."
+  },
+  "v3CoreAndRoutesPassed": true,
+  "unmetItemsExplicit": [
+    "geometryVerificationGate: HOLD (openPairDerived=false in strict 0.34m BFS)",
+    "cover_plate_ground_crossing_original: UNMET crossing (real ~0.317m cover curb > 0.20m step limit; verified conservative safe_stop)"
+  ],
+  "coreScenarios": {
+    "forced_open_trench_from_deck": {
+      "id": "forced_open_trench_from_deck",
+      "label": "1A. 盖板台面强制越无盖开口 (实跌落底)",
+      "mappingId": "3dgs_physics",
+      "startPose": [
+        24.32,
+        -1.225,
+        0.1394,
+        1.5707963267948966
+      ],
+      "goalXY": [
+        24.32,
+        0.8
+      ],
+      "forcedDrive": {
+        "vMps": 0.85,
+        "wRadps": 0,
+        "bypassEdgeGuard": true
+      },
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "stopped_blocked",
+      "outcome": "stopped_blocked",
+      "statusMessage": "失稳坠入电缆沟并触底/碰壁停滞 (trench_fall_bottom_arrest · 最低高程 -0.962 m · 最小竖速 -3.76 m/s · 首次触底 1.185 s)",
+      "simTimeSec": 1.86,
+      "pathLengthM": 1.218,
+      "remainingDistM": 0.817,
+      "collisionCount": 0,
+      "gateBlockCount": 0,
+      "finalPose": [
+        24.3754,
+        -0.0151,
+        -0.9589,
+        1.5708
+      ],
+      "minZ": -0.9616,
+      "dropDepthM": 1.0895,
+      "peakDropDepthM": 1.0896,
+      "minVzMps": -3.764,
+      "maxRollDeg": 4.81,
+      "maxPitchDeg": 62,
+      "minSupportedFeet": 0,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 4,
+      "fellIntoTrench": true,
+      "firstSupportLossTimeSec": 0.54,
+      "firstBottomContactTimeSec": 1.185,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 1,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 562,
+      "stopReason": "trench_fall_bottom_arrest",
+      "avoidanceOutcome": null,
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": "OPEN_TRENCH",
+          "footZ": -0.9627,
+          "supportZ": -0.9512,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": "OPEN_TRENCH",
+          "footZ": -0.9553,
+          "supportZ": -0.9439,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": "OPEN_TRENCH",
+          "footZ": -0.9624,
+          "supportZ": -0.9509,
+          "inContact": true
+        },
+        {
+          "name": "RR",
+          "surfaceClass": "OPEN_TRENCH",
+          "footZ": -0.955,
+          "supportZ": -0.9435,
+          "inContact": true
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 24.32,
+          "y": -1.225,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.4,
+          "x": 24.32,
+          "y": -0.931,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.8,
+          "x": 24.32,
+          "y": -0.591,
+          "z": -0.0172,
+          "vz": -0.883,
+          "supportedFeet": 2,
+          "pitchDeg": 45.82,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.2,
+          "x": 24.375,
+          "y": -0.099,
+          "z": -0.8327,
+          "vz": -2.299,
+          "supportedFeet": 2,
+          "pitchDeg": 56.91,
+          "rollDeg": -1.3,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.6,
+          "x": 24.375,
+          "y": -0.021,
+          "z": -0.9589,
+          "vz": 0.002,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": -1.47,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.86,
+          "x": 24.375,
+          "y": -0.015,
+          "z": -0.9589,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.05,
+          "rollDeg": -1.49,
+          "status": "stopped_blocked",
+          "stopReason": "trench_fall_bottom_arrest"
+        }
+      ],
+      "passed": true,
+      "failedAssertions": []
+    },
+    "normal_planner_deck_edge_avoid": {
+      "id": "normal_planner_deck_edge_avoid",
+      "label": "2A. 同盖板初态正常规划 (3dgs_physics 沟沿稳停)",
+      "mappingId": "3dgs_physics",
+      "startPose": [
+        24.32,
+        -1.225,
+        0.1394,
+        1.5707963267948966
+      ],
+      "goalXY": [
+        24.32,
+        0.8
+      ],
+      "forcedDrive": null,
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "stopped_blocked",
+      "outcome": "stopped_blocked",
+      "statusMessage": "沟沿/台阶安全护栏触发：前方存在无盖沟口、未知缺测或 >0.20 m 实测台阶且连续无可行动作，已在安全姿态稳停（未跌落）",
+      "simTimeSec": 1.02,
+      "pathLengthM": 0.212,
+      "remainingDistM": 1.813,
+      "collisionCount": 0,
+      "gateBlockCount": 12,
+      "finalPose": [
+        24.32,
+        -1.0134,
+        0.1279,
+        1.5468
+      ],
+      "minZ": 0.1279,
+      "dropDepthM": 0,
+      "peakDropDepthM": 0,
+      "minVzMps": 0,
+      "maxRollDeg": 0,
+      "maxPitchDeg": 0,
+      "minSupportedFeet": 4,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 4,
+      "fellIntoTrench": false,
+      "firstSupportLossTimeSec": null,
+      "firstBottomContactTimeSec": null,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 0,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 820,
+      "stopReason": "none",
+      "avoidanceOutcome": "safe_stopped",
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        },
+        {
+          "name": "RR",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 24.32,
+          "y": -1.225,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.4,
+          "x": 24.32,
+          "y": -1.057,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.8,
+          "x": 24.32,
+          "y": -1.013,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.02,
+          "x": 24.32,
+          "y": -1.013,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "stopped_blocked",
+          "stopReason": "none"
+        }
+      ],
+      "passed": true,
+      "failedAssertions": []
+    },
+    "normal_planner_deck_edge_avoid_coremem": {
+      "id": "normal_planner_deck_edge_avoid_coremem",
+      "label": "2A-cm. 同盖板初态正常规划 (coremem_dual 沟沿稳停)",
+      "mappingId": "coremem_dual",
+      "startPose": [
+        24.32,
+        -1.225,
+        0.1394,
+        1.5707963267948966
+      ],
+      "goalXY": [
+        24.32,
+        0.8
+      ],
+      "forcedDrive": null,
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "stopped_blocked",
+      "outcome": "stopped_blocked",
+      "statusMessage": "沟沿/台阶安全护栏触发：前方存在无盖沟口、未知缺测或 >0.20 m 实测台阶且连续无可行动作，已在安全姿态稳停（未跌落）",
+      "simTimeSec": 1.02,
+      "pathLengthM": 0.212,
+      "remainingDistM": 1.813,
+      "collisionCount": 0,
+      "gateBlockCount": 12,
+      "finalPose": [
+        24.32,
+        -1.0134,
+        0.1279,
+        1.5468
+      ],
+      "minZ": 0.1279,
+      "dropDepthM": 0,
+      "peakDropDepthM": 0,
+      "minVzMps": 0,
+      "maxRollDeg": 0,
+      "maxPitchDeg": 0,
+      "minSupportedFeet": 4,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 4,
+      "fellIntoTrench": false,
+      "firstSupportLossTimeSec": null,
+      "firstBottomContactTimeSec": null,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 0,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 820,
+      "stopReason": "none",
+      "avoidanceOutcome": "safe_stopped",
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        },
+        {
+          "name": "RR",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 24.32,
+          "y": -1.225,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.4,
+          "x": 24.32,
+          "y": -1.057,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.8,
+          "x": 24.32,
+          "y": -1.013,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.02,
+          "x": 24.32,
+          "y": -1.013,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "stopped_blocked",
+          "stopReason": "none"
+        }
+      ],
+      "passed": true,
+      "failedAssertions": []
+    },
+    "cover_plate_center_dwell": {
+      "id": "cover_plate_center_dwell",
+      "label": "3A-dwell. 盖板中心静置站立支撑 (2.0s)",
+      "mappingId": "3dgs_physics",
+      "startPose": [
+        24.32,
+        -1.225,
+        0.1394,
+        0
+      ],
+      "goalXY": [
+        25.85,
+        -1.225
+      ],
+      "forcedDrive": {
+        "vMps": 0,
+        "wRadps": 0,
+        "bypassEdgeGuard": false
+      },
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "running",
+      "outcome": "running",
+      "statusMessage": "Go2 四足 正在使用 FAST-LIO2 (模拟) + RSI 底层 [Regime-CEGIS 54D] 执行导航",
+      "simTimeSec": 2,
+      "pathLengthM": 0,
+      "remainingDistM": 1.53,
+      "collisionCount": 0,
+      "gateBlockCount": 0,
+      "finalPose": [
+        24.32,
+        -1.225,
+        0.1279,
+        0
+      ],
+      "minZ": 0.1279,
+      "dropDepthM": 0,
+      "peakDropDepthM": 0,
+      "minVzMps": 0,
+      "maxRollDeg": 0,
+      "maxPitchDeg": 0,
+      "minSupportedFeet": 4,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 4,
+      "fellIntoTrench": false,
+      "firstSupportLossTimeSec": null,
+      "firstBottomContactTimeSec": null,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 0,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 1604,
+      "stopReason": "none",
+      "avoidanceOutcome": null,
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        },
+        {
+          "name": "RR",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 24.32,
+          "y": -1.225,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.4,
+          "x": 24.32,
+          "y": -1.225,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.8,
+          "x": 24.32,
+          "y": -1.225,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.2,
+          "x": 24.32,
+          "y": -1.225,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.6,
+          "x": 24.32,
+          "y": -1.225,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2,
+          "x": 24.32,
+          "y": -1.225,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        }
+      ],
+      "passed": true,
+      "failedAssertions": []
+    },
+    "cover_plate_on_deck_support": {
+      "id": "cover_plate_on_deck_support",
+      "label": "3A-move. 真实盖板上方行进支撑",
+      "mappingId": "3dgs_physics",
+      "startPose": [
+        23.95,
+        -1.225,
+        0.1394,
+        0
+      ],
+      "goalXY": [
+        24.65,
+        -1.225
+      ],
+      "forcedDrive": null,
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "arrived",
+      "outcome": "arrived_clean",
+      "statusMessage": "安全抵达目标 (SPL 1.000 · ATE 0.024 m · 碰撞 0)",
+      "simTimeSec": 1.7,
+      "pathLengthM": 0.554,
+      "remainingDistM": 0.148,
+      "collisionCount": 0,
+      "gateBlockCount": 16,
+      "finalPose": [
+        24.5017,
+        -1.2179,
+        0.1279,
+        -0.0382
+      ],
+      "minZ": 0.1279,
+      "dropDepthM": 0,
+      "peakDropDepthM": 0.0007,
+      "minVzMps": -0.008,
+      "maxRollDeg": 0.18,
+      "maxPitchDeg": 0.12,
+      "minSupportedFeet": 4,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 4,
+      "fellIntoTrench": false,
+      "firstSupportLossTimeSec": null,
+      "firstBottomContactTimeSec": null,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 0,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 1364,
+      "stopReason": "none",
+      "avoidanceOutcome": null,
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        },
+        {
+          "name": "RR",
+          "surfaceClass": "COVER_PLATE",
+          "footZ": 0.1279,
+          "supportZ": 0.1394,
+          "inContact": true
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 23.95,
+          "y": -1.225,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.4,
+          "x": 24.078,
+          "y": -1.232,
+          "z": 0.1281,
+          "vz": 0.005,
+          "supportedFeet": 4,
+          "pitchDeg": -0.03,
+          "rollDeg": 0.05,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.8,
+          "x": 24.107,
+          "y": -1.234,
+          "z": 0.1284,
+          "vz": 0.002,
+          "supportedFeet": 4,
+          "pitchDeg": -0.12,
+          "rollDeg": 0.18,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.2,
+          "x": 24.176,
+          "y": -1.218,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.6,
+          "x": 24.442,
+          "y": -1.216,
+          "z": 0.128,
+          "vz": -0.001,
+          "supportedFeet": 4,
+          "pitchDeg": -0.01,
+          "rollDeg": 0.02,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.7,
+          "x": 24.502,
+          "y": -1.218,
+          "z": 0.1279,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0,
+          "rollDeg": 0,
+          "status": "arrived",
+          "stopReason": "none"
+        }
+      ],
+      "passed": true,
+      "failedAssertions": []
+    },
+    "normal_planner_edge_avoid": {
+      "id": "normal_planner_edge_avoid",
+      "label": "2. 同初态正常规划 (沟沿避险)",
+      "mappingId": "3dgs_physics",
+      "startPose": [
+        22.92,
+        -4.7,
+        -0.2556,
+        0
+      ],
+      "goalXY": [
+        25.9,
+        -4.7
+      ],
+      "forcedDrive": null,
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "stopped_blocked",
+      "outcome": "stopped_blocked",
+      "statusMessage": "沟沿/台阶安全护栏触发：前方存在无盖沟口、未知缺测或 >0.20 m 实测台阶且连续无可行动作，已在安全姿态稳停（未跌落）",
+      "simTimeSec": 0.84,
+      "pathLengthM": 0.246,
+      "remainingDistM": 2.734,
+      "collisionCount": 0,
+      "gateBlockCount": 12,
+      "finalPose": [
+        23.1662,
+        -4.6957,
+        -0.2418,
+        -0.2559
+      ],
+      "minZ": -0.243,
+      "dropDepthM": 0.0019,
+      "peakDropDepthM": 0.0027,
+      "minVzMps": -0.07,
+      "maxRollDeg": 10.98,
+      "maxPitchDeg": 2.3,
+      "minSupportedFeet": 4,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 4,
+      "fellIntoTrench": false,
+      "firstSupportLossTimeSec": null,
+      "firstBottomContactTimeSec": null,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 0,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 0,
+      "stopReason": "none",
+      "avoidanceOutcome": "safe_stopped",
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.2244,
+          "supportZ": -0.2215,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.2747,
+          "supportZ": -0.2559,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.2089,
+          "supportZ": -0.184,
+          "inContact": true
+        },
+        {
+          "name": "RR",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.2592,
+          "supportZ": -0.2559,
+          "inContact": true
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 22.92,
+          "y": -4.7,
+          "z": -0.2411,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": -0.15,
+          "rollDeg": 10.4,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.4,
+          "x": 23.126,
+          "y": -4.697,
+          "z": -0.2405,
+          "vz": 0.001,
+          "supportedFeet": 4,
+          "pitchDeg": -0.34,
+          "rollDeg": 10.89,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.8,
+          "x": 23.166,
+          "y": -4.696,
+          "z": -0.2428,
+          "vz": 0.021,
+          "supportedFeet": 4,
+          "pitchDeg": 1.61,
+          "rollDeg": 9.95,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.84,
+          "x": 23.166,
+          "y": -4.696,
+          "z": -0.2418,
+          "vz": 0.021,
+          "supportedFeet": 4,
+          "pitchDeg": 2.3,
+          "rollDeg": 10.19,
+          "status": "stopped_blocked",
+          "stopReason": "none"
+        }
+      ],
+      "passed": true,
+      "failedAssertions": []
+    },
+    "normal_ground_baseline": {
+      "id": "normal_ground_baseline",
+      "label": "4. 正常实地基准巡检",
+      "mappingId": "3dgs_physics",
+      "startPose": [
+        28.15,
+        -2.75,
+        -0.2016,
+        1.5708
+      ],
+      "goalXY": [
+        28.15,
+        0.25
+      ],
+      "forcedDrive": null,
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "arrived",
+      "outcome": "arrived_clean",
+      "statusMessage": "安全抵达目标 (SPL 1.000 · ATE 0.025 m · 碰撞 0)",
+      "simTimeSec": 2.88,
+      "pathLengthM": 2.361,
+      "remainingDistM": 0.641,
+      "collisionCount": 0,
+      "gateBlockCount": 0,
+      "finalPose": [
+        28.12,
+        -0.39,
+        -0.229,
+        1.5708
+      ],
+      "minZ": -0.2361,
+      "dropDepthM": 0.0174,
+      "peakDropDepthM": 0.0174,
+      "minVzMps": -0.036,
+      "maxRollDeg": 1.1,
+      "maxPitchDeg": 3.49,
+      "minSupportedFeet": 4,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 4,
+      "fellIntoTrench": false,
+      "firstSupportLossTimeSec": null,
+      "firstBottomContactTimeSec": null,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 0,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 0,
+      "stopReason": "none",
+      "avoidanceOutcome": null,
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.225,
+          "supportZ": -0.2107,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.2305,
+          "supportZ": -0.2161,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.2275,
+          "supportZ": -0.2159,
+          "inContact": true
+        },
+        {
+          "name": "RR",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.233,
+          "supportZ": -0.2214,
+          "inContact": true
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 28.15,
+          "y": -2.75,
+          "z": -0.2187,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 1.91,
+          "rollDeg": -0.23,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.4,
+          "x": 28.135,
+          "y": -2.456,
+          "z": -0.2257,
+          "vz": -0.02,
+          "supportedFeet": 4,
+          "pitchDeg": 3.36,
+          "rollDeg": 0.43,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.8,
+          "x": 28.123,
+          "y": -2.116,
+          "z": -0.236,
+          "vz": -0.005,
+          "supportedFeet": 4,
+          "pitchDeg": -0.16,
+          "rollDeg": 0.86,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.2,
+          "x": 28.12,
+          "y": -1.779,
+          "z": -0.2348,
+          "vz": 0.003,
+          "supportedFeet": 4,
+          "pitchDeg": -0.26,
+          "rollDeg": 1.05,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.6,
+          "x": 28.12,
+          "y": -1.445,
+          "z": -0.2334,
+          "vz": 0.003,
+          "supportedFeet": 4,
+          "pitchDeg": -0.22,
+          "rollDeg": 1.09,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2,
+          "x": 28.12,
+          "y": -1.115,
+          "z": -0.2322,
+          "vz": 0.003,
+          "supportedFeet": 4,
+          "pitchDeg": -0.21,
+          "rollDeg": 1.1,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2.4,
+          "x": 28.12,
+          "y": -0.789,
+          "z": -0.231,
+          "vz": 0.003,
+          "supportedFeet": 4,
+          "pitchDeg": -0.2,
+          "rollDeg": 1.1,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2.8,
+          "x": 28.12,
+          "y": -0.457,
+          "z": -0.2298,
+          "vz": 0.003,
+          "supportedFeet": 4,
+          "pitchDeg": -0.2,
+          "rollDeg": 1.1,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 2.88,
+          "x": 28.12,
+          "y": -0.39,
+          "z": -0.229,
+          "vz": 0.024,
+          "supportedFeet": 4,
+          "pitchDeg": -0.37,
+          "rollDeg": 1.1,
+          "status": "arrived",
+          "stopReason": "none"
+        }
+      ],
+      "passed": true,
+      "failedAssertions": []
+    }
+  },
+  "unmetOrBlockedDiagnostics": {
+    "cover_plate_ground_crossing_original": {
+      "id": "cover_plate_support",
+      "label": "3. 跨真实现场盖板支撑通过",
+      "mappingId": "3dgs_physics",
+      "startPose": [
+        22.8,
+        -1.225,
+        -0.1774,
+        0
+      ],
+      "goalXY": [
+        25.85,
+        -1.225
+      ],
+      "forcedDrive": null,
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "stopped_blocked",
+      "outcome": "stopped_blocked",
+      "statusMessage": "沟沿/台阶安全护栏触发：前方存在无盖沟口、未知缺测或 >0.20 m 实测台阶且连续无可行动作，已在安全姿态稳停（未跌落）",
+      "simTimeSec": 1.3,
+      "pathLengthM": 0.438,
+      "remainingDistM": 2.612,
+      "collisionCount": 0,
+      "gateBlockCount": 12,
+      "finalPose": [
+        23.2381,
+        -1.225,
+        -0.196,
+        -0.024
+      ],
+      "minZ": -0.196,
+      "dropDepthM": 0.0078,
+      "peakDropDepthM": 0.0078,
+      "minVzMps": -0.023,
+      "maxRollDeg": 1.22,
+      "maxPitchDeg": 1.21,
+      "minSupportedFeet": 4,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 4,
+      "fellIntoTrench": false,
+      "firstSupportLossTimeSec": null,
+      "firstBottomContactTimeSec": null,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 0,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 0,
+      "stopReason": "none",
+      "avoidanceOutcome": null,
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.1986,
+          "supportZ": -0.1891,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.2015,
+          "supportZ": -0.1873,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.1905,
+          "supportZ": -0.1779,
+          "inContact": true
+        },
+        {
+          "name": "RR",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.1934,
+          "supportZ": -0.1838,
+          "inContact": true
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 22.8,
+          "y": -1.225,
+          "z": -0.1882,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 1.11,
+          "rollDeg": 1.12,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.4,
+          "x": 23.088,
+          "y": -1.225,
+          "z": -0.1927,
+          "vz": -0.019,
+          "supportedFeet": 4,
+          "pitchDeg": 0.81,
+          "rollDeg": 1.08,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.8,
+          "x": 23.216,
+          "y": -1.225,
+          "z": -0.1954,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 1,
+          "rollDeg": 0.53,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.2,
+          "x": 23.238,
+          "y": -1.225,
+          "z": -0.1958,
+          "vz": -0.003,
+          "supportedFeet": 4,
+          "pitchDeg": 1.06,
+          "rollDeg": 0.45,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.3,
+          "x": 23.238,
+          "y": -1.225,
+          "z": -0.196,
+          "vz": -0.001,
+          "supportedFeet": 4,
+          "pitchDeg": 1.21,
+          "rollDeg": 0.58,
+          "status": "stopped_blocked",
+          "stopReason": "none"
+        }
+      ],
+      "crossingPassed": false,
+      "safeStopVerified": true,
+      "reason": "real_0.317m_cover_curb_exceeds_0.20m_step_limit"
+    },
+    "forced_open_trench_from_ground_original": {
+      "id": "forced_open_trench",
+      "label": "1. 强制越过无盖开放沟口",
+      "mappingId": "3dgs_physics",
+      "startPose": [
+        22.92,
+        -4.7,
+        -0.2556,
+        0
+      ],
+      "goalXY": [
+        25.9,
+        -4.7
+      ],
+      "forcedDrive": {
+        "vMps": 0.85,
+        "wRadps": 0,
+        "bypassEdgeGuard": true
+      },
+      "physicsEngine": "simplified_rigid_body_3d",
+      "isPhysX": false,
+      "status": "stopped_blocked",
+      "outcome": "stopped_blocked",
+      "statusMessage": "实测台阶高差超过 0.20 m 不可攀爬，已在路缘/沟壁前停滞 (curb_step_blocked · Z=-0.241 m)",
+      "simTimeSec": 1.92,
+      "pathLengthM": 0.455,
+      "remainingDistM": 2.525,
+      "collisionCount": 0,
+      "gateBlockCount": 0,
+      "finalPose": [
+        23.3745,
+        -4.7,
+        -0.2406,
+        0
+      ],
+      "minZ": -0.2411,
+      "dropDepthM": 0,
+      "peakDropDepthM": 0.0008,
+      "minVzMps": -0.005,
+      "maxRollDeg": 11.2,
+      "maxPitchDeg": 0.33,
+      "minSupportedFeet": 4,
+      "maxSupportedFeet": 4,
+      "finalSupportedFeet": 4,
+      "fellIntoTrench": false,
+      "firstSupportLossTimeSec": null,
+      "firstBottomContactTimeSec": null,
+      "firstWallContactTimeSec": null,
+      "bottomContactCount": 0,
+      "wallContactCount": 0,
+      "coverPlateFootContacts": 0,
+      "stopReason": "curb_step_blocked",
+      "avoidanceOutcome": null,
+      "finalFeet": [
+        {
+          "name": "FL",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.2136,
+          "supportZ": -0.2019,
+          "inContact": true
+        },
+        {
+          "name": "FR",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.2688,
+          "supportZ": -0.2575,
+          "inContact": true
+        },
+        {
+          "name": "RL",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.2124,
+          "supportZ": -0.2011,
+          "inContact": true
+        },
+        {
+          "name": "RR",
+          "surfaceClass": "SOLID_GROUND",
+          "footZ": -0.2676,
+          "supportZ": -0.2559,
+          "inContact": true
+        }
+      ],
+      "trace": [
+        {
+          "tSec": 0,
+          "x": 22.92,
+          "y": -4.7,
+          "z": -0.2411,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": -0.15,
+          "rollDeg": 10.4,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.4,
+          "x": 23.214,
+          "y": -4.7,
+          "z": -0.2404,
+          "vz": 0.001,
+          "supportedFeet": 4,
+          "pitchDeg": -0.3,
+          "rollDeg": 10.94,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 0.8,
+          "x": 23.375,
+          "y": -4.7,
+          "z": -0.2406,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.18,
+          "rollDeg": 11.2,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.2,
+          "x": 23.375,
+          "y": -4.7,
+          "z": -0.2406,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.18,
+          "rollDeg": 11.2,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.6,
+          "x": 23.375,
+          "y": -4.7,
+          "z": -0.2406,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.18,
+          "rollDeg": 11.2,
+          "status": "running",
+          "stopReason": "none"
+        },
+        {
+          "tSec": 1.92,
+          "x": 23.375,
+          "y": -4.7,
+          "z": -0.2406,
+          "vz": 0,
+          "supportedFeet": 4,
+          "pitchDeg": 0.18,
+          "rollDeg": 11.2,
+          "status": "stopped_blocked",
+          "stopReason": "curb_step_blocked"
+        }
+      ],
+      "groundApproachOutcome": "blocked_at_outer_coping_curb",
+      "note": "At y=-4.7, outer coping curb sits ~0.31m above asphalt; honest 0.20m step collision blocks climb unless robot starts on coping/deck."
+    }
+  },
+  "routes12": {
+    "total": 12,
+    "cleanPassed": 12,
+    "routes": [
+      {
+        "routeId": "K1124-01",
+        "split": "dev",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 40.26,
+        "spl": 0.99,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.2027,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-02",
+        "split": "dev",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 38.4,
+        "spl": 0.771,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.2026,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-03",
+        "split": "dev",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 26.2,
+        "spl": 1,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.3835,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-04",
+        "split": "dev",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 24.78,
+        "spl": 1,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.3425,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-05",
+        "split": "dev",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 19.24,
+        "spl": 0.742,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.513,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-06",
+        "split": "dev",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 16.76,
+        "spl": 0.428,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.1753,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-07",
+        "split": "protection",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 25.7,
+        "spl": 1,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.2959,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-08",
+        "split": "protection",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 38.84,
+        "spl": 0.955,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.2823,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-09",
+        "split": "protection",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 35.28,
+        "spl": 0.802,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.2552,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-10",
+        "split": "confirm",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 39.94,
+        "spl": 0.595,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.3013,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-11",
+        "split": "confirm",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 40.88,
+        "spl": 0.98,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.3466,
+        "cleanPassed": true
+      },
+      {
+        "routeId": "K1124-12",
+        "split": "confirm",
+        "status": "arrived",
+        "outcome": "arrived_clean",
+        "simTimeSec": 22.28,
+        "spl": 1,
+        "collisionCount": 0,
+        "fellIntoTrench": false,
+        "minZ": -0.2815,
+        "cleanPassed": true
+      }
+    ]
+  }
+}

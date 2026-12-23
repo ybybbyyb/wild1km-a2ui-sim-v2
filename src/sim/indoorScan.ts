@@ -1,5 +1,8 @@
+import { kosmoMode } from './kosmoMode';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadTrenchSupportPatch } from './trenchPhysics';
 import { SCENE_PROFILES } from './profiles';
 import type {
   IndoorScanId,
@@ -209,8 +212,20 @@ function validateSplatBuffer(buf: ArrayBuffer, label: string): Float32Array {
   return new Float32Array(buf);
 }
 
-export async function loadIndoorScanScene(sceneId: IndoorScanId): Promise<TerrainData> {
+function isSolidMeshAsset(url: string | null | undefined): boolean {
+  return Boolean(
+    url && (url.endsWith('solid.glb') || url.endsWith('solid_trench_candidate.glb'))
+  );
+}
+
+export async function loadIndoorScanScene(
+  sceneId: IndoorScanId,
+  opts?: { loadTrenchCandidate?: boolean }
+): Promise<TerrainData> {
   const base = `/assets/indoor-scans/${sceneId}/`;
+  const mode = kosmoMode();
+  const useSolid = sceneId === 'indoor_kosmo1124' && (opts?.loadTrenchCandidate === true || mode.solid);
+  const wantTrenchCandidate = useSolid && (opts?.loadTrenchCandidate ?? mode.trench);
   const [metaRes, gridRes, trajRes, obsRes] = await Promise.all([
     fetch(`${base}meta.json`),
     fetch(`${base}grid.bin`),
@@ -254,7 +269,14 @@ export async function loadIndoorScanScene(sceneId: IndoorScanId): Promise<Terrai
     gsSplats = validateSplatBuffer(await gsRes.arrayBuffer(), `${sceneId}/${meta.upgrade_3dgs_file}`);
   }
   const visualSource: 'pointcloud' | '3dgs' = gsSplats ? '3dgs' : 'pointcloud';
-  const meshUrl = meta.has_mesh && meta.mesh_file ? `${base}${meta.mesh_file}` : null;
+  // V4 is a simulation preview. Keep the geometry verification flag intact.
+  const trenchSupport = wantTrenchCandidate
+    ? await loadTrenchSupportPatch(base, { allowGeometryHold: true })
+    : undefined;
+  const meshFile = useSolid
+    ? trenchSupport?.candidateVisualFile ?? 'solid.glb'
+    : meta.has_mesh && meta.mesh_file;
+  const meshUrl = meshFile ? `${base}${meshFile}` : null;
 
   const { rows, cols, minX, maxX, minY, maxY, stepX, stepY } = meta.grid;
   const cellCount = rows * cols;
@@ -348,6 +370,7 @@ export async function loadIndoorScanScene(sceneId: IndoorScanId): Promise<Terrai
     slopesDeg,
     validCells,
     indoorScan,
+    trenchSupport,
     obstacles,
     tasks: {
       schema: meta.is_outdoor ? 'kosmo1124-outdoor-v1' : 'swls-h70-indoor-v1',
@@ -479,13 +502,14 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
   meshGroup.visible = false;
   group.add(meshGroup);
   const meshClipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 9999.0);
+  let meshFailed = false;
   let meshLoading = false;
   let meshLoaded = false;
 
   const ensureMeshLoaded = () => {
-    if (!data.meshUrl || meshLoading || meshLoaded || disposed) return;
+    if (meshFailed || !data.meshUrl || meshLoading || meshLoaded || disposed) return;
     meshLoading = true;
-    new GLTFLoader().load(
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(
       data.meshUrl,
       (gltf) => {
         if (disposed) {
@@ -507,8 +531,9 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
             const mat = new THREE.MeshStandardMaterial({
               vertexColors: Boolean(obj.geometry.attributes.color),
               color: obj.geometry.attributes.color ? 0xffffff : 0xcbd5e1,
-              roughness: 0.85,
-              metalness: 0.04,
+              ...(isSolidMeshAsset(data.meshUrl)
+                ? { roughness: 0.78, metalness: 0.08, envMapIntensity: 0.16 }
+                : { roughness: 0.85, metalness: 0.04 }),
               side: THREE.DoubleSide,
               clippingPlanes: [meshClipPlane],
             });
@@ -525,6 +550,10 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
       undefined,
       (err) => {
         console.error('Failed to load indoor mesh.glb:', err);
+        if (isSolidMeshAsset(data.meshUrl)) {
+          meshFailed = true;
+          window.dispatchEvent(new Event('kosmo-load-error'));
+        }
         meshLoading = false;
       }
     );
@@ -605,7 +634,7 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
       const cutY = opts.ceilingClip ? opts.ceilingCutZ : 9999.0;
 
       pcLayer.uniforms.uProjScale.value = projScale;
-      pcLayer.uniforms.uPointScale.value = opts.pointScale;
+      pcLayer.uniforms.uPointScale.value = opts.pointScale * (isSolidMeshAsset(data.meshUrl) ? 0.12 : 1);
       pcLayer.uniforms.uCeilingCutY.value = cutY;
 
       if (gsLayer) {
@@ -635,6 +664,7 @@ export function indoorScanLayer(root: THREE.Group, data: IndoorScanData) {
       obstaclesGroup.visible = opts.showObstacles;
       return pose;
     },
+    isMeshLoaded() { return meshLoaded; },
     dispose() {
       disposed = true;
       group.removeFromParent();
