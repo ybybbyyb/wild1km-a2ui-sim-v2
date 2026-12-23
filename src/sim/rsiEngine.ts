@@ -1,3 +1,4 @@
+import { locked } from './lockedPaths';
 import { siteRoutes } from './kosmoRoutes';
 import {
   getRobotBodyHeightM,
@@ -903,6 +904,15 @@ export class RsiSimulationEngine {
     // a trench or replace a failed route with a straight line through a void.
     const site = this.terrain.trenchSupport?.siteGround;
     if (site && !this.config.forcedDrive && !this.config.customGoal) {
+      const audit = !this.customStartPose && locked[this.config.routeId];
+      if (audit && audit.status!=='connected') {
+        this.snapshot.plannedPath=[];
+        this.snapshot.status=this.snapshot.outcome='stopped_blocked';
+        this.snapshot.velocityMps=0;
+        this.snapshot.statusMessage=audit.status==='reject_start'
+          ? '原起点沟沿净空不足，已阻止启动' : '原起终点之间无连续安全通道，已阻止启动';
+        return;
+      }
       const startOK = this.segmentTrenchSafe(x,y,x,y,radius,0);
       const goalOK = this.segmentTrenchSafe(gx,gy,gx,gy,radius,0);
       if (!startOK || !goalOK || !this.snapshot.plannedPath.length) {
@@ -1166,6 +1176,8 @@ export class RsiSimulationEngine {
     if (this.terrain.trenchSupport?.siteGround && !this.config.customGoal &&
         !this.customStartPose && this.config.robotId === 'go2' && siteRoutes[this.config.routeId]) {
       const route = this.getAllRoutes().find(r => r.route_id === this.config.routeId);
+      const audit=locked[this.config.routeId];
+      if (audit && audit.status!=='connected') return [];
       const line = route?.astar_path_xy_m;
       if (line && line.length>1) {
         let first=0;
@@ -1734,7 +1746,9 @@ export class RsiSimulationEngine {
       slam.mode === 'real_backend' ? this.snapshot.poseSlam : this.snapshot.poseGt;
     const [cxCtrl, cyCtrl, , cyawCtrl] = ctrlPose;
     const path = this.snapshot.plannedPath;
-    const wpReach = small ? 0.32 : byStation ? 0.42 : 2.2;
+    const narrowApproach = this.config.routeId==='K1124-06' && this.config.robotId==='go2' &&
+      !!this.terrain.trenchSupport?.siteGround && !this.customStartPose && !this.config.customGoal;
+    const wpReach = narrowApproach ? .12 : small ? 0.32 : byStation ? 0.42 : 2.2;
     const enforceValidCells = Boolean(
       (small || this.terrain.drive || this.terrain.miami) && hasInvalidTerrainCells(this.terrain)
     );
@@ -1906,7 +1920,7 @@ export class RsiSimulationEngine {
         prevW: this.lastChosenW,
       });
       newYaw = navRes.newYaw;
-      travel = navRes.travelDist;
+      travel = narrowApproach ? Math.min(navRes.travelDist,.28*dt) : navRes.travelDist;
       this.lastChosenV = navRes.chosenV;
       this.lastChosenW = navRes.chosenW;
       this.heldDetourSteps = navRes.nextHeldDetourSteps;

@@ -1,3 +1,4 @@
+import { locked } from './lockedPaths';
 import { siteRoutes } from './kosmoRoutes';
 import { loadKosmoGround, surfaceZ } from './kosmoGround';
 import { kosmoVehicleObstacles, markVehicleCells } from './kosmoVehicles';
@@ -382,7 +383,24 @@ export async function loadIndoorScanScene(
       astar_path_xy_m: rt.path_xy_m,
     };
     const path = field && siteRoutes[route.route_id];
-    if (field && path) {
+    const plan = field && locked[route.route_id];
+    if (plan) {
+      if (route.route_id==='K1124-06') {
+        // Keep the start from R12. Preserve the survey target and use the approach heading.
+        if (!path || !path[0]) throw Error('Missing R12 start');
+        const [x,y]=path[0];
+        route.start_xyz=[x,y,surfaceZ(field,x,y)];
+        route.initial_yaw_rad=Math.PI/6;
+        route.goal_distance_m=Math.hypot(route.goal_xyz[0]-x,route.goal_xyz[1]-y);
+        route.elev_delta_m=route.goal_xyz[2]-route.start_xyz[2];
+        route.slope_ratio=route.elev_delta_m/route.goal_distance_m;
+      }
+      const matches=(p:number[],q:number[])=>p[0]===q[0] && p[1]===q[1];
+      if(!matches(route.start_xyz,plan.start)||!matches(route.goal_xyz,plan.goal)||
+        (plan.status==='connected' && (!plan.path.length||!matches(plan.path[0],plan.start)||
+          !matches(plan.path[plan.path.length-1],plan.goal)))) throw Error('Survey changed. Rebuild the locked routes.');
+      route.astar_path_xy_m=plan.path;
+    } else if (field && path) {
       const [sx,sy] = path[0];
       // On 02 the original equipment landmark stays the scoring target.
       const [gx,gy] = route.route_id==='K1124-02' ? rt.goal_xyz : path[path.length-1];

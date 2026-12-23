@@ -1,3 +1,4 @@
+import { locked } from '../sim/lockedPaths';
 import type { ReactCatalogComponent } from '@a2ui/react';
 import { MessageProcessor, type ActionPayload, type DataSubscription } from '@a2ui/web_core';
 import {
@@ -511,7 +512,9 @@ export class WildSimA2uiAgent {
             sum + Math.hypot(x - path[i-1][0], y - path[i-1][1]), 0)
         : r.goal_distance_m;
       return {
-        label: `${r.route_id} (${path ? '规划 ' : ''}${length.toFixed(1)}m)`,
+        label: path && locked[r.route_id] && !path.length
+          ? r.route_id+' · 原点位 · '+(locked[r.route_id]?.status==='reject_start'?'起点净空不足':'通道不连通')
+          : `${r.route_id}${path&&locked[r.route_id] ? (r.route_id==='K1124-06'?' · R12 窄口':' · 原点位'):''} (${path ? '规划 ' : ''}${length.toFixed(1)}m)`,
         value: r.route_id,
       };
     });
