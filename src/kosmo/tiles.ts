@@ -1,6 +1,6 @@
 import * as T from 'three'
 type Chunk={name:string,file:string,bytes:number,triangles:number,lo:number[],hi:number[],sha256:string}
-export const stats={enabled:false,status:'V4',visible:0,mb:0,loadMs:0,firstMs:0,frames:0,fps:0,peakMB:0}
+export const stats={meshReady:false,enabled:false,status:'V4',visible:0,mb:0,loadMs:0,firstMs:0,frames:0,fps:0,peakMB:0}
 export async function requestHD(){
  if(stats.enabled){stats.enabled=false;stats.status='V4';return}
  const res=await fetch('/hd/manifest.json').catch(()=>null)

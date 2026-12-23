@@ -2,7 +2,25 @@ const {app,BrowserWindow,protocol,dialog,Menu,session}=require('electron')
 const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto')
 const base=path.join(__dirname,'dist')
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex')
-let win,pack,manifest
+const {serve}=require('./agent-server.cjs')
+const {endpoint}=require('./agent-path.cjs')
+const flag=process.argv.find(a=>a.startsWith('--kosmo-agent='))
+const isolated=flag!==undefined
+const agentSession=isolated?flag.slice('--kosmo-agent='.length):'current-'+process.pid
+let win,pack,manifest,stopAgent
+if(isolated){
+ if(agentSession.startsWith('current-'))throw Error('Reserved session')
+ const {profile}=endpoint(agentSession)
+ require('node:fs').mkdirSync(profile,{recursive:true,mode:0o700})
+ app.setPath('userData',profile)
+ if(!app.requestSingleInstanceLock())app.exit(0)
+ app.dock?.hide()
+}
+function toggleAgent(item){
+ if(item.checked)stopAgent=serve(win,agentSession,false)
+ else {stopAgent?.();stopAgent=undefined}
+}
+app.on('will-quit',()=>stopAgent?.())
 app.enableSandbox()
 // Let Chromium select native Metal on macOS and manage its own fallback.
 app.commandLine.appendSwitch('disable-background-networking')
@@ -56,10 +74,12 @@ app.whenReady().then(async()=>{
  s.on('will-download',e=>e.preventDefault())
  s.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*','ws://*/*','wss://*/*','file://*/*']},(_,cb)=>cb({cancel:true}))
  protocol.handle('kosmo',read)
- Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Kosmo',submenu:[{label:'Kosmo · Go2 十二路线版 · 2026-12-23',enabled:false},{type:'separator'},{label:'导入高模目录…',accelerator:'CmdOrCtrl+O',click:choose},{role:'quit'}]},{label:'窗口',submenu:[{role:'minimize'},{role:'togglefullscreen'}]}]))
- win=new BrowserWindow({title:'Kosmo',width:1440,height:920,minWidth:1024,minHeight:680,backgroundColor:'#091728',webPreferences:{sandbox:true,nodeIntegration:false,contextIsolation:true,webSecurity:true,devTools:false}})
+ Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Kosmo',submenu:[{label:'Kosmo · Go2 十二路线版 · Agent v1',enabled:false},
+ {label:'Agent 接口 · '+agentSession,type:'checkbox',visible:!isolated,click:toggleAgent},{type:'separator'},{label:'导入高模目录…',accelerator:'CmdOrCtrl+O',click:choose},{role:'quit'}]},{label:'窗口',submenu:[{role:'minimize'},{role:'togglefullscreen'}]}]))
+ win=new BrowserWindow({title:'Kosmo',show:!isolated,width:1440,height:920,minWidth:1024,minHeight:680,backgroundColor:'#091728',webPreferences:{additionalArguments:isolated?['--kosmo-isolated']:[],preload:path.join(__dirname,'agent-preload.cjs'),backgroundThrottling:!isolated,sandbox:true,nodeIntegration:false,contextIsolation:true,webSecurity:true,devTools:false}})
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
  win.webContents.on('will-navigate',(e,url)=>{const u=new URL(url);if(u.protocol!=='kosmo:'||u.host!=='local'||!['/','/index.html','/trench_candidate.html'].includes(u.pathname))e.preventDefault()})
  await win.loadURL('kosmo://local/index.html?scene=indoor_kosmo1124&visual=solid&nav=mapped')
+ if(isolated)stopAgent=serve(win,agentSession,true)
 })
 app.on('window-all-closed',()=>app.quit())

@@ -1479,6 +1479,25 @@ export class WildSimA2uiAgent {
     ] as never);
   }
 
+  public selectAgentRoute(id: string): void {
+    const route = this.engine.getAllRoutes().find(r => r.route_id === id);
+    if (!route) throw Error('UNKNOWN_SELECTION');
+    this.activeSplit = route.split;
+    this.engine.updateConfig({ routeId: id, customGoal: null, forcedDrive: null });
+    this.engine.setCustomStartPose(null);
+    this.suppressControlSync = true;
+    try {
+      const surfaceId = 'control-surface';
+      this.emitToProcessor([
+        { version: '1.0', updateComponents: { surfaceId, components: this.buildControlComponents(route.split) } },
+        { version: '1.0', updateDataModel: { surfaceId, path: '/config/routeSplit', value: [route.split] } },
+        { version: '1.0', updateDataModel: { surfaceId, path: '/config/routeId', value: [id] } },
+      ]);
+    } finally {
+      this.suppressControlSync = false;
+    }
+  }
+
   public syncAllSurfaces(logTick = false): void {
     const cfg = this.engine.getConfig();
     const snap = this.engine.getSnapshot();

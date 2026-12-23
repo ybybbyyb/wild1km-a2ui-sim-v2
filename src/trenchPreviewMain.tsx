@@ -1,3 +1,4 @@
+import { bindAgent, skipAgentDraw } from './kosmo/agent';
 import { StrictMode, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as THREE from 'three';
@@ -648,6 +649,7 @@ function TrenchCandidatePreviewApp() {
         }
       }
 
+      if (skipAgentDraw(nowMs, animPlayingRef.current)) return;
       controls.update();
       renderer.render(scene, camera);
     };
@@ -715,6 +717,23 @@ function TrenchCandidatePreviewApp() {
     engine.resetSimulation();
     syncSceneFromSnapshot(engine.getSnapshot());
   };
+
+  useEffect(() => {
+    const engine = engineRef.current, terrain = terrainRef.current;
+    if (!engine || !terrain || loadingMsg || loadError) return;
+    return bindAgent({
+      engine, terrain, page: 'trench',
+      list: () => SCENARIO_ORDER.map(id => scenarios[id]),
+      selected: () => scenarioSpecRef.current.id,
+      select: id => activateScenario(id as ScenarioId),
+      sync: () => {
+        const snapshot = engine.getSnapshot();
+        animPlayingRef.current = snapshot.status === 'running';
+        setPlaying(animPlayingRef.current);
+        syncSceneFromSnapshot(snapshot);
+      }
+    });
+  }, [loadingMsg, loadError, scenarios]);
 
   const telem = snap?.trenchTelemetry;
   const geomPassed = Boolean(patchMeta?.verificationPassed);

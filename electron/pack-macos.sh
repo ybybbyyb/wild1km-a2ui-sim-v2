@@ -11,8 +11,8 @@ ditto "$runtime" "$target"
 contents="$target/Contents"
 root="$contents/Resources/app"
 mkdir -p "$root/dist/assets/indoor-scans" "$root/dist/assets/models"
-cp electron/main.cjs electron/package.json "$root/"
-cp dist/index.html "$root/dist/"
+cp electron/main.cjs electron/agent-*.cjs electron/kosmoctl.cjs electron/package.json "$root/"
+cp dist/index.html dist/trench_candidate.html "$root/dist/"
 for f in dist/assets/*.js dist/assets/*.css dist/assets/*.woff* dist/assets/*.svg; do
  if [ -f "$f" ];then cp "$f" "$root/dist/assets/";fi
 done

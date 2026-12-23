@@ -11,3 +11,7 @@ The shell uses the existing 1124 page, an application-only protocol, isolated sa
 An optional third argument pins the SHA-256 of a separately supplied local manifest for compatible renderers. The stock scene can run without that pack. The import menu accepts a matching directory for this session only. No renderer receives a filesystem path. Do not commit local app bundles or scene packages.
 
 Run the standalone charging state simulation checks with `node charge-test.mjs` in a development installation with esbuild. These checks use synthetic signals only. They have no hardware transport.
+
+## Desktop debugging
+
+Use the bundled Agent v1 interface by default. See [the command guide](AGENT.md) and run `KOSMO_APP=/absolute/output/Kosmo.app node electron/check-kosmo.cjs` after packaging.

@@ -1,3 +1,5 @@
+import { bindAgent } from './kosmo/agent';
+import { stats } from './kosmo/tiles';
 import { Monitor } from './kosmo/Monitor'
 import { mapless, walkthrough } from './kosmo/scene';
 import { useEffect, useRef, useState } from 'react';
@@ -88,6 +90,7 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     let rafId = 0;
+    let unbindAgent: (() => void) | undefined;
     let subCreate: { unsubscribe(): void } | null = null;
     let subDel: { unsubscribe(): void } | null = null;
     let unsubFrame: (() => void) | null = null;
@@ -119,6 +122,18 @@ export default function App() {
         });
         syncMap();
         setReady(true);
+        if (window.kosmoAgent && terrain.sceneId === 'indoor_kosmo1124') {
+          unbindAgent = bindAgent({
+            engine: agent.engine, terrain, page: 'mapped',
+            list: () => agent.engine.getAllRoutes().map(r => ({
+              id: r.route_id, split: r.split, start: r.start_xyz, goal: r.goal_xyz
+            })),
+            selected: () => agent.engine.getConfig().routeId,
+            select: id => agent.selectAgentRoute(id),
+            renderStats: () => ({ ...stats }),
+            sync: () => { simRuntimeStore.emitFrame(); agent.syncAllSurfaces(true); }
+          });
+        }
 
         let lastTime = performance.now();
         let lastA2uiSync = lastTime;
@@ -156,6 +171,7 @@ export default function App() {
       subCreate = null;
       subDel?.unsubscribe();
       subDel = null;
+      unbindAgent?.();
       unsubFrame?.();
       unsubFrame = null;
       agentRef.current?.dispose();

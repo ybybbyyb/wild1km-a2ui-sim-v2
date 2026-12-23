@@ -1,3 +1,4 @@
+import {skipAgentDraw} from '../../kosmo/agent'
 import {stats as perfHD} from '../../kosmo/tiles'
 import { mountWalk, solidMode, walkMode, kosmoUrl, solidUrl, walkUrl } from '../../sim/solidWalk';
 import {driveLayer} from '../../sim/drive';
@@ -1886,6 +1887,7 @@ varying vec3 vWorldNormal;
       const animate = () => {
         rafId = requestAnimationFrame(animate);
         const nowMs = performance.now();
+        if (skipAgentDraw(nowMs, simRuntimeStore.engine?.getSnapshot().status === 'running')) return;
         const dtIndoor = Math.min(0.1, (nowMs - lastIndoorTickMs) / 1000);
         lastIndoorTickMs = nowMs;
         const refs = sceneRefs.current;
@@ -2131,6 +2133,7 @@ varying vec3 vWorldNormal;
         }
         walk?.tick(dtIndoor);
         renderer.render(scene, camera);
+        perfHD.meshReady = indoor?.isMeshLoaded() ?? false;
         frames++;perfHD.frames++
         const nowHD=performance.now()
         if(nowHD-lap>=1000){perfHD.fps=frames*1000/(nowHD-lap);frames=0;lap=nowHD}

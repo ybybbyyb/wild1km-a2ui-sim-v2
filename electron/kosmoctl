@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+app=${KOSMO_APP:-"$(dirname "$0")/Kosmo.app"}
+exec node "$app/Contents/Resources/app/kosmoctl.cjs" "$@"
