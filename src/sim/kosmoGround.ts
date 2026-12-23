@@ -4,6 +4,7 @@ export interface KosmoGround {
   minX: number; minY: number; cols: number; rows: number;
   triangles: Float32Array;
   buckets: number[][];
+  routeCells?: Uint8Array;
   mm: Int16Array;
   clearance: Uint8Array;
 }

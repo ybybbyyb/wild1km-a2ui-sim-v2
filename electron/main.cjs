@@ -56,7 +56,7 @@ app.whenReady().then(async()=>{
  s.on('will-download',e=>e.preventDefault())
  s.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*','ws://*/*','wss://*/*','file://*/*']},(_,cb)=>cb({cancel:true}))
  protocol.handle('kosmo',read)
- Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Kosmo',submenu:[{label:'导入高模目录…',accelerator:'CmdOrCtrl+O',click:choose},{role:'quit'}]},{label:'窗口',submenu:[{role:'minimize'},{role:'togglefullscreen'}]}]))
+ Menu.setApplicationMenu(Menu.buildFromTemplate([{label:'Kosmo',submenu:[{label:'Kosmo · Go2 十二路线版 · 2026-12-23',enabled:false},{type:'separator'},{label:'导入高模目录…',accelerator:'CmdOrCtrl+O',click:choose},{role:'quit'}]},{label:'窗口',submenu:[{role:'minimize'},{role:'togglefullscreen'}]}]))
  win=new BrowserWindow({title:'Kosmo',width:1440,height:920,minWidth:1024,minHeight:680,backgroundColor:'#091728',webPreferences:{sandbox:true,nodeIntegration:false,contextIsolation:true,webSecurity:true,devTools:false}})
  win.webContents.setWindowOpenHandler(()=>({action:'deny'}))
  win.webContents.on('will-navigate',(e,url)=>{const u=new URL(url);if(u.protocol!=='kosmo:'||u.host!=='local'||!['/','/index.html','/trench_candidate.html'].includes(u.pathname))e.preventDefault()})

@@ -102,7 +102,9 @@ function verifyGround(t){
    if(A) engine.setCustomStartPose([...A,Math.atan2(B[1]-A[1],B[0]-A[0])]);
    engine.start();
    let s=engine.getSnapshot(),startZ=s.poseGt[2],min=startZ,max=startZ,i=0;
-   for(;s.status==='running' && i<(A?450:1800);i++){
+   const route = engine.getAllRoutes().find(r=>r.route_id===routeId);
+   const budget = A ? 450 : mod.exports.computeFairRouteBudget(route, mod.exports.ROBOT_PROFILES.go2, t, dt);
+   for(;s.status==='running' && i<budget;i++){
      engine.step(dt);s=engine.getSnapshot();
      min=Math.min(min,s.poseGt[2]);max=Math.max(max,s.poseGt[2]);
      assert.ok(s.poseGt.every(Number.isFinite));
@@ -113,7 +115,10 @@ function verifyGround(t){
      contacts:s.contactEventCount,feet:tr.supportedFeetCount,reason:tr.stopReason,
      drop:startZ-min,peakZ:max,fallen:tr.fellIntoTrench,bottom:tr.bottomContactCount,
      firstBottom:tr.firstBottomContactTimeSec,message:s.statusMessage};
-   if(A) report.episodes.push(result);else report.routes.push(result);
+   if(A) report.episodes.push(result);else {
+     report.routes.push(result);
+     assert.equal(s.status,'arrived',JSON.stringify(result));
+   }
    assert.notEqual(s.status,'running',JSON.stringify(result));
    assert.equal(s.collisionCount,0,JSON.stringify(result));
    if(name==='open' && force){

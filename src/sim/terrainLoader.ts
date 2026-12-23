@@ -1044,6 +1044,7 @@ export function isTerrainValidCell(terrain: TerrainData, x: number, y: number): 
       // clearance are checked by the per-edge and per-step guards.
       return cls===1 || cls===2;
     }
+    if (field.routeCells && (field.routeCells[k>>3] & (1 << (k&7)))) return true;
   }
   if (!terrain.validCells) return true;
   if (x < terrain.minX || x > terrain.maxX || y < terrain.minY || y > terrain.maxY) {

@@ -1,3 +1,4 @@
+import { siteRoutes } from './kosmoRoutes';
 import {
   getRobotBodyHeightM,
   getRobotCollisionRadius,
@@ -1162,6 +1163,26 @@ export class RsiSimulationEngine {
     const station = this.terrain.station;
     const radius = getRobotCollisionRadius(this.config.robotId, this.terrain);
     const bodyHeightM = getRobotBodyHeightM(this.config.robotId);
+    if (this.terrain.trenchSupport?.siteGround && !this.config.customGoal &&
+        !this.customStartPose && this.config.robotId === 'go2' && siteRoutes[this.config.routeId]) {
+      const route = this.getAllRoutes().find(r => r.route_id === this.config.routeId);
+      const line = route?.astar_path_xy_m;
+      if (line && line.length>1) {
+        let first=0;
+        for (let i=1;i<line.length;i++) {
+          if (Math.hypot(line[i][0]-start[0],line[i][1]-start[1]) <
+              Math.hypot(line[first][0]-start[0],line[first][1]-start[1])) first=i;
+        }
+        const last = line.length-1;
+        const pts=[start,...line.slice(Math.min(first+1,last))];
+        if (pts.every(([x,y],i)=>{
+          if (!i) return true;
+          const [a,b]=pts[i-1];
+          return this.segmentTrenchSafe(a,b,x,y,radius) &&
+            !sweptCollision(this.terrain, [], a,b,x,y,radius,{bodyHeightM,ignoreDynamic:true});
+        })) return pts.map(([x,y])=>[x,y,sampleTerrainHeight(this.terrain,x,y)]);
+      }
+    }
     if ((this.terrain.drive || this.terrain.miami) && !this.config.customGoal) {
       const route = this.getAllRoutes().find((r) => r.route_id === this.config.routeId);
       if (route?.astar_path_xy_m?.length) {

@@ -504,10 +504,17 @@ export class WildSimA2uiAgent {
 
   private routeOptionsForSplit(split: SplitKey): Array<{ label: string; value: string }> {
     const list: TaskRoute[] = this.terrain.tasks.splits[split] || [];
-    return list.map((r) => ({
-      label: `${r.route_id} (${r.goal_distance_m.toFixed(1)}m)`,
-      value: r.route_id,
-    }));
+    return list.map((r) => {
+      const path = this.terrain.trenchSupport?.siteGround && r.astar_path_xy_m;
+      const length = path && path.length > 1
+        ? path.reduce((sum, [x, y], i) => i === 0 ? sum :
+            sum + Math.hypot(x - path[i-1][0], y - path[i-1][1]), 0)
+        : r.goal_distance_m;
+      return {
+        label: `${r.route_id} (${path ? '规划 ' : ''}${length.toFixed(1)}m)`,
+        value: r.route_id,
+      };
+    });
   }
 
   private buildControlComponents(split: SplitKey) {

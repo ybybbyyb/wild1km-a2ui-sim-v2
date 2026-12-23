@@ -1,4 +1,5 @@
-import { loadKosmoGround } from './kosmoGround';
+import { siteRoutes } from './kosmoRoutes';
+import { loadKosmoGround, surfaceZ } from './kosmoGround';
 import { kosmoVehicleObstacles, markVehicleCells } from './kosmoVehicles';
 import {lod} from '../kosmo/tiles'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -353,6 +354,13 @@ export async function loadIndoorScanScene(
     markVehicleCells(validCells, meta.grid, vehicles);
   }
 
+  const field = trenchSupport?.siteGround;
+  if (field) {
+    const res = await fetch(base+'trench_candidate/route-cells.bin');
+    if (!res.ok) throw Error('Missing V4 route support');
+    field.routeCells = new Uint8Array(await res.arrayBuffer());
+    if (field.routeCells.length !== Math.ceil(field.mm.length/8)) throw Error('Invalid V4 route support');
+  }
   const splits: TasksPayload['splits'] = { dev: [], protection: [], confirm: [] };
   for (const rt of trajJson.routes || []) {
     const route: TaskRoute = {
@@ -373,6 +381,21 @@ export async function loadIndoorScanScene(
       max_nav_steps: Math.max(240, Math.ceil(rt.goal_distance_m * 16)),
       astar_path_xy_m: rt.path_xy_m,
     };
+    const path = field && siteRoutes[route.route_id];
+    if (field && path) {
+      const [sx,sy] = path[0];
+      // On 02 the original equipment landmark stays the scoring target.
+      const [gx,gy] = route.route_id==='K1124-02' ? rt.goal_xyz : path[path.length-1];
+      route.start_xyz = [sx,sy,surfaceZ(field,sx,sy)];
+      route.goal_xyz = [gx,gy,surfaceZ(field,gx,gy)];
+      route.goal_distance_m = Math.hypot(gx-sx,gy-sy);
+      route.elev_delta_m = route.goal_xyz[2]-route.start_xyz[2];
+      route.slope_ratio = route.elev_delta_m/route.goal_distance_m;
+      const heading = path[Math.min(path.length-1,4)];
+      route.initial_yaw_rad = Math.atan2(heading[1]-sy, heading[0]-sx);
+      route.astar_path_xy_m = path.filter((_,i)=>i%3===0 || i===path.length-1);
+      // Runtime budgets use the full polyline length via computeFairRouteBudget.
+    }
     splits[rt.split].push(route);
   }
 
