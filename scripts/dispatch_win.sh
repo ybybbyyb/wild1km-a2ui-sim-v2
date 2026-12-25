@@ -17,7 +17,13 @@ MAIN="${A2UI_MAIN:-$CODEX_ROOT/A2UI_Gemini_Acceptance_20261217}"
 VAULT="${A2UI_VAULT:-$CODEX_ROOT/A2UI_Evidence_Vault}"
 WIN_RUNNER='E:\A2UI_Managed_Runner'
 WIN_PYTHON='E:\anaconda\python.exe'
-SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=60 -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -o ControlMaster=auto -o "ControlPath=/tmp/cm3-%r@%h:%p" -o ControlPersist=30m)
+CM_PATH="/tmp/cm-a2ui-%r@%h:%p"
+SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=120 -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -o ControlMaster=auto -o "ControlPath=$CM_PATH" -o ControlPersist=30m)
+
+for sock in /tmp/cm-a2ui-*; do
+  [ -S "$sock" ] || continue
+  ssh -o "ControlPath=$sock" -O check dummy_host >/dev/null 2>&1 || rm -f "$sock"
+done
 
 WIN_HOST="${A2UI_WIN_HOST:-}"
 if [ -z "$WIN_HOST" ]; then
