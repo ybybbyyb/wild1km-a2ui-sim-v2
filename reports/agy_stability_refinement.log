@@ -1,0 +1,54 @@
+已在不触动 `dist/`、在线 `5394` 预览、正式 `5294` 服务、既有提取几何/GLB 及原 v1 报告的前提下，完成下一轮源码修复与独立 v2 回归脚本保存（本轮零 Bash/command 调用，零外部路径访问）。
+
+---
+
+### 一、依据真实 trace 定位的 v1 失稳与规划越台根因
+
+从已落盘的 [regression_summary.json](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/reports/kosmo1124_trench_physics/regression_summary.json) 与 [support_patch.json](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/public/assets/indoor-scans/indoor_kosmo1124/trench_candidate/support_patch.json) 核实：
+1. **实测存在约 `0.31 m` 不可攀物理台阶**：路面高程 `groundRefZ = -0.176 m`（`cover_plate_support` 起点 `-0.1774 m`），真实现场盖板 `coverTopMedianZ = +0.1394 m`（差值 `~0.317 m`）、沟壁压顶 `wallCopingMedianZ = +0.1041 m`（与 `-0.204..-0.256 m` 地面相差 `~0.31 m`）。
+2. **v1 允许超限爬台 + center-snap 弹射**：v1 将上部台阶放宽到 `0.42 m` 且 `queryTrenchPlanHazard` 未校验 0.05 m 高程跳变；`stepTrenchRigidBody` 在上台瞬间触发单点 `state.z -= minGap` 抬升并与 `14.0` 启发式扭矩叠加，导致在 `y = -1.225` / `-4.7` 处出现 `-62°` 抬头、质心跳至 `z = +0.3549 m` 并跌落 `0.534 m`（盖板）/`0.599 m`（避险北绕爬盖板后超时），均落到 `minSupportedFeet = 0`。
+3. **初始 4 脚未按地平面拟合**：`createTrenchRigidBodyState` 以 `pitch=roll=0` 置中初始化，导致刚起步即记录虚假 `firstSupportLossTimeSec = 0.01 s`。
+
+---
+
+### 二、本轮保存的核心源码修复与 v2 校验文件
+
+#### 1. 刚体物理与真实 0.05 m 台阶模型（保留 `simplified_rigid_body_3d` / `isPhysX = false`）
+- [trenchPhysics.ts](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/sim/trenchPhysics.ts)
+  - 恢复严格可攀爬台阶常数 `TRENCH_STEP_CLIMB_LIMIT_M = 0.20`（移除 `0.42 m` 放宽阈值与虚拟铺坡），将 `COVER_PLATE` 并入 `resolveGridStepHeightCollision`；新增 `curb_step_blocked` 明确停机原因。
+  - 在 `queryTrenchPlanHazard`（新增 `'step_height'` 原因）与新增导出的 `queryTrenchStepSegmentSafe` 中真实校核 0.05 m 相邻高差，禁止将 `> 0.20 m` 实测台阶与 `UNKNOWN` 缺测区视作可通。
+  - `createTrenchRigidBodyState` 改为按实际 4 脚支撑高程拟合初始 `pitch / roll` 与静平衡下沉量（消除 `t=0.01 s` 假失撑）。
+  - 用 `200 Hz` 4 脚单侧弹簧-阻尼接触力（`BODY_MASS_KG=15.0`、`K_FOOT_NPM=3200.0`、`C_FOOT_NPSM=220.0`）及真实 `r × F` 倾覆力矩取代 `state.z -= minGap` 吸附与硬写扭矩；悬空脚 `pen <= 0` 保持真重力自由落体（`g = 9.81 m/s^2`）。
+
+#### 2. 规划安全停车、禁止成功半径遮盖及预览源码更新
+- [rsiNavModules.ts](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/sim/rsiNavModules.ts)：`evalUnicycleArc` 沿采样弧跟踪前一采样高度 `prevWz` 并调用 `queryTrenchPlanHazard(..., prevWz)` 与 `> TRENCH_STEP_CLIMB_LIMIT_M` 拦截。
+- [rsiEngine.ts](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/sim/rsiEngine.ts)：
+  - `segmentTrenchSafe`、`planSlopeAwarePath`、`computeRayScan` 接入高程连续性约束，A* 边扩展与 Chaikin 平滑均拒绝跨越 `> 0.20 m` 台阶或无盖/未知区；
+  - `arrivalBlocked` 增设倾斜角（`|pitch|,|roll| > 0.35 rad`）与最后段台阶安全校核，杜绝成功半径遮盖异常；
+  - 当正常规划确认无安全绕行时，在线护栏在安全姿态保守刹停（`trenchEdgeHoldSteps >= 8 -> stopped_blocked`），不超时游走；处理 `curb_step_blocked` 状态。
+- [trenchPreviewMain.tsx](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/trenchPreviewMain.tsx)：保留 `cameraMode: 'follow'`，新增盖板台面强越（`forced_open_trench_from_deck`）、同初态台面避险（`normal_planner_deck_edge_avoid`）及盖板上方行进（`cover_plate_on_deck_support`），保留原有地面场景与 `GEOMETRY HOLD` 分离展示，并优先读取 `regression_summary_v2.json`（仅修改源码，未重新编译 `dist/`）。
+
+#### 3. 新增独立 v2 测试、补丁清单与运行清单（原 v1 报告与测试保留不变）
+- [trenchPhysicsRegressionV2.mjs](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/tests/trenchPhysicsRegressionV2.mjs)（保留 `loader: { '.css': 'empty' }` 与 `cameraMode: 'follow'`）：
+  - 实测三条 `0.05 m` 剖面高程与超限台阶；
+  - 检验盖板台面强越空沟实跌、同初态台面安全停、**盖板中心 2.0 s 静置站立支撑 (`cover_plate_center_dwell`)**、**盖板台面上方行进 (`cover_plate_on_deck_support`)**、原 `normal_planner_edge_avoid` 前一安全姿态稳停、`normal_ground_baseline` 以及原 `12/12` 条 `K1124` 路线；
+  - **诚实保留未达标/受阻项于 `unmetOrBlockedDiagnostics`**：`cover_plate_ground_crossing_original` 明确输出 `crossingPassed = false`（`~0.317 m > 0.20 m` 不可攀台阶）与 `safeStopVerified = true`，并独立记录 `forced_open_trench_from_ground_original`；输出至 **新报告** `reports/kosmo1124_trench_physics/regression_summary_v2.json` 与 `REGRESSION_REPORT_V2.md`。
+- [runTrenchPhysicsV2Checks.mjs](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/scripts/runTrenchPhysicsV2Checks.mjs)：无损串行检查器（**不运行 `vite build`、不触碰 `dist/`、不重做几何、不启服务**），将执行结果写入 `EXECUTION_LOG_V2.json` 与 `EXECUTION_SUMMARY_V2.md`。
+- [generateTrenchPatch.mjs](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/scripts/generateTrenchPatch.mjs) 与 [README_RUNBOOK.md](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-physics/../kosmo1124_trench_physics/README_RUNBOOK.md)：补充 v2 新增文件追踪与无损验证指令。
+
+---
+
+### 三、明确未达标 / HOLD 项与 Dot 本地验证命令
+
+- **持续未通过/受阻声明**：
+  1. `geometryVerificationGate = HOLD`（`openPairDerived = false`，严格 `0.34 m` BFS 不可跨越）；
+  2. `cover_plate_ground_crossing_original` 地面直接跨盖板 `crossingPassed = false`（真实地面至盖板高差约 `0.317 m > 0.20 m` 可攀爬上限，v2 改以保守安全刹停处置，不计作跨越通过）。
+
+> 注：本轮按要求未运行任何命令行工具，请 Dot 在候选根目录运行以下**无损检查命令**（保护当前 `5394` 预览所用的 `dist/` 与 v1 报告）：
+
+```zsh
+cd /Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate
+node scripts/runTrenchPhysicsV2Checks.mjs
+```
+
+（或依次分步执行：`npx tsc --noEmit && node tests/trenchPhysicsRegressionV2.mjs && node tests/solidWalk.mjs && node tests/indoorScan.mjs && node scripts/generateTrenchPatch.mjs`）

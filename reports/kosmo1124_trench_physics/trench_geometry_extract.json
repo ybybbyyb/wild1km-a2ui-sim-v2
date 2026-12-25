@@ -1,0 +1,287 @@
+{
+  "schema": "kosmo1124_trench_geometry_extract_v1",
+  "generatedAt": "2026-12-22T14:31:45.619Z",
+  "verificationPassed": false,
+  "checks": {
+    "hasOpenTrenchCells": true,
+    "hasCoverPlateCells": true,
+    "hasSolidGroundCells": true,
+    "hasWallSegments": true,
+    "trenchDepthValid": true,
+    "regWallZAligned": true,
+    "regCoverZAligned": true,
+    "postWindowOpenUnoccluded": true,
+    "routes12ClearOfOpenTrench": true,
+    "openPairDerived": false,
+    "coverScenarioDerived": true,
+    "groundScenarioDerived": true
+  },
+  "sources": {
+    "registrationRecord": "reports/registration_record.json",
+    "registeredTrenchGlb": "reports/kosmo1124_trench_v7_a2ui_registered_zup.glb",
+    "solidGlb": "public/assets/indoor-scans/indoor_kosmo1124/solid.glb",
+    "meshGlbDiagnosticOnly": "public/assets/indoor-scans/indoor_kosmo1124/mesh.glb",
+    "candidateVisualFile": "solid_trench_candidate.glb",
+    "windowingApplied": true,
+    "windowedGlbStats": {
+      "totalVertsWritten": 2898647,
+      "totalTrisWritten": 1864179,
+      "byteLength": 119727260
+    }
+  },
+  "trenchGlbStats": {
+    "totalTriangles": 39064,
+    "boundsZup": {
+      "minX": 23.566,
+      "maxX": 25.8668,
+      "minY": -5.3727,
+      "maxY": 2.4295,
+      "minZ": -1.1007,
+      "maxZ": 0.2524
+    },
+    "roleStats": {
+      "cover_guards": {
+        "triangles": 476,
+        "bounds": {
+          "minX": 23.6099,
+          "maxX": 23.7903,
+          "minY": -0.7986,
+          "maxY": -0.6074,
+          "minZ": 0.1232,
+          "maxZ": 0.2524
+        },
+        "nodePaths": [
+          "Kosmo1124_Trench_v7_Sample > Crossover_|_Recessed__guards > Crossover_|_Recessed__guards_1",
+          "Kosmo1124_Trench_v7_Sample > Crossover_|_Recessed__guards > Crossover_|_Recessed__guards_2"
+        ]
+      },
+      "cover_plate": {
+        "triangles": 428,
+        "bounds": {
+          "minX": 23.6173,
+          "maxX": 25.0145,
+          "minY": -1.8123,
+          "maxY": -0.6129,
+          "minZ": 0.1344,
+          "maxZ": 0.1394
+        },
+        "nodePaths": [
+          "Kosmo1124_Trench_v7_Sample > Crossover_|_Recessed__plate > Crossover_|_Recessed__plate_1",
+          "Kosmo1124_Trench_v7_Sample > Crossover_|_Recessed__plate > Crossover_|_Recessed__plate_2"
+        ]
+      },
+      "cover_chequers": {
+        "triangles": 27528,
+        "bounds": {
+          "minX": 23.64,
+          "maxX": 24.9737,
+          "minY": -1.7926,
+          "maxY": -0.6326,
+          "minZ": 0.1393,
+          "maxZ": 0.1412
+        },
+        "nodePaths": [
+          "Kosmo1124_Trench_v7_Sample > Crossover_|_Recessed__plate__chequers > Crossover_|_Recessed__plate__chequers_1",
+          "Kosmo1124_Trench_v7_Sample > Crossover_|_Recessed__plate__chequers > Crossover_|_Recessed__plate__chequers_2"
+        ]
+      },
+      "cover_webs": {
+        "triangles": 1306,
+        "bounds": {
+          "minX": 23.6178,
+          "maxX": 25.014,
+          "minY": -1.8123,
+          "maxY": -0.6129,
+          "minZ": -0.0356,
+          "maxZ": 0.1354
+        },
+        "nodePaths": [
+          "Kosmo1124_Trench_v7_Sample > Crossover_|_Recessed__webs > Crossover_|_Recessed__webs_1",
+          "Kosmo1124_Trench_v7_Sample > Crossover_|_Recessed__webs > Crossover_|_Recessed__webs_2"
+        ]
+      },
+      "bottom": {
+        "triangles": 1264,
+        "bounds": {
+          "minX": 23.722,
+          "maxX": 24.9146,
+          "minY": -5.3725,
+          "maxY": 2.4293,
+          "minZ": -1.1007,
+          "maxZ": -0.8294
+        },
+        "nodePaths": [
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Bottom > Duct_v7_|_Bottom_1",
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Bottom > Duct_v7_|_Bottom_2",
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Bottom > Duct_v7_|_Bottom_3"
+        ]
+      },
+      "other": {
+        "triangles": 4296,
+        "bounds": {
+          "minX": 23.7671,
+          "maxX": 25.8668,
+          "minY": -5.1228,
+          "maxY": 2.3082,
+          "minZ": -0.9663,
+          "maxZ": 0.1477
+        },
+        "nodePaths": [
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Cable_supports > Duct_v7_|_Cable_supports_1",
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Cable_supports > Duct_v7_|_Cable_supports_2",
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Cable_supports > Duct_v7_|_Cable_supports_3",
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Cable_supports > Duct_v7_|_Cable_supports_4",
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Side_pit_SW__base > Duct_v7_|_Side_pit_SW__base_1",
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Side_pit_SW__base > Duct_v7_|_Side_pit_SW__base_2",
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Side_pit_SW__head > Duct_v7_|_Side_pit_SW__head_1",
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Side_pit_SW__head > Duct_v7_|_Side_pit_SW__head_2"
+        ]
+      },
+      "walls": {
+        "triangles": 3766,
+        "bounds": {
+          "minX": 23.566,
+          "maxX": 25.0706,
+          "minY": -5.3727,
+          "maxY": 2.4295,
+          "minZ": -1.0547,
+          "maxZ": 0.1271
+        },
+        "nodePaths": [
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Walls > Duct_v7_|_Walls_1",
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Walls > Duct_v7_|_Walls_2",
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Walls > Duct_v7_|_Walls_3",
+          "Kosmo1124_Trench_v7_Sample > Duct_v7_|_Walls > Duct_v7_|_Walls_4"
+        ]
+      }
+    }
+  },
+  "elevationAndAlignmentAudit": {
+    "groundRefZ": -0.176,
+    "wallCopingMedianZ": 0.1041,
+    "coverTopMedianZ": 0.1394,
+    "trenchBottomMedianZ": -0.9329,
+    "trenchDepthM": 1.0371,
+    "registrationDuctV7Check": {
+      "blend_wall_top_z": -1.026,
+      "blend_plate_top_z": -1.013,
+      "a2ui_wall_top_z": 0.1267,
+      "a2ui_plate_top_z": 0.1397,
+      "lidar_v7_n_pts": 362,
+      "lidar_v7_median_z": 0.1233,
+      "lidar_v7_p25_p75_z": [
+        -0.0735,
+        0.2881
+      ]
+    },
+    "wallRegDeltaZ": -0.0226,
+    "coverRegDeltaZ": -0.0003,
+    "solidVsTrenchBottomMedianAbsDz": 0.0001,
+    "solidVsTrenchBottomP90AbsDz": 0.0002,
+    "solidVsTrenchWallMedianAbsDz": 0.0002,
+    "solidVsTrenchCoverMedianAbsDz": 0.0002,
+    "solidGlbRoiTriangles": 33227,
+    "solidGlbOccludingTrianglesCount": 68,
+    "solidGlbOccludedOpenCellsBeforeWindowing": 58,
+    "solidGlbInteriorOccludedOpenCellsBeforeWindowing": 49,
+    "solidGlbOccludedOpenCellsAfterWindowing": 0,
+    "meshGlbRoiTriangles": 3729,
+    "meshGlbOccludedOpenCellsDiagnostic": 2684
+  },
+  "gridSummary": {
+    "rows": 278,
+    "cols": 168,
+    "minX": 20.55,
+    "maxX": 28.9,
+    "minY": -8.4,
+    "maxY": 5.45,
+    "stepM": 0.05,
+    "cellCount": 46704,
+    "binByteLength": 1354416,
+    "classCounts": {
+      "UNKNOWN": 2637,
+      "SOLID_GROUND": 38917,
+      "COVER_PLATE": 672,
+      "OPEN_TRENCH": 2684,
+      "TRENCH_WALL": 1312,
+      "OBSTACLE_HIGH": 482
+    },
+    "openWindowsCount": 3,
+    "wallSegmentsCount": 8
+  },
+  "route12ClearanceAudit": {
+    "routeCount": 12,
+    "nearestRouteId": "K1124-02",
+    "minRouteDistToOpenTrenchM": 1.2353
+  },
+  "derivedScenarios": {
+    "forced_open_trench": {
+      "id": "forced_open_trench",
+      "label": "1. 强制越过无盖开放沟口",
+      "startPose": [
+        22.92,
+        -4.7,
+        -0.2556,
+        0
+      ],
+      "goalXY": [
+        25.9,
+        -4.7
+      ],
+      "forcedDrive": {
+        "vMps": 0.85,
+        "wRadps": 0,
+        "bypassEdgeGuard": true
+      },
+      "trenchPhysicsEnabled": true
+    },
+    "normal_planner_edge_avoid": {
+      "id": "normal_planner_edge_avoid",
+      "label": "2. 同初态正常规划 (沟沿避险)",
+      "startPose": [
+        22.92,
+        -4.7,
+        -0.2556,
+        0
+      ],
+      "goalXY": [
+        25.9,
+        -4.7
+      ],
+      "forcedDrive": null,
+      "trenchPhysicsEnabled": true
+    },
+    "cover_plate_support": {
+      "id": "cover_plate_support",
+      "label": "3. 跨真实现场盖板支撑通过",
+      "startPose": [
+        22.8,
+        -1.225,
+        -0.1774,
+        0
+      ],
+      "goalXY": [
+        25.85,
+        -1.225
+      ],
+      "forcedDrive": null,
+      "trenchPhysicsEnabled": true
+    },
+    "normal_ground_baseline": {
+      "id": "normal_ground_baseline",
+      "label": "4. 正常实地基准巡检",
+      "startPose": [
+        28.15,
+        -2.75,
+        -0.2016,
+        1.5708
+      ],
+      "goalXY": [
+        28.15,
+        0.25
+      ],
+      "forcedDrive": null,
+      "trenchPhysicsEnabled": true
+    }
+  }
+}

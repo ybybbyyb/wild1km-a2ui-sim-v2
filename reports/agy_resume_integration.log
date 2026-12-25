@@ -1,0 +1,59 @@
+已完成独立候选区 `A2UI-Solid-trench-candidate` 内全部类型修复、重力/壁底接触集成、三维姿态渲染、独立预览入口、无头回归脚本及运行清单保存（严格未使用 Bash/command，未访问工作区外路径，未改动原有基线资产与正式 `5294` 服务）。
+
+---
+
+### 一、真实几何门控状态保留（HOLD 与独立物理诊断区分）
+
+依据已落盘的 [trench_geometry_extract.json](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/reports/kosmo1124_trench_physics/trench_geometry_extract.json) 与 [support_patch.json](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/public/assets/indoor-scans/indoor_kosmo1124/trench_candidate/support_patch.json)：
+- **几何总门控保持 `HOLD`**：`verificationPassed = false`，`checks.openPairDerived = false`（严格 `0.34 m` BFS 检查未找到安全绕行路径，未作放宽掩膜或改动提取脚本）。
+- **已验证真值统计**：`solid.glb` 无盖开放区 `58` 遮挡格 → 开窗后 `0`（仅对 `68` 个跨越三角形开窗并保存为 [solid_trench_candidate.glb](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/public/assets/indoor-scans/indoor_kosmo1124/solid_trench_candidate.glb)）；沟深 `1.0371 m`（`wallCopingMedianZ = 0.1041 m`、`trenchBottomMedianZ = -0.9329 m`、`coverTopMedianZ = 0.1394 m`、`groundRefZ = -0.176 m`）；`OPEN_TRENCH = 2,684`、`COVER_PLATE = 672`、`UNKNOWN = 2,637`；原 12 条路线最小净距 `1.2353 m`（`K1124-02`）。
+- **动力学模型边界**：本候选采用 [trenchPhysics.ts](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/sim/trenchPhysics.ts) 实现的 **`simplified_rigid_body_3d`（`isPhysX = false`）**，即 `200 Hz` 半隐式欧拉多脚刚体重力/倾覆与壁底接触求解器，**非 NVIDIA PhysX / Isaac Sim**。
+
+---
+
+### 二、完成的代码集成与新增交付文件
+
+#### 1. 类型、物理求解器与仿真引擎闭环
+- [types.ts](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/sim/types.ts)：在 `TerrainData` 补齐 `trenchSupport?: import('./trenchPhysics').TrenchSupportPatch`，消除 `indoorScan.ts`、`rsiEngine.ts`、`rsiNavModules.ts` 的 `tsc` 属性缺失错误。
+- [trenchPhysics.ts](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/sim/trenchPhysics.ts)：
+  - 为 `loadTrenchSupportPatch(..., { allowGeometryHold: true })` 保留 `verificationPassed=false` 原值，支持在 **GEOMETRY HOLD** 下运行独立落体/支撑诊断；
+  - 补充 `peakZ` / `peakDropDepthM` 指标，明确区分上层压顶/盖板过渡高度（`0.42 m`）与沟腔内部界限，防止掉入沟内后吸附回地面；
+  - 真实盖板（`COVER_PLATE`）按 `upperDeckZ` 保持多脚支撑，`UNKNOWN` 永不视作自由空间。
+- [indoorScan.ts](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/sim/indoorScan.ts)：通过 `{ allowGeometryHold: true }` 载入 `trench_candidate/support_patch.*` 与 `solid_trench_candidate.glb`。
+- [rsiNavModules.ts](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/sim/rsiNavModules.ts)：在 `evalUnicycleArc` 内优先采用 0.05 m `trenchSupport` 法向坡度，避免盖板处被 0.5 m 粗网格差分误判陡坡。
+- [rsiEngine.ts](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/sim/rsiEngine.ts)：
+  - 真实消费 `queryTrenchCell`、`queryTrenchPlanHazard`、`sampleSupportForElevation`、`stepTrenchRigidBody`；
+  - 在 `stepSingle` 每步积分 `trenchBody` 竖向速度/下落高程、倾覆角与沟底/沟壁接触并同步 `poseGt`、`poseAttitude`、`verticalVelMps`、`trenchTelemetry`；
+  - `arrivalBlocked` 加入 `trenchUnstableOrFallen` 拦截，禁止目标到达半径掩盖跌落；
+  - 正常模式下新增 `segmentTrenchSafe` 规划避让与 `trenchEdgeHoldSteps` 沟沿护栏（无安全绕行时安全刹停而不跌落），不改动其余 12 条路线域外逻辑。
+- [WildTerrainViewport.tsx](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/a2ui/components/WildTerrainViewport.tsx)：已接入 `snap.poseAttitude` SE(3) 姿态渲染与三维坠落轨迹同步。
+
+#### 2. 独立预览入口与本地验证/补丁脚本
+- 预览页面与服务：[trench_candidate.html](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/trench_candidate.html)、[trenchPreviewMain.tsx](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/trenchPreviewMain.tsx)、[trenchPreview.css](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/trenchPreview.css)、[serveTrenchCandidate.py](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/scripts/serveTrenchCandidate.py)（绑定 `127.0.0.1:5394`，不打开桌面、不干扰 `5294`；明显展示 `GEOMETRY HOLD` 与 `simplified_rigid_body_3d (isPhysX=false)` 标识，支持 4 组对照场景、0.05m 支撑层/3D 沟壁叠加及 4 脚实时接触表）。
+- 无头最小测试：[trenchPhysicsRegression.mjs](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/tests/trenchPhysicsRegression.mjs)（检验 4 组对照场景时间/vz/minZ/峰值下落/支撑脚/首次失撑与落底/stopReason，诚实区分 `safe_stopped` 与 `detoured_arrived`；并跑完原 12 条路线 `K1124-01..12`）。
+- 补丁与串行执行器：[generateTrenchPatch.mjs](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/scripts/generateTrenchPatch.mjs)、[runAllTrenchChecks.mjs](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/scripts/runAllTrenchChecks.mjs)（默认不重做几何提取，保留 `openPairDerived=false` 结果）、[README_RUNBOOK.md](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/reports/kosmo1124_trench_physics/README_RUNBOOK.md)。
+
+---
+
+### 三、请 Dot 在本地执行的验证与预览命令
+
+> 注：本轮按要求未运行终端命令，上述代码尚待本地执行编译与回归实测。
+
+在工作区根目录执行：
+```zsh
+cd /Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate
+```
+
+1. **一键运行全部检查（`tsc -b`、补丁与哈希、物理与12路线回归、`solidWalk.mjs`、`indoorScan.mjs`、`vite build`，不重跑几何提取）：**
+```zsh
+node scripts/runAllTrenchChecks.mjs
+```
+（或依次手动执行：`npx tsc -b && node scripts/generateTrenchPatch.mjs && node tests/trenchPhysicsRegression.mjs && node tests/solidWalk.mjs && node tests/indoorScan.mjs && npm run build`）
+
+2. **启动独立候选预览（新端口 5394，不影响正式 5294）：**
+```zsh
+python3 scripts/serveTrenchCandidate.py
+```
+访问地址：`http://127.0.0.1:5394/trench_candidate.html`
+
+3. **如需回退候选源码：** 见 [README_RUNBOOK.md](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/reports/kosmo1124_trench_physics/README_RUNBOOK.md) 第五节。

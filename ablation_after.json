@@ -1,0 +1,293 @@
+{
+  "wild_a_gen1_pure_rule": {
+    "generation": 1,
+    "timestamp": "15:45:03",
+    "candidateLabel": "Sym56-Rule-G1 [TS 演示模式]: DSL 纯规则: recent_blocks → bypass_replan:on (连续受阻重规划)",
+    "versionAfter": "v0 (baseline)",
+    "proposalType": "symbolic_rule",
+    "evalMode": "closed_loop_rollout",
+    "rolloutRoutes": 16,
+    "rolloutSteps": 3176,
+    "devMeanSpl": 1,
+    "protectionMeanSpl": 0.9922,
+    "baselineDevMeanSpl": 1,
+    "baselineProtectionMeanSpl": 0.9922,
+    "devSuccessRate": 1,
+    "protectionSuccessRate": 1,
+    "baselineDevSuccessRate": 1,
+    "baselineProtectionSuccessRate": 1,
+    "devDeltaTimeSec": 0,
+    "devDeltaSpl": 0,
+    "protectionDeltaSpl": 0,
+    "devCollisions": 0,
+    "protectionCollisions": 0,
+    "baselineDevCollisions": 0,
+    "baselineProtectionCollisions": 0,
+    "ruleFireCounts": {
+      "open_corridor → cruise_speed:1.40": 3007,
+      "tight_clearance → route:guarded_arc": 169
+    },
+    "actionDiffCount": 0,
+    "firstActionDiff": null,
+    "policyHash": "fnv1a_429753f2",
+    "parentHash": "fnv1a_50c145e0",
+    "policyDiff": {
+      "marginBefore": 0,
+      "marginAfter": 0,
+      "cadenceBefore": 1,
+      "cadenceAfter": 1,
+      "speedBefore": 0,
+      "speedAfter": 0,
+      "addedRule": "recent_blocks → bypass_replan:on"
+    },
+    "status": "REJECTED",
+    "reason": "untriggered: 同速规则 recent_blocks → bypass_replan:on 命中 0 次、线速度或角速度变化 0 步，未触发真实机制作用，拒绝无效晋升"
+  },
+  "diagnostics": {
+    "d1_tight_extended_survey": {
+      "baseEval": {
+        "meanSpl": 1,
+        "successRate": 1,
+        "collisions": 0,
+        "contactEvents": 0,
+        "meanSimTimeSec": 5.999999999999995,
+        "totalSteps": 60,
+        "routesEvaluated": 1,
+        "ruleFireCounts": {}
+      },
+      "candEval": {
+        "meanSpl": 1,
+        "successRate": 1,
+        "collisions": 0,
+        "contactEvents": 0,
+        "meanSimTimeSec": 7.899999999999988,
+        "totalSteps": 79,
+        "routesEvaluated": 1,
+        "ruleFireCounts": {
+          "tight_clearance → extended_survey:on": 64
+        }
+      },
+      "actionDiffCount": 39,
+      "firstActionDiff": {
+        "routeId": "d1_tight",
+        "step": 20,
+        "activePredicates": [
+          "tight_clearance"
+        ],
+        "baselineAction": "guarded_arc|v=1.353|w=-0.076|replan=0|blk=0",
+        "candidateAction": "guarded_arc|v=1.353|w=0.400|replan=0|blk=0"
+      }
+    },
+    "d2_occluded_and_noisy_scan": {
+      "baseEval": {
+        "meanSpl": 1,
+        "successRate": 1,
+        "collisions": 0,
+        "contactEvents": 0,
+        "meanSimTimeSec": 5.999999999999995,
+        "totalSteps": 60,
+        "routesEvaluated": 1,
+        "ruleFireCounts": {}
+      },
+      "candEval": {
+        "meanSpl": 1,
+        "successRate": 1,
+        "collisions": 0,
+        "contactEvents": 0,
+        "meanSimTimeSec": 5.999999999999995,
+        "totalSteps": 60,
+        "routesEvaluated": 1,
+        "ruleFireCounts": {
+          "noisy_scan → stat_trav:0.55": 60,
+          "occluded_cue → route:guarded_arc": 32
+        }
+      },
+      "actionDiffCount": 44,
+      "firstActionDiff": {
+        "routeId": "d2_occluded",
+        "step": 16,
+        "activePredicates": [
+          "occluded_cue",
+          "noisy_scan"
+        ],
+        "baselineAction": "guarded_pursuit|v=1.380|w=0.000|replan=0|blk=0",
+        "candidateAction": "guarded_arc|v=1.380|w=0.000|replan=0|blk=0"
+      }
+    },
+    "d3_recent_blocks_bypass": {
+      "baseEval": {
+        "meanSpl": 0,
+        "successRate": 0,
+        "collisions": 0,
+        "contactEvents": 0,
+        "meanSimTimeSec": 32.000000000000185,
+        "totalSteps": 320,
+        "routesEvaluated": 1,
+        "ruleFireCounts": {}
+      },
+      "candEval": {
+        "meanSpl": 0,
+        "successRate": 0,
+        "collisions": 0,
+        "contactEvents": 0,
+        "meanSimTimeSec": 32.000000000000185,
+        "totalSteps": 320,
+        "routesEvaluated": 1,
+        "ruleFireCounts": {
+          "recent_blocks → bypass_replan:on": 295,
+          "recent_blocks → route:guarded_arc": 295
+        }
+      },
+      "actionDiffCount": 2,
+      "firstActionDiff": {
+        "routeId": "d3_recent_blocks",
+        "step": 23,
+        "activePredicates": [
+          "tight_clearance",
+          "noisy_scan",
+          "recent_blocks",
+          "recovery_mode"
+        ],
+        "baselineAction": "guarded_arc|v=0.000|w=1.200|replan=0|blk=1",
+        "candidateAction": "guarded_arc|v=0.350|w=-1.800|replan=1|blk=0"
+      }
+    },
+    "d4_contact_loss_blackout": {
+      "baseEval": {
+        "meanSpl": 0.9778889517981469,
+        "successRate": 1,
+        "collisions": 0,
+        "contactEvents": 0,
+        "meanSimTimeSec": 7.899999999999988,
+        "totalSteps": 79,
+        "routesEvaluated": 1,
+        "ruleFireCounts": {}
+      },
+      "candEval": {
+        "meanSpl": 0.978562244601772,
+        "successRate": 1,
+        "collisions": 0,
+        "contactEvents": 0,
+        "meanSimTimeSec": 8.299999999999986,
+        "totalSteps": 83,
+        "routesEvaluated": 1,
+        "ruleFireCounts": {
+          "contact_loss_seen → stat_trav:0.55": 25,
+          "blackout_active → cruise_speed:0.80": 13
+        }
+      },
+      "actionDiffCount": 65,
+      "firstActionDiff": {
+        "routeId": "d4_slope_blackout",
+        "step": 5,
+        "activePredicates": [
+          "noisy_scan",
+          "contact_loss_seen",
+          "blackout_active"
+        ],
+        "baselineAction": "guarded_arc|v=1.089|w=-0.284|replan=0|blk=0",
+        "candidateAction": "guarded_arc|v=0.704|w=-0.284|replan=0|blk=0"
+      }
+    }
+  },
+  "five_way_diagnostic": {
+    "original": {
+      "meanSpl": 0.8381546568130614,
+      "successRate": 1,
+      "collisions": 0,
+      "contactEvents": 0,
+      "meanSimTimeSec": 17.199999999999974,
+      "totalSteps": 172,
+      "routesEvaluated": 1,
+      "ruleFireCounts": {
+        "noisy_scan → stat_trav:0.40": 172,
+        "recovery_mode → arc_margin:0.38": 172,
+        "tight_clearance → route:guarded_arc": 109
+      }
+    },
+    "speedOnly": {
+      "meanSpl": 0.8395819760091376,
+      "successRate": 1,
+      "collisions": 0,
+      "contactEvents": 0,
+      "meanSimTimeSec": 17.099999999999973,
+      "totalSteps": 171,
+      "routesEvaluated": 1,
+      "ruleFireCounts": {
+        "noisy_scan → stat_trav:0.40": 171,
+        "recovery_mode → arc_margin:0.38": 171,
+        "tight_clearance → route:guarded_arc": 107
+      }
+    },
+    "ruleOnly": {
+      "meanSpl": 0.8482078542481388,
+      "successRate": 1,
+      "collisions": 0,
+      "contactEvents": 0,
+      "meanSimTimeSec": 19.200000000000003,
+      "totalSteps": 192,
+      "routesEvaluated": 1,
+      "ruleFireCounts": {
+        "noisy_scan → stat_trav:0.40": 192,
+        "recovery_mode → arc_margin:0.38": 192,
+        "occluded_cue → cruise_speed:0.80": 139,
+        "tight_clearance → route:guarded_arc": 117,
+        "tight_clearance → extended_survey:on": 117
+      }
+    },
+    "noNewRule": {
+      "meanSpl": 0.8395819760091376,
+      "successRate": 1,
+      "collisions": 0,
+      "contactEvents": 0,
+      "meanSimTimeSec": 17.099999999999973,
+      "totalSteps": 171,
+      "routesEvaluated": 1,
+      "ruleFireCounts": {
+        "noisy_scan → stat_trav:0.40": 171,
+        "recovery_mode → arc_margin:0.38": 171,
+        "tight_clearance → route:guarded_arc": 107
+      }
+    },
+    "full": {
+      "meanSpl": 0.8482078542481388,
+      "successRate": 1,
+      "collisions": 0,
+      "contactEvents": 0,
+      "meanSimTimeSec": 19.200000000000003,
+      "totalSteps": 192,
+      "routesEvaluated": 1,
+      "ruleFireCounts": {
+        "noisy_scan → stat_trav:0.40": 192,
+        "recovery_mode → arc_margin:0.38": 192,
+        "occluded_cue → cruise_speed:0.80": 139,
+        "tight_clearance → route:guarded_arc": 117,
+        "tight_clearance → extended_survey:on": 117
+      }
+    },
+    "ruleOnly_vs_original_actionDiff": 146,
+    "ruleOnly_vs_original_firstDiff": {
+      "routeId": "d5_recovery",
+      "step": 26,
+      "activePredicates": [
+        "occluded_cue",
+        "noisy_scan",
+        "recovery_mode"
+      ],
+      "baselineAction": "guarded_arc|v=1.045|w=-0.036|replan=0|blk=0",
+      "candidateAction": "guarded_arc|v=0.704|w=-0.036|replan=0|blk=0"
+    },
+    "full_vs_noNewRule_actionDiff": 145,
+    "full_vs_noNewRule_firstDiff": {
+      "routeId": "d5_recovery",
+      "step": 26,
+      "activePredicates": [
+        "occluded_cue",
+        "noisy_scan",
+        "recovery_mode"
+      ],
+      "baselineAction": "guarded_arc|v=1.045|w=-0.036|replan=0|blk=0",
+      "candidateAction": "guarded_arc|v=0.704|w=-0.036|replan=0|blk=0"
+    }
+  }
+}

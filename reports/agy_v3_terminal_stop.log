@@ -1,0 +1,40 @@
+已完成独立工作区 `A2UI-Solid-trench-candidate` 内最小终态安全停机修复与 v3 专项回归脚本保存（严格未调用 Bash/command，未改动 `dist/`、正式 `5294`/预览 `5394`、既有多层几何提取文件或 v1/v2 报告）。
+
+---
+
+### 一、v2 `normal_planner_deck_edge_avoid` 超时根因定位
+
+根据 [regression_summary_v2.json](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/reports/kosmo1124_trench_physics/regression_summary_v2.json) 中真实 trace 与 [rsiEngine.ts](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/sim/rsiEngine.ts) 逻辑核查：
+1. `normal_planner_deck_edge_avoid` 的终点 `[24.32, 0.80]` 位于无盖开口 `OPEN_TRENCH` 内，`goalIsValid` 为 `false`。
+2. `planSlopeAwarePath` 中 A* 边过滤及 Chaikin 平滑此前带有 `goalIsValid &&` 条件，导致终点落入沟内时反而跳过 `segmentTrenchSafe` 边拦截，放出了非空全局路径（`path.length !== 0`），使 `noSafeGlobalPath` 失效。
+3. 主循环内局部避障弧控制器 `evalUnicycleArc` 正确识别前方危险并连续 `312` 步阻止前进（`gateBlockCount = 312`，`minSupportedFeet = 4`、`maxPitchDeg = 0.1°` 稳停在 `COVER_PLATE` 上），但因 `path.length !== 0` 叠加 `travel = 0`（未触发外推越界 `(nx, ny) !== (px, py)`），`trenchEdgeHoldSteps` 每步清零，最终拖至 `8.0 s` 超时。
+
+---
+
+### 二、本轮保存的最小修改与 v3 测试产物
+
+#### 1. 仅修改一处产品源码：[rsiEngine.ts](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/sim/rsiEngine.ts)
+- **移除 `goalIsValid &&` 旁路**：在 `planSlopeAwarePath` 的 A* 边扩展与 Chaikin 平滑中，只要线段跨越 `trenchPatch` 内的 `OPEN_TRENCH`、`UNKNOWN`、`OBSTACLE_HIGH` 或 `> 0.20 m` 实测台阶即严格拦截，不因终点位于沟内而放出非法路径。
+- **严谨终态静止判停（移除了 `simTimeSec >= 0.9` 捷径）**：在 `stepSingle` 中记录 `navBlockedThisStep = navRes.blocked`，仅当同时满足以下三项时触发 `stopped_blocked`：
+  1. 存在真实沟沿/台阶阻挡（`(!nextSafe && curSafe) || (noSafeGlobalPath && (navBlockedThisStep || travel < 1e-3))`）；
+  2. 连续无可行动作 `trenchEdgeHoldSteps >= 12` 步（`>= 0.24 s`，不把正常驶向目标前的短暂转向延迟误判停机）；
+  3. 实际动力学处于安全静止支撑态（`!fellIntoTrench`、水平速度 `< 0.05 m/s`、`|vz| < 0.05 m/s`、`|pitch| / |roll| < 0.25 rad`、`staticallySupported === true`）。
+
+#### 2. 新增 v3 专测与补丁清单（保留 v1 / v2 报告不动）
+- [trenchPhysicsRegressionV3.mjs](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/tests/trenchPhysicsRegressionV3.mjs)（保留 `loader: { '.css': 'empty' }` 与 `cameraMode: 'follow'`）：
+  - 默认映射 `3dgs_physics` 验证（并对 `normal_planner_deck_edge_avoid` 同时复测 `3dgs_physics` 与 `coremem_dual`）：台面强越实跌、Deck 避险 `stopped_blocked / safe_stopped`、盖板中心 2.0s 静置与台面行进、地面安全停、正常平地、原 12 条路线 `K1124-01..12`；
+  - 将结果写入全新路径：`reports/kosmo1124_trench_physics/regression_summary_v3.json` 与 `REGRESSION_REPORT_V3.md`。
+- [generateTrenchPatch.mjs](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/scripts/generateTrenchPatch.mjs) & [README_RUNBOOK.md](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/reports/kosmo1124_trench_physics/README_RUNBOOK.md)：登记 v3 文件追踪与运行说明。
+
+---
+
+### 三、保留的未通过/边界项及 Dot 本地运行命令
+
+- **动力学口径与保留 HOLD 项**：仍采用 [trenchPhysics.ts](file:///Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate/src/sim/trenchPhysics.ts) 的 `simplified_rigid_body_3d`（`isPhysX = false`，非 PhysX）；`geometryVerificationGate` 保持 `HOLD`（`openPairDerived = false`，不伪造绕行路径）；旧地面跨盖板 `cover_plate_ground_crossing_original` 因约 `0.317 m > 0.20 m` 台阶保持 `crossingPassed = false`（仅验证保守 `safeStopVerified = true`）。
+
+> 注：本轮未调用终端命令，请在候选根目录运行以下无损命令完成编译检查与 v3 回归实跑（不重编 `dist/`、不覆写 v1/v2 报告）：
+
+```zsh
+cd /Users/macbook/Documents/Codex/2026-12-21/kosmo-solid-blend-520-2-mb/outputs/A2UI-Solid-trench-candidate
+npx tsc --noEmit && node tests/trenchPhysicsRegressionV3.mjs && node tests/solidWalk.mjs && node tests/indoorScan.mjs && node scripts/generateTrenchPatch.mjs
+```

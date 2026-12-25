@@ -1,0 +1,270 @@
+{
+  "schema": "kosmo1124_trench_checksums_v1",
+  "generatedAt": "2026-12-22T15:19:38.925Z",
+  "modifiedSourceFiles": {
+    "src/sim/types.ts": {
+      "rollback": {
+        "exists": true,
+        "bytes": 13379,
+        "sha256": "e6180c23e647ba72d412b70747d3a61ab6405f83bda6ec4e96edfa11e42c1d12"
+      },
+      "current": {
+        "exists": true,
+        "bytes": 14264,
+        "sha256": "a33461a7f8f5163a59c597297d6e2930f16d3b6385eace3b15948ec534911a1a"
+      },
+      "changed": true
+    },
+    "src/sim/indoorScan.ts": {
+      "rollback": {
+        "exists": true,
+        "bytes": 26000,
+        "sha256": "75a27c028fc0be0a804b03f1a799e88bf95e3525575fb89dbd0fa292563421cd"
+      },
+      "current": {
+        "exists": true,
+        "bytes": 27115,
+        "sha256": "5b61397e59a08741a63bffdf37601d1d8fdba94a6ef07faa2a182d1badd6cd7a"
+      },
+      "changed": true
+    },
+    "src/sim/rsiEngine.ts": {
+      "rollback": {
+        "exists": true,
+        "bytes": 117395,
+        "sha256": "95cee9866c6322be04775d3b63dafd1ba8a9930f9b62c6895a387e23ae21593d"
+      },
+      "current": {
+        "exists": true,
+        "bytes": 130800,
+        "sha256": "c85ff4d29f475c67ece8f122ed9857f22e8479858d15302c5dbcd5af5efb34b0"
+      },
+      "changed": true
+    },
+    "src/sim/rsiNavModules.ts": {
+      "rollback": {
+        "exists": true,
+        "bytes": 46607,
+        "sha256": "66afeade18c1da62fbf7cd32c0001b9f447b71d9a106699269b255e2cac33cef"
+      },
+      "current": {
+        "exists": true,
+        "bytes": 47879,
+        "sha256": "43d8b49a3e29522f8b9a1c1462502244e2e496bf11a33b1f7e396d0cb98d3e2a"
+      },
+      "changed": true
+    },
+    "src/a2ui/components/WildTerrainViewport.tsx": {
+      "rollback": {
+        "exists": true,
+        "bytes": 116279,
+        "sha256": "3c35757eca530d935e62314a7c9f59ede7314289457312fa7ef8e29aea07843e"
+      },
+      "current": {
+        "exists": true,
+        "bytes": 117060,
+        "sha256": "5134863ca869548a2bb5098d7a80d0d11d00b2eff3f3f8702aae22eed05cf2bc"
+      },
+      "changed": true
+    },
+    "vite.config.ts": {
+      "rollback": {
+        "exists": true,
+        "bytes": 37728,
+        "sha256": "55a08defd49a2b2b2d6f9ca8608362bb21d0d4f8a8bc83bc65dd35919b9da1b6"
+      },
+      "current": {
+        "exists": true,
+        "bytes": 37925,
+        "sha256": "2c5f2ebdd095a52eab197d078261085184860554cff4f0ab055688e39332dbe5"
+      },
+      "changed": true
+    }
+  },
+  "addedCodeFiles": {
+    "scripts/extractTrenchSupport.mjs": {
+      "exists": true,
+      "bytes": 66556,
+      "sha256": "16d7ba989edbb6c12020700ea3a18ebee09309492dc34bd1371fd8596912586a"
+    },
+    "src/sim/trenchPhysics.ts": {
+      "exists": true,
+      "bytes": 36950,
+      "sha256": "5844033c9017094dda06ff79fbafd4583d417e343f8089b8c17641310fd13b5a"
+    },
+    "trench_candidate.html": {
+      "exists": true,
+      "bytes": 363,
+      "sha256": "7bfdba45768ac450e1f6ef05fb0765be51a2b80852a4feadd55014f3a76d1c30"
+    },
+    "src/trenchPreview.css": {
+      "exists": true,
+      "bytes": 4470,
+      "sha256": "e377f505a24d45570622f0e6a8aede37ccb5fcd4c8d11a32bec60202ad47e539"
+    },
+    "src/trenchPreviewMain.tsx": {
+      "exists": true,
+      "bytes": 35248,
+      "sha256": "394bb1da7b04adaa7c4c272221536ff9e865ce9b487a9e3a2d5ddc4c56f7e6e6"
+    },
+    "scripts/serveTrenchCandidate.py": {
+      "exists": true,
+      "bytes": 2065,
+      "sha256": "4dda7e95bcb939fd657ea9fba8a55c7034b3fff427ad0ef387eeab40df3a7f33"
+    },
+    "tests/trenchPhysicsRegression.mjs": {
+      "exists": true,
+      "bytes": 16941,
+      "sha256": "9d66178c460d9c6ff33d1b0a7f4c25f8990201715e8931544e91c8cf90034cde"
+    },
+    "tests/trenchPhysicsRegressionV2.mjs": {
+      "exists": true,
+      "bytes": 24610,
+      "sha256": "982983c7985e3d95696c93f3f49e8f8dcf1c91f6dee8ef973d02ca2d610a7383"
+    },
+    "tests/trenchPhysicsRegressionV3.mjs": {
+      "exists": true,
+      "bytes": 21702,
+      "sha256": "1cff0771fd180ef650a19f032c33bcc7af8cf12a1dd6e678e509f1f7dd72f458"
+    },
+    "scripts/generateTrenchPatch.mjs": {
+      "exists": true,
+      "bytes": 8519,
+      "sha256": "545b168aaccb104944f41d96ebcf4a1c11c5db5f9765f31d47667cf19603068a"
+    },
+    "scripts/runAllTrenchChecks.mjs": {
+      "exists": true,
+      "bytes": 4181,
+      "sha256": "fa70d271a00d0f87c769788e1bcaab625183c5294e8608ceedf523002ed91268"
+    },
+    "scripts/runTrenchPhysicsV2Checks.mjs": {
+      "exists": true,
+      "bytes": 3487,
+      "sha256": "a1a567abce349b9fcec18923a03c20a81a0055f74f63da84e5b9eb8f05f2f801"
+    },
+    "reports/kosmo1124_trench_physics/README_RUNBOOK.md": {
+      "exists": true,
+      "bytes": 12658,
+      "sha256": "d24f9793e0d10cb557a6dcd2e4ebe3a8b202ef50377fb4bfdd636aeff0b792fe"
+    }
+  },
+  "preservedBaselineFiles": {
+    "public/assets/indoor-scans/indoor_kosmo1124/solid.glb": {
+      "exists": true,
+      "bytes": 34259748,
+      "sha256": "20b4018f9a18a344961c257cd688929eae144345a514387ed50ac3579c2bd149"
+    },
+    "public/assets/indoor-scans/indoor_kosmo1124/mesh.glb": {
+      "exists": true,
+      "bytes": 2856580,
+      "sha256": "e3798624af011b3ead75e33eba78322b2a48b238e0b5404edd9fcb679e22f47f"
+    },
+    "public/assets/indoor-scans/indoor_kosmo1124/walk.bin": {
+      "exists": true,
+      "bytes": 1286400,
+      "sha256": "260d3a83c9c2937ae34cbe9c84cb0bfb359ffc53de631915995d6ca02a38bd2f"
+    },
+    "public/assets/indoor-scans/indoor_kosmo1124/grid.bin": {
+      "exists": true,
+      "bytes": 207612,
+      "sha256": "782d9b2a5e486ef97bb9e24b7ad97cac3b2d5d413ae5497f7c29c5d2579117ae"
+    },
+    "public/assets/indoor-scans/indoor_kosmo1124/meta.json": {
+      "exists": true,
+      "bytes": 1548,
+      "sha256": "a21561a96d5421e0076fa8e79c78097897fa962b077c081e11b20f2b9a47d57b"
+    },
+    "public/assets/indoor-scans/indoor_kosmo1124/trajectory.json": {
+      "exists": true,
+      "bytes": 81195,
+      "sha256": "fce39b852ec140c29928c4b055219645ae08f166e5655d142582afb16fa3e430"
+    },
+    "public/assets/indoor-scans/indoor_kosmo1124/obstacles.json": {
+      "exists": true,
+      "bytes": 16964,
+      "sha256": "7f5eee22396fbbd13ea39b92fb5cf75d8d992f68d16c5ee7114d9a2a63962be1"
+    },
+    "public/assets/indoor-scans/indoor_kosmo1124/splats.bin": {
+      "exists": true,
+      "bytes": 15613536,
+      "sha256": "34d28717f9346469656fa4912dd11bc3fa3deb2dc220320941079bc9eda1e487"
+    },
+    "public/assets/indoor-scans/indoor_kosmo1124/preview.jpg": {
+      "exists": true,
+      "bytes": 331338,
+      "sha256": "68cc14d3691adeebe6c2fd45f1afb4bf4ff9fc801930af085e6f6946ef2a0f59"
+    },
+    "serve.py": {
+      "exists": true,
+      "bytes": 1057,
+      "sha256": "5a8a8bee0fc7dc7eac5db159d830d95bdaab78ef4a28f69ac4f13837dbfba5b6"
+    },
+    "index.html": {
+      "exists": true,
+      "bytes": 371,
+      "sha256": "9ca56f0a3ccd2272244843b0bbcd3e39fd6a4695b051fedda18910d9f787037f"
+    },
+    "src/App.tsx": {
+      "exists": true,
+      "bytes": 13708,
+      "sha256": "9d968a547371cd4c00069773b27071de96ac0b8e9db68d54b0440f5b625e85a3"
+    },
+    "src/sim/solidWalk.ts": {
+      "exists": true,
+      "bytes": 9592,
+      "sha256": "77fed13de7a1a5c54205a383adf260bbe9f065c3c2b55c59016cdc525b4d03dd"
+    }
+  },
+  "candidateAssetFiles": {
+    "public/assets/indoor-scans/indoor_kosmo1124/solid_trench_candidate.glb": {
+      "exists": true,
+      "bytes": 119727260,
+      "sha256": "dc28fd79b807e9005738b8ff0f67d33807980dd30d83538203cde302f09d5bac"
+    },
+    "public/assets/indoor-scans/indoor_kosmo1124/trench_candidate/support_patch.bin": {
+      "exists": true,
+      "bytes": 1354416,
+      "sha256": "d59575c1ac16743d0bda139255814153a6f1d4355b2c5a1ddb12ca83b2171a9d"
+    },
+    "public/assets/indoor-scans/indoor_kosmo1124/trench_candidate/support_patch.json": {
+      "exists": true,
+      "bytes": 4112,
+      "sha256": "f9f02da6f4f6bda56756d4c81580f3faf520c50524b2c03d313c5c258945f11b"
+    },
+    "public/assets/indoor-scans/indoor_kosmo1124/trench_candidate/regression_summary.json": {
+      "exists": true,
+      "bytes": 27082,
+      "sha256": "d4b24c0977487cd77897df45f059ab3176b03746f1d5759135ae486bc6445fc8"
+    },
+    "reports/kosmo1124_trench_physics/trench_geometry_extract.json": {
+      "exists": true,
+      "bytes": 8545,
+      "sha256": "3fdc0c1ea3655c8c5b53b7bca1116f77bc6537ff72b8927277173f5add3f2d57"
+    },
+    "reports/kosmo1124_trench_physics/regression_summary.json": {
+      "exists": true,
+      "bytes": 27082,
+      "sha256": "d4b24c0977487cd77897df45f059ab3176b03746f1d5759135ae486bc6445fc8"
+    },
+    "reports/kosmo1124_trench_physics/regression_summary_v2.json": {
+      "exists": true,
+      "bytes": 44888,
+      "sha256": "fea1495c664108d47e302b048f3adf404c2a39f01ed3683f4358119557a8c98f"
+    },
+    "reports/kosmo1124_trench_physics/REGRESSION_REPORT_V2.md": {
+      "exists": true,
+      "bytes": 3278,
+      "sha256": "f05103c4cf25a664a4b59aa25855bcec4a18e8f29faa8592f60ccd376b58198d"
+    },
+    "reports/kosmo1124_trench_physics/regression_summary_v3.json": {
+      "exists": true,
+      "bytes": 42644,
+      "sha256": "5b804531d6e7cd933ff01978a5be1c62c2ba2b027a56b5e880f297b18244eaef"
+    },
+    "reports/kosmo1124_trench_physics/REGRESSION_REPORT_V3.md": {
+      "exists": true,
+      "bytes": 1996,
+      "sha256": "ca8ccf4e5495281e53323edd5d3aa7b853dcf6760e816789713ddf66c8413784"
+    }
+  }
+}

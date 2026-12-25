@@ -1,0 +1,270 @@
+[
+  {
+    "router": true,
+    "route": "dev_00",
+    "hits": 69,
+    "baselineArc": 69,
+    "baseStatus": "arrived",
+    "candStatus": "arrived",
+    "baseCollisions": 0,
+    "candCollisions": 0,
+    "baseSteps": 179,
+    "candSteps": 179,
+    "firedRuleSteps": 69,
+    "backendRouteDiffSteps": 0,
+    "numericVwDiffSteps": 0,
+    "maxAbsDvMps": 0,
+    "maxAbsDwRadps": 0,
+    "firstFired": {
+      "step": 2,
+      "firedRules": [
+        "contact_loss_seen → route:guarded_arc"
+      ]
+    },
+    "firstRouteDiff": null,
+    "firstNumericDiff": null
+  },
+  {
+    "router": true,
+    "route": "dev_01",
+    "hits": 80,
+    "baselineArc": 80,
+    "baseStatus": "arrived",
+    "candStatus": "arrived",
+    "baseCollisions": 0,
+    "candCollisions": 0,
+    "baseSteps": 218,
+    "candSteps": 218,
+    "firedRuleSteps": 80,
+    "backendRouteDiffSteps": 0,
+    "numericVwDiffSteps": 0,
+    "maxAbsDvMps": 0,
+    "maxAbsDwRadps": 0,
+    "firstFired": {
+      "step": 8,
+      "firedRules": [
+        "contact_loss_seen → route:guarded_arc"
+      ]
+    },
+    "firstRouteDiff": null,
+    "firstNumericDiff": null
+  },
+  {
+    "router": true,
+    "route": "dev_02",
+    "hits": 89,
+    "baselineArc": 89,
+    "baseStatus": "arrived",
+    "candStatus": "arrived",
+    "baseCollisions": 0,
+    "candCollisions": 0,
+    "baseSteps": 224,
+    "candSteps": 224,
+    "firedRuleSteps": 89,
+    "backendRouteDiffSteps": 0,
+    "numericVwDiffSteps": 0,
+    "maxAbsDvMps": 0,
+    "maxAbsDwRadps": 0,
+    "firstFired": {
+      "step": 1,
+      "firedRules": [
+        "contact_loss_seen → route:guarded_arc"
+      ]
+    },
+    "firstRouteDiff": null,
+    "firstNumericDiff": null
+  },
+  {
+    "router": true,
+    "route": "dev_03",
+    "hits": 72,
+    "baselineArc": 72,
+    "baseStatus": "arrived",
+    "candStatus": "arrived",
+    "baseCollisions": 0,
+    "candCollisions": 0,
+    "baseSteps": 226,
+    "candSteps": 226,
+    "firedRuleSteps": 72,
+    "backendRouteDiffSteps": 0,
+    "numericVwDiffSteps": 0,
+    "maxAbsDvMps": 0,
+    "maxAbsDwRadps": 0,
+    "firstFired": {
+      "step": 1,
+      "firedRules": [
+        "contact_loss_seen → route:guarded_arc"
+      ]
+    },
+    "firstRouteDiff": null,
+    "firstNumericDiff": null
+  },
+  {
+    "router": false,
+    "route": "dev_00",
+    "hits": 70,
+    "baselineArc": 0,
+    "baseStatus": "arrived",
+    "candStatus": "arrived",
+    "baseCollisions": 0,
+    "candCollisions": 0,
+    "baseSteps": 182,
+    "candSteps": 182,
+    "firedRuleSteps": 70,
+    "backendRouteDiffSteps": 70,
+    "numericVwDiffSteps": 180,
+    "maxAbsDvMps": 0.000479,
+    "maxAbsDwRadps": 0.974277,
+    "firstFired": {
+      "step": 2,
+      "firedRules": [
+        "contact_loss_seen → route:guarded_arc"
+      ]
+    },
+    "firstRouteDiff": {
+      "step": 2,
+      "base": "guarded_pursuit",
+      "cand": "guarded_arc"
+    },
+    "firstNumericDiff": {
+      "step": 2,
+      "firedRules": [
+        "contact_loss_seen → route:guarded_arc"
+      ],
+      "base_backend": "guarded_pursuit",
+      "cand_backend": "guarded_arc",
+      "base_v_mps": 1.1535282816231731,
+      "cand_v_mps": 1.1535282816231731,
+      "base_w_radps": 0.40500125491956673,
+      "cand_w_radps": 0.20250062745978337,
+      "abs_dv_mps": 0,
+      "abs_dw_radps": 0.202501
+    }
+  },
+  {
+    "router": false,
+    "route": "dev_01",
+    "hits": 81,
+    "baselineArc": 0,
+    "baseStatus": "arrived",
+    "candStatus": "arrived",
+    "baseCollisions": 0,
+    "candCollisions": 0,
+    "baseSteps": 219,
+    "candSteps": 219,
+    "firedRuleSteps": 81,
+    "backendRouteDiffSteps": 81,
+    "numericVwDiffSteps": 211,
+    "maxAbsDvMps": 0.000246,
+    "maxAbsDwRadps": 0.257151,
+    "firstFired": {
+      "step": 8,
+      "firedRules": [
+        "contact_loss_seen → route:guarded_arc"
+      ]
+    },
+    "firstRouteDiff": {
+      "step": 8,
+      "base": "guarded_pursuit",
+      "cand": "guarded_arc"
+    },
+    "firstNumericDiff": {
+      "step": 8,
+      "firedRules": [
+        "contact_loss_seen → route:guarded_arc"
+      ],
+      "base_backend": "guarded_pursuit",
+      "cand_backend": "guarded_arc",
+      "base_v_mps": 1.180534220700333,
+      "cand_v_mps": 1.180534220700333,
+      "base_w_radps": 0.041697514714190476,
+      "cand_w_radps": 0.020848757357095238,
+      "abs_dv_mps": 0,
+      "abs_dw_radps": 0.020849
+    }
+  },
+  {
+    "router": false,
+    "route": "dev_02",
+    "hits": 89,
+    "baselineArc": 0,
+    "baseStatus": "arrived",
+    "candStatus": "arrived",
+    "baseCollisions": 0,
+    "candCollisions": 0,
+    "baseSteps": 225,
+    "candSteps": 225,
+    "firedRuleSteps": 89,
+    "backendRouteDiffSteps": 89,
+    "numericVwDiffSteps": 224,
+    "maxAbsDvMps": 0.000146,
+    "maxAbsDwRadps": 0.383367,
+    "firstFired": {
+      "step": 1,
+      "firedRules": [
+        "contact_loss_seen → route:guarded_arc"
+      ]
+    },
+    "firstRouteDiff": {
+      "step": 1,
+      "base": "guarded_pursuit",
+      "cand": "guarded_arc"
+    },
+    "firstNumericDiff": {
+      "step": 1,
+      "firedRules": [
+        "contact_loss_seen → route:guarded_arc"
+      ],
+      "base_backend": "guarded_pursuit",
+      "cand_backend": "guarded_arc",
+      "base_v_mps": 1.1495838526325757,
+      "cand_v_mps": 1.1495838526325757,
+      "base_w_radps": -1.0324626458302935,
+      "cand_w_radps": -0.8,
+      "abs_dv_mps": 0,
+      "abs_dw_radps": 0.232463
+    }
+  },
+  {
+    "router": false,
+    "route": "dev_03",
+    "hits": 74,
+    "baselineArc": 0,
+    "baseStatus": "arrived",
+    "candStatus": "arrived",
+    "baseCollisions": 0,
+    "candCollisions": 0,
+    "baseSteps": 231,
+    "candSteps": 231,
+    "firedRuleSteps": 74,
+    "backendRouteDiffSteps": 74,
+    "numericVwDiffSteps": 230,
+    "maxAbsDvMps": 0.000135,
+    "maxAbsDwRadps": 0.35679,
+    "firstFired": {
+      "step": 1,
+      "firedRules": [
+        "contact_loss_seen → route:guarded_arc"
+      ]
+    },
+    "firstRouteDiff": {
+      "step": 1,
+      "base": "guarded_pursuit",
+      "cand": "guarded_arc"
+    },
+    "firstNumericDiff": {
+      "step": 1,
+      "firedRules": [
+        "contact_loss_seen → route:guarded_arc"
+      ],
+      "base_backend": "guarded_pursuit",
+      "cand_backend": "guarded_arc",
+      "base_v_mps": 1.012009964182017,
+      "cand_v_mps": 1.012009964182017,
+      "base_w_radps": -1.6588380592563836,
+      "cand_w_radps": -1.5,
+      "abs_dv_mps": 0,
+      "abs_dw_radps": 0.158838
+    }
+  }
+]
