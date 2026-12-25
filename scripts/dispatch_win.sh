@@ -58,30 +58,31 @@ collect_results() {
   pull_b64="$(python3 - <<'PY'
 import base64
 code = r'''
-import os, sys, tarfile, io
+import os, sys, tarfile
 
 branch = sys.argv[1]
 runner = r"E:\A2UI_Managed_Runner"
 out_json = os.path.join(runner, "outbox", branch.replace("/", "__") + ".json")
 rel_json = os.path.join(runner, "outbox", *branch.split("/")) + ".json"
 patch_path = os.path.join(runner, ".dispatch", "result.patch")
+pull_tar = os.path.join(runner, ".dispatch", "pull.tar.gz")
 
 target_json = rel_json if os.path.exists(rel_json) else out_json
 if not os.path.exists(target_json):
     sys.stderr.write(f"[win] Result summary not found yet: {target_json}\n")
     sys.exit(3)
 
-buf = io.BytesIO()
-with tarfile.open(fileobj=buf, mode="w:gz", compresslevel=9) as tf:
+with tarfile.open(pull_tar, mode="w:gz", compresslevel=9) as tf:
     tf.add(target_json, arcname="summary.json")
     if os.path.exists(patch_path) and os.path.getsize(patch_path) > 0:
         tf.add(patch_path, arcname="result.patch")
-sys.stdout.buffer.write(buf.getvalue())
+print("PULL_PACKED_OK")
 '''
 print(base64.b64encode(code.encode("utf-8")).decode("ascii"))
 PY
 )"
-  ssh "${SSH_OPTS[@]}" "$WIN_HOST" "$WIN_PYTHON -X utf8 -c \"import base64,sys; exec(base64.b64decode('$pull_b64').decode())\" \"$BRANCH\"" > "$tmp_pull/pull.tar.gz"
+  ssh "${SSH_OPTS[@]}" "$WIN_HOST" "$WIN_PYTHON -X utf8 -c \"import base64,sys; exec(base64.b64decode('$pull_b64').decode())\" \"$BRANCH\"" >/dev/null
+  scp "${SSH_OPTS[@]}" "$WIN_HOST:/E:/A2UI_Managed_Runner/.dispatch/pull.tar.gz" "$tmp_pull/pull.tar.gz" >/dev/null
 
   tar -xzf "$tmp_pull/pull.tar.gz" -C "$tmp_pull"
   mkdir -p "$MAIN/outbox/$(dirname "$BRANCH")" "$VAULT/win_codex_sync/outbox/$(dirname "$BRANCH")"
@@ -185,11 +186,14 @@ with tarfile.open(os.path.join(tmp_dir, "payload.tar.gz"), "w:gz", compresslevel
 print(f"[dispatch_win] Delta payload: {len(changed)} updated, {len(deleted)} deleted ({os.path.getsize(os.path.join(tmp_dir, 'payload.tar.gz'))} bytes)")
 PY
 
-# 2. Push delta snapshot to Windows E:\A2UI_Managed_Runner & launch detached Codex + gatekeeper worker
+# 2. Push delta snapshot via SCP to Windows E:\A2UI_Managed_Runner & launch detached Codex + gatekeeper worker
+ssh "${SSH_OPTS[@]}" "$WIN_HOST" "$WIN_PYTHON -X utf8 -c \"import os; os.makedirs(r'E:\\A2UI_Managed_Runner\\.dispatch', exist_ok=True)\""
+scp "${SSH_OPTS[@]}" "$TMP_DIR/payload.tar.gz" "$WIN_HOST:/E:/A2UI_Managed_Runner/.dispatch/payload.tar.gz" >/dev/null
+
 LAUNCH_B64="$(python3 - <<'PY'
 import base64
 code = r'''
-import os, sys, io, tarfile, json, subprocess
+import os, sys, tarfile, json, subprocess
 
 runner = r"E:\A2UI_Managed_Runner"
 disp = os.path.join(runner, ".dispatch")
@@ -208,11 +212,10 @@ if os.path.exists(lock_file):
     except ValueError:
         pass
 
-raw = sys.stdin.buffer.read()
 subprocess.run(["git", "checkout", "-B", "main"], cwd=runner, check=True)
 subprocess.run(["git", "reset", "--hard", "main"], cwd=runner, check=True)
 
-with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
+with tarfile.open(os.path.join(disp, "payload.tar.gz"), mode="r:gz") as tf:
     for m in tf.getmembers():
         if not m.isfile():
             continue
@@ -340,7 +343,7 @@ print(base64.b64encode(code.encode("utf-8")).decode("ascii"))
 PY
 )"
 
-ssh "${SSH_OPTS[@]}" "$WIN_HOST" "$WIN_PYTHON -X utf8 -c \"import base64; exec(base64.b64decode('$LAUNCH_B64').decode())\"" < "$TMP_DIR/payload.tar.gz"
+ssh "${SSH_OPTS[@]}" "$WIN_HOST" "$WIN_PYTHON -X utf8 -c \"import base64; exec(base64.b64decode('$LAUNCH_B64').decode())\""
 python3 -c 'import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$TMP_DIR"
 
 if [ "${DISPATCH_ASYNC:-0}" = "1" ]; then
