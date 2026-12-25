@@ -13,10 +13,12 @@ float noise2(vec2 p){vec2 b=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 return mix(mix(hash(b),hash(b+vec2(1,0)),f.x),mix(hash(b+vec2(0,1)),hash(b+1.),f.x),f.y);}`;
 // Geometry carries persistent IDs, including bark and each spray of leaves.
 // The ID pass uses the very same depth tests, vertex motion and draw calls.
+export const densePreview=typeof window!=='undefined' && new URLSearchParams(window.location.search).get('model')==='highlands';
 export function buildForest(t:TerrainData,parent:T.Group) {
  const large=t.sceneId==='highlands_1km'||t.sceneId.startsWith('wild_');
  const restored=t.sceneId==='highlands_1km';
  const forest=t.groveData;
+ const dense=!!forest&&!large&&densePreview;
  if (!large && !forest) throw new Error('缺失 HERCULES 树木绑定，已停止渲染');
  const trees=large?t.obstacles.flatMap((o,i)=>{
    if(o.kind!=='trees')return [];
@@ -47,10 +49,10 @@ export function buildForest(t:TerrainData,parent:T.Group) {
  const mats:T.ShaderMaterial[]=[],matsExtra:T.Material[]=[];
  function material(kind:string) {
  const m=new T.ShaderMaterial({side:T.DoubleSide,transparent:false,depthWrite:true,
- defines:{[kind]:1,...(large?{HIGHLANDS:1}:{})},uniforms:{audit,time,foot,field:{value:field},shadows:{value:shadows}},
+ defines:{[kind]:1,...(dense?{DENSE:1}:{}),...(large?{HIGHLANDS:1}:{})},uniforms:{audit,time,foot,field:{value:field},shadows:{value:shadows}},
  vertexShader:`
  uniform vec2 foot;uniform float time;
- #if defined(HIGHLANDS) && defined(GRASS)
+ #if (defined(HIGHLANDS) || defined(DENSE)) && defined(GRASS)
  attribute vec2 gradient;
  #endif
  varying vec3 p,c;varying vec2 key,st;
@@ -70,7 +72,7 @@ export function buildForest(t:TerrainData,parent:T.Group) {
    #ifdef GRASS
     if(uv.x>1.5 && uv.x<2.5 && sin(a*25.)<.35)local*=0.;
     if(uv.x>2.5 && cos(a*40.)<.86)local*=0.;
-    #ifdef HIGHLANDS
+    #if defined(HIGHLANDS) || defined(DENSE)
     local.y+=dot(gradient,local.xz)*(1.-uv.y);
     #endif
     float flex=1.-smoothstep(.26,.62,length(foot-origin.xz));
@@ -78,7 +80,7 @@ export function buildForest(t:TerrainData,parent:T.Group) {
     local.x+=wind*local.y*uv.y;
     local.xz+=(origin.xz-foot)*flex*uv.y*.52;
     local.y*=1.-flex*.78;
-    #ifdef HIGHLANDS
+    #if defined(HIGHLANDS) || defined(DENSE)
     float limit=19.+18.*fract(a*18.26);
     local*=1.-smoothstep(limit*.49,limit,distance(cameraPosition,origin.xyz));
     #else
@@ -121,7 +123,17 @@ export function buildForest(t:TerrainData,parent:T.Group) {
      vec3 ref=texture2D(field,tc).gba;
      float v=noise2(xy*1.2)+.52*noise2(xy*4.6)+.38*noise2(xy*18.);
      col=mix(vec3(.365,.349,.197),ref*vec3(.85,.93,.70),smoothstep(.38,1.27,v));
+     #ifdef DENSE
+      float variation=noise2(p.xz*.063)*.58+noise2(p.xz*.27)*.31+noise2(p.xz*1.7)*.11;
+      vec3 meadow=mix(vec3(.244,.296,.176),vec3(.52,.54,.329),smoothstep(.25,.79,variation));
+      float incline=abs(normalize(cross(dFdx(p),dFdy(p))).y);
+      col=mix(col,meadow,(.4+.45*smoothstep(6.,34.,d))*smoothstep(.76,.96,incline));
+      col*=.77+.28*noise2(p.xz*3.2)+.16*noise2(p.xz*13.);
+     #endif
      col*=mix(.53,1.08,smoothstep(3.,22.,d))*(.74+v*.26);
+    #endif
+    #ifdef DENSE
+     shade=mix(shade,ao,.58)*(.91+.10*noise2(xy*.52));
     #endif
     col*=shade*(.52+.48*smoothstep(.13,.68,length((p.xz-foot)*vec2(1.,1.16))));
   #endif
@@ -248,6 +260,7 @@ export function buildForest(t:TerrainData,parent:T.Group) {
   const warm=t.sceneId==='wild_B',wet=t.sceneId==='wild_C';
   for(let n=0;n<515;n++){
    const x=(j+random())*4,y=(i+random())*4;
+   if(dense&&(x<t.minX||x>t.maxX||y<t.minY||y>t.maxY))continue;
    if(Math.abs(x)>499.98||Math.abs(y)>499.98||(t.station&&yardDistance(x,y)<.65))continue;
    const z=sampleTerrainHeight(t,x,y),slope=sampleTerrainSlopeDeg(t,x,y);
    const patch=.95+.16*Math.sin(x*1.44+Math.sin(y*1.3))+.13*Math.cos(y*1.81-x)+.07*Math.sin(x*.37-y*.34);
@@ -271,6 +284,7 @@ export function buildForest(t:TerrainData,parent:T.Group) {
    const wanted=new Set<number>();
    if(Math.abs(camera.position.y-sampleTerrainHeight(t,camera.position.x,-camera.position.z))<39)
    for(let u=i-10;u<=i+10;u++)for(let v=j-10;v<=j+10;v++){
+     if(dense&&(u< -13||u>12||v< -14||v>13))continue;
      if(u< -125||u>=125||v< -125||v>=125)continue;
      const k=(u+125)*250+v+125;
      if(Math.hypot(camera.position.x-v*4-2,-camera.position.z-u*4-2)>40)continue;
@@ -279,7 +293,7 @@ export function buildForest(t:TerrainData,parent:T.Group) {
    }
    for(const [k,o] of grassCache)if(!wanted.has(k)){group.remove(o);o.geometry.dispose();grassCache.delete(k)}
  }
- if(!large){
+ if(!large&&!dense){
 
  const random=rng(874801);
  for(let i=0;i<26;i++)for(let j=0;j<27;j++){
@@ -311,9 +325,17 @@ export function buildForest(t:TerrainData,parent:T.Group) {
    const j=k+2*i;if(i<n)ix.push(j,j+1,j+2,j+2,j+1,j+3);
   }
  }
- const conifers=restored?addHighlandsConifers(group,t.obstacles,audit):null;
+ // Read-only projection, one model per bound tree. No obstacle or planner writes.
+ const conifers=restored?addHighlandsConifers(group,t.obstacles,audit):
+   dense?addHighlandsConifers(group,forest!.trees.map(tr=>{
+     const prototype=([3,4,5] as const)[Math.floor(tr.id/3)%3];
+     const crownScale=tr.radius/(prototype===3?1.94:prototype===4?1.58:2.16);
+     return {kind:'trees' as const,x:tr.x,y:tr.y,z:tr.z,forestId:tr.id,treePrototype:prototype,
+       yaw:Math.atan2(tr.crownY-tr.y,tr.crownX-tr.x),scale:tr.height/(prototype===4?8.6:7.6),
+       crownScale,stemScale:tr.stem/(.22*crownScale)};
+   }),audit,true):null;
  if(conifers)matsExtra.push(...conifers.materials);
- if(!restored)for(const tr of trees){
+ if(!restored&&!dense)for(const tr of trees){
   const {x,y,z,height:h,id,radius:R,stem:r}=tr,rand=rng(65027*id),base=new V(x,z,-y);
   const orig:number[]=[],col:number[]=[],ids:number[]=[],box=new T.Box3();
   const off=new V(tr.crownX-x,0,y-tr.crownY).clampLength(0,R*.45);
@@ -391,7 +413,7 @@ export function buildForest(t:TerrainData,parent:T.Group) {
   treeCount:trees.length,
   get cover(){return grassCache.size},
   update(camera:T.Camera,sec:number,x:number|undefined,z:number|undefined,thermal:boolean){
-   if(large){
+   if(large||dense){
      streamGrass(camera);
      conifers?.update(camera);
      for(const o of crownDetails){

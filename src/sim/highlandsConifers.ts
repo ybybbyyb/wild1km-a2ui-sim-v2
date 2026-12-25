@@ -104,15 +104,20 @@ function template(prototype: number, seed: number) {
   return [core.finish(),detail.finish()];
 }
 
-export function addHighlandsConifers(group:T.Group, obstacles:ObstacleInstance[], audit:{value:number}) {
+type TreeRow=Pick<ObstacleInstance,'kind'|'forestId'|'treePrototype'|'x'|'y'|'z'|'yaw'|'scale'> &
+  {crownScale?:number,stemScale?:number};
+export function addHighlandsConifers(group:T.Group, obstacles:TreeRow[], audit:{value:number}, dense=false) {
   const trees=obstacles.filter(o=>o.kind==='trees');
-  const detailBatches:{mesh:T.InstancedMesh, base:T.InstancedMesh, rows:ObstacleInstance[]}[]=[];
+  const detailBatches:{mesh:T.InstancedMesh, base:T.InstancedMesh, rows:TreeRow[]}[]=[];
   const materials=[false,true].map(detail=>new T.ShaderMaterial({
     uniforms:{audit},side:T.DoubleSide,depthWrite:true,
-    defines:detail?{SHOOTS:1}:{},
+    defines:{...(detail?{SHOOTS:1}:{}),...(dense?{FOREST:1}:{})},
     vertexShader:`
       attribute vec3 tint,pivot;
       attribute float treeId;
+      #ifdef FOREST
+      attribute float stemScale;
+      #endif
       varying vec3 world,albedo;
       varying float id;
       varying vec2 coord;
@@ -125,6 +130,17 @@ export function addHighlandsConifers(group:T.Group, obstacles:ObstacleInstance[]
         #else
           // Increase projected bough width as the individual shoots become subpixel.
           if(abs(uv.y)>.5) p+=(p-pivot)*vec3(1.45,2.15,1.45)*smoothstep(33.,92.,d);
+        #endif
+        #ifdef FOREST
+          // Separate radial scales keep a wide crown from widening a narrow trunk.
+          if(tint.r>tint.g) {
+            p.xz*=stemScale;
+            if(p.y<0.)p.y=min(p.y,-.22/instanceMatrix[1].y);
+          } else {
+            float h=instanceMatrix[1].y;
+            float crownFloor=min(1.15/h,4.5);
+            p.y+=max(0.,crownFloor-1.4)*clamp((7.6-p.y)/6.2,0.,1.);
+          }
         #endif
         world=(modelMatrix*instanceMatrix*vec4(p,1.)).xyz;
         id=treeId;
@@ -169,8 +185,12 @@ export function addHighlandsConifers(group:T.Group, obstacles:ObstacleInstance[]
       m.name='Highlands '+prototype+' / '+variant+(i?' shoots':' trunk and boughs');
       const ids=new T.InstancedBufferAttribute(new Float32Array(rows.length),1);
       g.setAttribute('treeId',ids);
+      if(dense){
+        g.setAttribute('stemScale',new T.InstancedBufferAttribute(Float32Array.from(rows,o=>o.stemScale!),1));
+        m.frustumCulled=false;
+      }
       if(!i)rows.forEach((o,k)=>{
-        obj.position.set(o.x,o.z,-o.y);obj.rotation.y=o.yaw;obj.scale.setScalar(o.scale);obj.updateMatrix();
+        obj.position.set(o.x,o.z,-o.y);obj.rotation.y=o.yaw;obj.scale.set(o.crownScale??o.scale,o.scale,o.crownScale??o.scale);obj.updateMatrix();
         m.setMatrixAt(k,obj.matrix);ids.setX(k,o.forestId!);
       });
       else {m.count=0;m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage)}
@@ -191,10 +211,12 @@ export function addHighlandsConifers(group:T.Group, obstacles:ObstacleInstance[]
         rows.forEach((o,i)=>{
           const p=camera.position;
           if((p.x-o.x)**2+(p.y-o.z)**2+(p.z+o.y)**2>=87**2)return;
-          sphere.center.set(o.x,o.z+4.3*o.scale,-o.y);sphere.radius=5.5*o.scale;
+          sphere.center.set(o.x,o.z+4.3*o.scale,-o.y);sphere.radius=5.5*o.scale+(dense?3.4*o.crownScale!:0);
           if(!frustum.intersectsSphere(sphere))return;
-          base.getMatrixAt(i,matrix);mesh.setMatrixAt(mesh.count,matrix);ids.setX(mesh.count++,o.forestId!);
+          base.getMatrixAt(i,matrix);mesh.setMatrixAt(mesh.count,matrix);if(dense)mesh.geometry.getAttribute('stemScale').setX(mesh.count,o.stemScale!);
+          ids.setX(mesh.count++,o.forestId!);
         });
+        if(dense)mesh.geometry.getAttribute('stemScale').needsUpdate=true;
         ids.needsUpdate=true;mesh.instanceMatrix.needsUpdate=true;
       }
     }

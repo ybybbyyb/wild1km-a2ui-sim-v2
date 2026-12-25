@@ -1,3 +1,4 @@
+import {densePreview} from '../../sim/herculesV5';
 import {LocalLayers} from './LocalLayers';
 import {HighlandsGoal} from './HighlandsGoal';
 import {driveLayer} from '../../sim/drive';
@@ -1051,8 +1052,9 @@ export const WildTerrainViewport = createComponentImplementation(
         gy: number,
         gz: number
       ) => {
-        if (refs.camera.fov !== 48) {
-          refs.camera.fov = 48;
+        const followFov=refs.activeTerrain.hercules?58:48;
+        if (refs.camera.fov !== followFov) {
+          refs.camera.fov = followFov;
           refs.camera.updateProjectionMatrix();
         }
         if(refs.activeTerrain.drive){
@@ -1066,7 +1068,7 @@ export const WildTerrainViewport = createComponentImplementation(
         }else if (refs.activeTerrain.hercules || forest) {
           const yaw = simRuntimeStore.engine?.getSnapshot().poseGt[3] ?? 0;
           refs.camera.position.set(gx - 2.85 * Math.cos(yaw) - .8*Math.sin(yaw), gz + 1.54, -gy + 2.85 * Math.sin(yaw) - .8*Math.cos(yaw));
-          refs.controls.target.set(gx + .75 * Math.cos(yaw), gz + .38, -gy - .75 * Math.sin(yaw));
+          refs.controls.target.set(gx + .75 * Math.cos(yaw), gz + (refs.activeTerrain.hercules?1.03:.38), -gy - .75 * Math.sin(yaw));
         }else if (refs.activeTerrain.isSmall3dgs) {
           refs.camera.position.set(gx - 3.2, gz + 2.4, -gy + 3.8);
           refs.controls.target.set(gx, gz + 0.28, -gy);
@@ -1370,8 +1372,8 @@ export const WildTerrainViewport = createComponentImplementation(
         if (mode === 'follow' && (forest||t.hercules) && (snap.status==='running'||snap.status==='arrived')) {
           const dx=Math.cos(gyaw),dy=Math.sin(gyaw);
           const offset=refs.camera.position.clone().sub(refs.controls.target);
-          const look=new THREE.Vector3(gx+.7*dx,gz+.38,-gy-.7*dy);
-          const aim=new THREE.Vector3(-3.55*dx-.8*dy,1.16,3.55*dy-.8*dx);
+          const look=new THREE.Vector3(gx+.7*dx,gz+(t.hercules?1.03:.38),-gy-.7*dy);
+          const aim=new THREE.Vector3(-3.55*dx-.8*dy,t.hercules?.51:1.16,3.55*dy-.8*dx);
           const rate=1-Math.exp(-Math.max(0,snap.simTimeSec-lastFollowSec)*5);
           lastFollowSec=snap.simTimeSec;
           refs.controls.target.copy(look);
@@ -1923,7 +1925,8 @@ export const WildTerrainViewport = createComponentImplementation(
         {sceneId === 'hercules_outdoor' && (
           <div className="drive-replay hercules-panel" role="region" aria-label="HERCULES 多模态实景图层控制">
             <div>
-              <strong>HERCULES · OUTDOOR</strong>
+              <strong>{densePreview?'HERCULES × Highlands V6':'HERCULES · V5'}</strong>
+              <a style={{color:'#91deff',marginLeft:8}} href={(()=>{const link=new URL(location.href);link.searchParams.set('scene','hercules_outdoor');link.searchParams.set('model',densePreview?'v5':'highlands');return link.href})()} title="重新加载本路线并切换外观">{densePreview?'查看原版':'预览 V6'}</a>
               <span>
                 {simRuntimeStore.terrain?.hercules?.meta.capture_source ?? 'hercules_outdoor'} · 只读流 (HW:{String(HERCULES_HARDWARE_OUTPUT_ENABLED)})
               </span>
@@ -1937,7 +1940,7 @@ export const WildTerrainViewport = createComponentImplementation(
                   setHerculesVisual(herculesVisualRef.current);
                 }}
               >
-                V5 网格树木与草地
+                {densePreview?'V6 针叶林与草地':'V5 网格树木与草地'}
               </button>
               <button
                 type="button"
@@ -1984,7 +1987,7 @@ export const WildTerrainViewport = createComponentImplementation(
               </small>
             )}
             <small>
-              V5 · 树木实例与弯曲草叶 · 源数据 ·{' '}
+              {densePreview?'166 棵图内树 · 64 棵外围树 · 模拟外观':'V5 · 树木实例与弯曲草叶'} · 源数据 ·{' '}
               {(simRuntimeStore.terrain?.hercules?.meta.gaussians_count ?? 0).toLocaleString()}{' '}
               {simRuntimeStore.terrain?.hercules?.gaussiansFormat === 'surfel_2d_aniso_v2'
                 ? '2D surfels'
