@@ -1,0 +1,113 @@
+{
+  "craneAdjustmentZ": {
+    "crane_axle1": 0.024,
+    "crane_axle2": 0.024,
+    "crane_axle3": 0.024,
+    "crane_axle4": 0.024,
+    "crane_boom1": 0.024,
+    "crane_boom2": 0.024,
+    "crane_boom3": 0.024,
+    "crane_cab": 0.024,
+    "crane_chassis": 0.024,
+    "crane_footLfront": 0.02535347623825073,
+    "crane_footLrear": 0.02127410454750061,
+    "crane_footRfront": 0.04214851541519165,
+    "crane_footRrear": 0.012793317270278931,
+    "crane_frontLeft": 0.024,
+    "crane_frontRight": 0.024,
+    "crane_mast": 0.024,
+    "crane_ropes": 0.024,
+    "crane_tip": 0.024,
+    "crane_upper": 0.024,
+    "trike_bed": 0,
+    "trike_fork": 0,
+    "trike_frame": 0,
+    "trike_frontWheel": 0,
+    "trike_rearLeft": 0,
+    "trike_rearRight": 0,
+    "trike_seat": 0
+  },
+  "oldNewGroundGap": {
+    "crane_axle1": [
+      0.016570299863815308,
+      0.04057029986381531
+    ],
+    "crane_axle2": [
+      0.04010924696922302,
+      0.06410924696922302
+    ],
+    "crane_axle3": [
+      0.0393843948841095,
+      0.06338439488410949
+    ],
+    "crane_axle4": [
+      0.07007580995559692,
+      0.09407580995559692
+    ],
+    "crane_cab": [
+      -0.01862967014312744,
+      0.005370329856872559
+    ],
+    "crane_chassis": [
+      0.23954442143440247,
+      0.2635444214344025
+    ],
+    "crane_footLfront": [
+      -0.024903476238250732,
+      0.000449999999999999
+    ],
+    "crane_footLrear": [
+      -0.02082410454750061,
+      0.000449999999999999
+    ],
+    "crane_footRfront": [
+      -0.04169851541519165,
+      0.000449999999999999
+    ],
+    "crane_footRrear": [
+      -0.01234331727027893,
+      0.00045000000000000075
+    ],
+    "crane_frontLeft": [
+      0.016768813133239746,
+      0.04076881313323975
+    ],
+    "crane_frontRight": [
+      0.027449339628219604,
+      0.051449339628219605
+    ],
+    "trike_fork": [
+      0.22707455605268478,
+      0.22707455605268478
+    ],
+    "trike_frame": [
+      0.17298896610736847,
+      0.17298896610736847
+    ]
+  },
+  "pivot": [
+    19.16,
+    7.73,
+    1.6
+  ],
+  "slewing": [
+    "crane_boom1",
+    "crane_boom2",
+    "crane_boom3",
+    "crane_mast",
+    "crane_ropes",
+    "crane_tip",
+    "crane_upper"
+  ],
+  "cycleSeconds": 12,
+  "excursion": 1.5,
+  "angleDeg": [
+    -8,
+    -1
+  ],
+  "wheelDirection": [
+    0.23299472855389905,
+    0.9724779979341923,
+    0.0
+  ]
+}

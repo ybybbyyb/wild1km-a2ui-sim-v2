@@ -1,0 +1,50 @@
+{
+  "all12.mp4": {
+    "bytes": 515993,
+    "sha256": "ef519adeb26ae0d560851c87451fa7f86b94d11e485752c594ccfc6c231da2a5",
+    "frames": 437,
+    "fps": 30.0,
+    "duration": 14.566666666666666,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "nearDuplicateFrames": 54
+  },
+  "Go2_HD10_02.mp4": {
+    "bytes": 48508879,
+    "sha256": "ce69403d95fe66d9d1cf24c0b831478c018a0c5716a0bfa4472db123e02659be",
+    "frames": 1551,
+    "fps": 30.0,
+    "duration": 51.7,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "nearDuplicateFrames": 0
+  },
+  "Go2_HD10_04.mp4": {
+    "bytes": 36461548,
+    "sha256": "7b5180cb7d805a12b1ed758c046fc6de3085829999592c7199699ed826a51392",
+    "frames": 1121,
+    "fps": 30.0,
+    "duration": 37.36666666666667,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "nearDuplicateFrames": 0
+  },
+  "Go2_HD10_08.mp4": {
+    "bytes": 39896479,
+    "sha256": "b45953eb8dc4409844f95469f02a8db3e17326e0ab32378c3a0184855e9d7973",
+    "frames": 1467,
+    "fps": 30.0,
+    "duration": 48.9,
+    "resolution": [
+      1920,
+      1080
+    ],
+    "nearDuplicateFrames": 0
+  }
+}

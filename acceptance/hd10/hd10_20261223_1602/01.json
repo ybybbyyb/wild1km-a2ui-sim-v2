@@ -1,0 +1,157 @@
+{
+  "name": "01",
+  "steps": 41136,
+  "seconds": 51.42,
+  "dist": 34.34951400756836,
+  "elapsed": 4.513190984725952,
+  "physx": "SAPIEN 3.0.2 CPU PhysX",
+  "status": "arrived",
+  "root": "free",
+  "dt": 0.00125,
+  "dof": 12,
+  "links": [
+    "base",
+    "FL_hip",
+    "FR_hip",
+    "RL_hip",
+    "RR_hip",
+    "FL_thigh",
+    "FR_thigh",
+    "RL_thigh",
+    "RR_thigh",
+    "FL_calf",
+    "FR_calf",
+    "RL_calf",
+    "RR_calf"
+  ],
+  "joints": [
+    "FR_hip",
+    "FR_thigh",
+    "FR_calf",
+    "FL_hip",
+    "FL_thigh",
+    "FL_calf",
+    "RR_hip",
+    "RR_thigh",
+    "RR_calf",
+    "RL_hip",
+    "RL_thigh",
+    "RL_calf"
+  ],
+  "vehicles": [
+    "crane",
+    "slew",
+    "trike",
+    "trike_frontWheel",
+    "trike_rearLeft",
+    "trike_rearRight"
+  ],
+  "touches": [
+    20267,
+    15497,
+    22252,
+    25025
+  ],
+  "route": "fce39b852ec140c29928c4b055219645ae08f166e5655d142582afb16fa3e430",
+  "policy": "9f14cb95e74ac9e5e30954da0fc0c33eaa41e337852ebed19fcee869279ade0b",
+  "robot": "50adb09a4365293e2acdaf2010ae35a82b0f09fea18ae51806fef91e310ed04a",
+  "source": "488bc70f5cfa92be123dbf2c20302a12a5c59ca28c78313092ef8186297578e1",
+  "grid": [
+    "df4c5aa0f369ef6600296aebf30e189cad15c84da790c2fa23b445ec251ef488",
+    "9df1645114ebb0bbd5be75c9411f49ef8362f70cb5678bdf48db24ac4f301465"
+  ],
+  "rig": "712d3610639c0766655284a39990c71a4004c8153c6a704b7a85049f1011dbfc",
+  "script": "1dc0cad1f9c041fdfe78a7ae92838dd8518474357d11f0c00b48d77087a26105",
+  "targetCount": 16,
+  "hit": [
+    [
+      1,
+      1536,
+      0.1323341075198673
+    ],
+    [
+      2,
+      4176,
+      0.1307143780701982
+    ],
+    [
+      3,
+      6400,
+      0.13444034142387296
+    ],
+    [
+      4,
+      8912,
+      0.13208625158188336
+    ],
+    [
+      5,
+      11568,
+      0.13460032989590737
+    ],
+    [
+      6,
+      14272,
+      0.13491878419318745
+    ],
+    [
+      7,
+      16928,
+      0.133637810387666
+    ],
+    [
+      8,
+      19616,
+      0.1308450955023385
+    ],
+    [
+      9,
+      22256,
+      0.1327984080803174
+    ],
+    [
+      10,
+      24912,
+      0.13251929595006678
+    ],
+    [
+      11,
+      27664,
+      0.12875835997655244
+    ],
+    [
+      12,
+      30368,
+      0.13363312322111442
+    ],
+    [
+      13,
+      33040,
+      0.13291536320079558
+    ],
+    [
+      14,
+      35664,
+      0.13089214196050475
+    ],
+    [
+      15,
+      38368,
+      0.13164821893291553
+    ],
+    [
+      16,
+      41136,
+      0.11323042013066237
+    ]
+  ],
+  "goalError": 0.11323042013066237,
+  "maxRollPitchDeg": 6.362329432084492,
+  "maxTrack": 0.0670788958944136,
+  "avgTrack": 0.017005842138881715,
+  "maxFootSolveDepthMM": 0.11225417256355286,
+  "badCount": 0,
+  "bad": [],
+  "trikeRangeY": 1.4587173461914062,
+  "craneRotationRangeDeg": 6.999997615814209
+}

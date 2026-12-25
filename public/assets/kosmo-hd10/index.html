@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Go2 巡检回放与动态验收</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1622;color:#ecf5ff;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}main{margin:auto;max-width:1280px;padding:32px 5vw 64px}small{font-weight:600;color:#72d8c5;letter-spacing:.16em}h1{font-size:clamp(22px,3vw,34px);margin:6px 0}p{color:#a8bfd2}header{display:flex;align-items:center;justify-content:space-between;gap:12px}a{color:#87d4ff;text-decoration:none}video{background:#040a12;width:100%;aspect-ratio:16/9;max-height:68vh;display:block}nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px}button{cursor:pointer;border:none;border-radius:5px;background:#213449;color:#cee0ef;font:inherit;padding:8px 16px}button[aria-pressed=true]{background:#71ddc6;color:#071823}table{font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse;white-space:nowrap}td,th{padding:9px 18px 9px 0;border-bottom:1px solid #253d51;text-align:right}th{color:#94b1ca}td:first-child,th:first-child{text-align:left}td:last-child{color:#73e5c8}section{overflow-x:auto}
+</style><main><header><small>KOSMO 1124　/　HD10　/　GO2</small><a href="/">返回仿真台</a></header>
+<h1>12 条原巡检路线全部到达</h1>
+<p>2026-12-23　HiPAN CPU PhysX　/　12 个驱动关节　/　206 个目标点　/　434,992 个物理步　/　意外接触 0 次</p>
+<div id="player" hidden><nav></nav><video controls preload="metadata" playsinline></video>
+<p id="caption"></p></div>
+<h2>逐路线验收</h2><section><table><thead><tr><th>路线</th><th>目标点</th><th>行程 m</th><th>仿真 s</th><th>最大横偏 mm</th><th>终点误差 mm</th><th>意外接触</th><th>外壳相交</th><th>结果</th></tr></thead><tbody><tr><td>01</td><td>16</td><td>34.35</td><td>51.42</td><td>67.08</td><td>113.23</td><td>0</td><td>0</td><td>到达</td></tr><tr><td>02</td><td>16</td><td>34.602</td><td>51.68</td><td>65.08</td><td>113.4</td><td>0</td><td>0</td><td>到达</td></tr><tr><td>03</td><td>20</td><td>26.861</td><td>45.68</td><td>66.49</td><td>113.18</td><td>0</td><td>0</td><td>到达</td></tr><tr><td>04</td><td>23</td><td>23.441</td><td>37.34</td><td>75.83</td><td>112.2</td><td>0</td><td>0</td><td>到达</td></tr><tr><td>05</td><td>16</td><td>26.61</td><td>40.24</td><td>70.54</td><td>112.02</td><td>0</td><td>0</td><td>到达</td></tr><tr><td>06</td><td>18</td><td>28.366</td><td>44.24</td><td>70.28</td><td>111.64</td><td>0</td><td>0</td><td>到达</td></tr><tr><td>07</td><td>18</td><td>24.907</td><td>41.64</td><td>64.87</td><td>114.21</td><td>0</td><td>0</td><td>到达</td></tr><tr><td>08</td><td>17</td><td>32.381</td><td>48.88</td><td>81.49</td><td>113.8</td><td>0</td><td>0</td><td>到达</td></tr><tr><td>09</td><td>17</td><td>30.255</td><td>46.32</td><td>80.2</td><td>111.45</td><td>0</td><td>0</td><td>到达</td></tr><tr><td>10</td><td>17</td><td>35.038</td><td>53.06</td><td>69.4</td><td>112.12</td><td>0</td><td>0</td><td>到达</td></tr><tr><td>11</td><td>16</td><td>34.755</td><td>51.7</td><td>72.36</td><td>113.09</td><td>0</td><td>0</td><td>到达</td></tr><tr><td>12</td><td>12</td><td>19.958</td><td>31.54</td><td>47.98</td><td>109.26</td><td>0</td><td>0</td><td>到达</td></tr></tbody></table></section><p>Go2 使用自由基座，物理求解 800 Hz，关节控制 50 Hz。三轮车往返行程 1.5 m，吊车上部回转范围为 −8° 至 −1°。每条路线均启用两车运动。</p>
+<p>外壳按 100 Hz 复核通道三角面及车辆拆件。两车对场景另按 800 Hz 核查 12 秒周期，共 9,601 个姿态。正常足底支撑单独计量，最大求解压入 0.140 mm。前端交互使用 TS 平面碰撞检测。</p>
+</main><script>
+const video=document.querySelector('video'),nav=document.querySelector('nav');
+const clips=[['02  吊车通道','Go2_HD10_02.mp4'],['04  设备间隙','Go2_HD10_04.mp4'],['08  巡检通道','Go2_HD10_08.mp4'],['12 条轨迹总览','all12.mp4']];
+async function init(){
+ if(location.protocol!=='file:'){
+ const res=await fetch(clips[0][1],{method:'HEAD'});if(!res.ok||!res.headers.get('content-type')?.startsWith('video/'))return;
+ }
+ document.querySelector('#player').hidden=false;
+ clips.forEach(([label,src],i)=>{
+ const btn=document.createElement('button');btn.innerText=label;nav.append(btn);
+ btn.onclick=()=>{video.src=src;for(const b of nav.children)b.setAttribute('aria-pressed',String(btn===b));document.querySelector('#caption').innerText=i===3?'4 倍速轨迹回放，灰线为原路线，绿色为实跑轨迹。':'机载、第三人称与北向全图同步显示。按本轮仿真状态离线渲染，1080p / 30 fps。'};
+ });nav.firstChild.click();
+}init();
+</script></html>
