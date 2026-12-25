@@ -1,8 +1,9 @@
-node_modules/
-dist/
+node_modules
+dist
 *.tsbuildinfo
 public/assets/*
 !public/assets/rsi-campaigns/
 !public/assets/isaac45/
 docs/**/*.mp4
 docs/**/frames/
+.DS_Store
