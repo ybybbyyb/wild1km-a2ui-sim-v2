@@ -17,7 +17,7 @@ MAIN="${A2UI_MAIN:-$CODEX_ROOT/A2UI_Gemini_Acceptance_20261217}"
 VAULT="${A2UI_VAULT:-$CODEX_ROOT/A2UI_Evidence_Vault}"
 WIN_RUNNER='E:\A2UI_Managed_Runner'
 WIN_PYTHON='E:\anaconda\python.exe'
-SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=6 -o ControlMaster=auto -o "ControlPath=/tmp/cm-%r@%h:%p" -o ControlPersist=30m)
+SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o ControlMaster=auto -o "ControlPath=/tmp/cm-%r@%h:%p" -o ControlPersist=30m)
 
 WIN_HOST="${A2UI_WIN_HOST:-}"
 if [ -z "$WIN_HOST" ]; then
@@ -64,7 +64,7 @@ branch = sys.argv[1]
 runner = r"E:\A2UI_Managed_Runner"
 out_json = os.path.join(runner, "outbox", branch.replace("/", "__") + ".json")
 rel_json = os.path.join(runner, "outbox", *branch.split("/")) + ".json"
-bundle_path = os.path.join(runner, ".dispatch", "result.bundle")
+patch_path = os.path.join(runner, ".dispatch", "result.patch")
 
 target_json = rel_json if os.path.exists(rel_json) else out_json
 if not os.path.exists(target_json):
@@ -72,10 +72,10 @@ if not os.path.exists(target_json):
     sys.exit(3)
 
 buf = io.BytesIO()
-with tarfile.open(fileobj=buf, mode="w:gz") as tf:
+with tarfile.open(fileobj=buf, mode="w:gz", compresslevel=9) as tf:
     tf.add(target_json, arcname="summary.json")
-    if os.path.exists(bundle_path):
-        tf.add(bundle_path, arcname="result.bundle")
+    if os.path.exists(patch_path) and os.path.getsize(patch_path) > 0:
+        tf.add(patch_path, arcname="result.patch")
 sys.stdout.buffer.write(buf.getvalue())
 '''
 print(base64.b64encode(code.encode("utf-8")).decode("ascii"))
@@ -97,18 +97,24 @@ PY
     exit 1
   fi
 
-  if [ -f "$tmp_pull/result.bundle" ]; then
-    git -C "$MAIN" fetch "$tmp_pull/result.bundle" "$BRANCH:refs/remotes/win/$BRANCH"
+  if [ -s "$tmp_pull/result.patch" ]; then
     local slot
     slot="$(choose_slot)"
     if [ -n "$slot" ]; then
-      git -C "$slot" checkout -B "$BRANCH" "refs/remotes/win/$BRANCH"
-      echo "[dispatch_win] Checked out verified branch '$BRANCH' in $slot"
+      git -C "$slot" checkout -B "$BRANCH" main
+      git -C "$slot" am --3way "$tmp_pull/result.patch"
+      echo "[dispatch_win] Applied verified Windows commit(s) onto '$BRANCH' in $slot"
     else
-      git -C "$MAIN" branch -f "$BRANCH" "refs/remotes/win/$BRANCH"
-      echo "[dispatch_win] Updated verified branch '$BRANCH' in $MAIN (both slots currently hold unmerged branches)"
+      local tmp_wt
+      tmp_wt="$(mktemp -d /tmp/a2ui_win_am.XXXXXX)"
+      git -C "$MAIN" worktree add -B "$BRANCH" "$tmp_wt" main
+      git -C "$tmp_wt" am --3way "$tmp_pull/result.patch"
+      git -C "$MAIN" worktree remove --force "$tmp_wt"
+      echo "[dispatch_win] Applied verified Windows commit(s) onto branch '$BRANCH' in $MAIN"
     fi
     git -C "$MAIN" diff --stat "main...$BRANCH"
+  else
+    echo "[dispatch_win] Task passed gatekeeper with no file diff."
   fi
   python3 -c 'import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)' "$tmp_pull"
 }
@@ -118,17 +124,68 @@ if [ "${DISPATCH_COLLECT_ONLY:-0}" = "1" ]; then
   exit 0
 fi
 
-# 1. Cut branch from Mac main & package git bundle
+# 1. Cut branch from Mac main & compute lightweight delta vs Windows E:\A2UI_Managed_Runner
+MAC_MAIN_SHA="$(git -C "$MAIN" rev-parse main)"
 git -C "$MAIN" branch -f "$BRANCH" main
 TMP_DIR="$(mktemp -d /tmp/a2ui_dispatch.XXXXXX)"
-git -C "$MAIN" bundle create "$TMP_DIR/incoming.bundle" main "$BRANCH"
+
+WIN_MANIFEST_B64="$(python3 - <<'PY'
+import base64
+code = r'''
+import os, sys, json, hashlib, subprocess
+
+runner = r"E:\A2UI_Managed_Runner"
+out = {}
+if os.path.exists(os.path.join(runner, ".git")):
+    r = subprocess.run(["git", "ls-files"], cwd=runner, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    for rel in r.stdout.splitlines():
+        fp = os.path.join(runner, rel.replace("/", "\\"))
+        if os.path.isfile(fp):
+            out[rel] = hashlib.sha256(open(fp, "rb").read()).hexdigest()
+sys.stdout.write(json.dumps(out))
+'''
+print(base64.b64encode(code.encode("utf-8")).decode("ascii"))
+PY
+)"
+ssh "${SSH_OPTS[@]}" "$WIN_HOST" "$WIN_PYTHON -X utf8 -c \"import base64; exec(base64.b64decode('$WIN_MANIFEST_B64').decode())\"" > "$TMP_DIR/win_manifest.json"
 
 TESTS_JSON="$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1:]))' "${TEST_SCRIPTS[@]+"${TEST_SCRIPTS[@]}"}")"
-JOB_JSON="$(python3 -c 'import json,sys,time; print(json.dumps({"branch":sys.argv[1],"allow_regex":sys.argv[2],"prompt":sys.argv[3],"tests":json.loads(sys.argv[4]),"dispatched_at":time.strftime("%Y-%m-%dT%H:%M:%S%z")}))' "$BRANCH" "$ALLOW_REGEX" "$TASK_PROMPT" "$TESTS_JSON")"
-printf '%s\n' "$JOB_JSON" > "$TMP_DIR/job.json"
-tar -czf "$TMP_DIR/payload.tar.gz" -C "$TMP_DIR" incoming.bundle job.json
+python3 - "$MAIN" "$TMP_DIR" "$BRANCH" "$ALLOW_REGEX" "$TASK_PROMPT" "$TESTS_JSON" "$MAC_MAIN_SHA" <<'PY'
+import os, sys, json, time, hashlib, tarfile, subprocess
 
-# 2. Push snapshot to Windows E:\A2UI_Managed_Runner & launch detached Codex + gatekeeper worker
+main_dir, tmp_dir, branch, allow_regex, prompt, tests_json, mac_sha = sys.argv[1:8]
+win_map = json.load(open(os.path.join(tmp_dir, "win_manifest.json"), "r", encoding="utf-8"))
+mac_files = subprocess.check_output(["git", "-C", main_dir, "ls-files"], text=True).splitlines()
+mac_set = set(mac_files)
+
+deleted = sorted(set(win_map.keys()) - mac_set)
+changed = []
+for rel in mac_files:
+    fp = os.path.join(main_dir, rel)
+    if os.path.isfile(fp):
+        h = hashlib.sha256(open(fp, "rb").read()).hexdigest()
+        if win_map.get(rel) != h:
+            changed.append(rel)
+
+job = {
+    "branch": branch,
+    "allow_regex": allow_regex,
+    "prompt": prompt,
+    "tests": json.loads(tests_json),
+    "mac_main_sha": mac_sha,
+    "deleted": deleted,
+    "dispatched_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+}
+open(os.path.join(tmp_dir, "job.json"), "w", encoding="utf-8").write(json.dumps(job, ensure_ascii=False, indent=2))
+
+with tarfile.open(os.path.join(tmp_dir, "payload.tar.gz"), "w:gz", compresslevel=9) as tf:
+    tf.add(os.path.join(tmp_dir, "job.json"), arcname=".dispatch/job.json")
+    for rel in changed:
+        tf.add(os.path.join(main_dir, rel), arcname=f"files/{rel}")
+print(f"[dispatch_win] Delta payload: {len(changed)} updated, {len(deleted)} deleted ({os.path.getsize(os.path.join(tmp_dir, 'payload.tar.gz'))} bytes)")
+PY
+
+# 2. Push delta snapshot to Windows E:\A2UI_Managed_Runner & launch detached Codex + gatekeeper worker
 LAUNCH_B64="$(python3 - <<'PY'
 import base64
 code = r'''
@@ -152,22 +209,40 @@ if os.path.exists(lock_file):
         pass
 
 raw = sys.stdin.buffer.read()
+subprocess.run(["git", "checkout", "-B", "main"], cwd=runner, check=True)
+subprocess.run(["git", "reset", "--hard", "main"], cwd=runner, check=True)
+
 with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
-    tf.extractall(disp)
+    for m in tf.getmembers():
+        if not m.isfile():
+            continue
+        if m.name == ".dispatch/job.json":
+            open(os.path.join(disp, "job.json"), "wb").write(tf.extractfile(m).read())
+        elif m.name.startswith("files/"):
+            rel = m.name[len("files/"):]
+            dst = os.path.join(runner, rel.replace("/", "\\"))
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            open(dst, "wb").write(tf.extractfile(m).read())
 
 job = json.load(open(os.path.join(disp, "job.json"), "r", encoding="utf-8"))
-branch = job["branch"]
-bundle = os.path.join(disp, "incoming.bundle")
+for rel in job.get("deleted", []):
+    p = os.path.join(runner, rel.replace("/", "\\"))
+    if os.path.isfile(p):
+        os.unlink(p)
 
-subprocess.run(["git", "fetch", bundle, "main:refs/remotes/mac/main"], cwd=runner, check=True)
-subprocess.run(["git", "update-ref", "refs/heads/main", "refs/remotes/mac/main"], cwd=runner, check=True)
-subprocess.run(["git", "checkout", "-B", branch, "refs/heads/main"], cwd=runner, check=True)
+subprocess.run(["git", "add", "-A"], cwd=runner, check=True)
+if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=runner).returncode != 0:
+    subprocess.run(["git", "commit", "-m", f"chore(sync): fast-forward runner main to Mac {job['mac_main_sha'][:10]}"], cwd=runner, check=True)
+open(os.path.join(disp, "mac_main_rev"), "w", encoding="utf-8").write(job["mac_main_sha"] + "\n")
+
+branch = job["branch"]
+subprocess.run(["git", "checkout", "-B", branch, "main"], cwd=runner, check=True)
 subprocess.run(["git", "clean", "-fd", "-e", "node_modules", "-e", "public/assets", "-e", "outbox", "-e", ".dispatch"], cwd=runner, check=True)
 
 for p in [
     os.path.join(outbox, branch.replace("/", "__") + ".json"),
     os.path.join(outbox, *branch.split("/")) + ".json",
-    os.path.join(disp, "result.bundle"),
+    os.path.join(disp, "result.patch"),
 ]:
     if os.path.exists(p):
         os.unlink(p)
@@ -204,8 +279,7 @@ try:
     )
 
     subprocess.run(["git", "add", "-A"], cwd=runner, check=False)
-    st = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=runner)
-    if st.returncode != 0:
+    if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=runner).returncode != 0:
         subprocess.run(["git", "commit", "-m", f"feat({branch}): managed win codex task"], cwd=runner, check=False)
 
     bash_exe = r"C:\\Program Files\\Git\\bin\\bash.exe"
@@ -218,8 +292,9 @@ try:
     diff_stat = subprocess.check_output(["git", "diff", "--stat", "main...HEAD"], cwd=runner, text=True, encoding="utf-8", errors="replace").strip()
     passed = (c_res.returncode == 0 and g_res.returncode == 0)
 
-    if passed:
-        subprocess.run(["git", "bundle", "create", os.path.join(disp, "result.bundle"), "main", branch], cwd=runner, check=False)
+    if passed and head_commit != base_commit:
+        patch_bytes = subprocess.check_output(["git", "format-patch", "--stdout", "--binary", f"{base_commit}..{head_commit}"], cwd=runner)
+        open(os.path.join(disp, "result.patch"), "wb").write(patch_bytes)
 
     last_msg = open(last_msg_file, "r", encoding="utf-8", errors="replace").read() if os.path.exists(last_msg_file) else ""
     summary = {
@@ -273,7 +348,7 @@ if [ "${DISPATCH_ASYNC:-0}" = "1" ]; then
   exit 0
 fi
 
-# 3. Poll until outbox/<branch>.json appears, then pull verified commit back to Mac slot
+# 3. Poll until outbox/<branch>.json appears, then pull verified patch & summary back to Mac slot
 POLL_B64="$(python3 - <<'PY'
 import base64
 code = r'''
