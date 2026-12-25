@@ -1,0 +1,30 @@
+{
+  "name": "wild1km-a2ui-sim",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "rsi:campaign": "node scripts/runRsiCampaign.mjs",
+    "rsi:ablation16": "node scripts/runLockedRsiAblation16Seeds.mjs"
+  },
+  "dependencies": {
+    "@a2ui/react": "^0.17.1",
+    "@a2ui/web_core": "^0.18.0",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.170.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.170.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3"
+  }
+}

@@ -1,0 +1,4 @@
+A 99 colliders, 8 GLB probes, 32 forced stops, 5 blocked goals, 4 detours/aisles, retry, corner, long route & LiDAR OK
+B 124 colliders, 9 GLB probes, 36 forced stops, 5 blocked goals, 4 detours/aisles, retry, corner, long route & LiDAR OK
+C 75 colliders, 9 GLB probes, 36 forced stops, 5 blocked goals, 4 detours/aisles, retry, corner, long route & LiDAR OK
+Original terrain has no station collisions. PASS

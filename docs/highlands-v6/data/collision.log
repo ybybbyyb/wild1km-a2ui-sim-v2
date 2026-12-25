@@ -1,0 +1,10 @@
+1. Rock counterexample strict-stop PASSED: step=1, minCenterDist=1.5039m, events=1, outcome=stopped_blocked
+1b. Rock bypass clean navigation PASSED
+2. Rotated OBB log + thin wall swept collision PASSED
+3. High-speed cross-frame thin-wall check PASSED: stopped at x=-0.529
+4. Vertical zRange clearance & slope elevation PASSED
+5. Corner sweep, initial overlap escape & goal-in-wall PASSED
+6. Dynamic obstacle relative sweep PASSED: minGap=0.1316m
+7. Soft vegetation pass-through PASSED (no air wall)
+8. Ordinary obstacle stopped_blocked & A2UI defense-in-depth post-contact status text PASSED
+ALL COLLISION REGRESSION TESTS PASSED.

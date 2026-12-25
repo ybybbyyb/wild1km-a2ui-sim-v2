@@ -1,0 +1,39 @@
+slider <input type="range" class="a2ui-slider" id="a2ui-n145-input" min="0.5" max="4" step="0.5">
+cfg highlands_1km glam_submap_1km [ -250, -31 ] 4
+398 0 running 6.9 314.30 0
+567 7 running 35.1 278.31 0
+736 14 running 63.3 238.09 0
+904 21 running 91.6 197.27 0
+1066 28 running 120.3 155.56 0
+1235 35 running 148.8 114.42 0
+1407 42 running 177.3 71.50 0
+1580 49 running 205.9 28.47 0
+1709 54 arrived 224.2 2.42 0
+1791 {
+  at: 1798017084181,
+  i: 3360,
+  t: 224.19120000000308,
+  gt: [
+    -250.11525985906752,
+    -33.4177886364665,
+    0.8789270113177596,
+    1.1675902975534955
+  ],
+  slam: [
+    -250.4334192955333,
+    -33.4960048127645,
+    0.8789270113177596,
+    1.166396572856677
+  ],
+  v: 0,
+  status: 'arrived',
+  goal: [ -250, -31 ],
+  outcome: 'arrived_clean',
+  contacts: 0,
+  pen: 0,
+  walk: 340.04928199680893,
+  left: 2.4205343884644126,
+  ate: 0.327632716997098,
+  gnss: 0,
+  backend: 'guarded_pursuit'
+}

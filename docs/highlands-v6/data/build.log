@@ -1,0 +1,18 @@
+vite v6.4.6 building for production...
+
+(!) outDir /Users/macbook/Documents/Codex/2026-12-23/hercules-v3-tree-review/work/highlands6/release is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+transforming...
+✓ 1853 modules transformed.
+rendering chunks...
+computing gzip size...
+../2026-12-23/hercules-v3-tree-review/work/highlands6/release/index.html                     0.47 kB │ gzip:   0.35 kB
+../2026-12-23/hercules-v3-tree-review/work/highlands6/release/assets/index-C62oOWD8.css     21.16 kB │ gzip:   4.98 kB
+../2026-12-23/hercules-v3-tree-review/work/highlands6/release/assets/index-Dw5eAKdc.js   2,082.63 kB │ gzip: 644.86 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.29s

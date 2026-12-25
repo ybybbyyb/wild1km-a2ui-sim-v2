@@ -1,0 +1,64 @@
+highlands_1km 4907 [ -210, -352.5, 0.6232 ] 2449 20.6734619140625
+0 336.81 guarded_pursuit 1.52 1.80 3.3 3.2 0 83 1
+100 322.30 guarded_pursuit 1.49 0.49 4.4 5.2 0 83 2
+200 312.38 guarded_pursuit 1.51 0.01 3.3 4.0 0 83 1
+300 299.83 guarded_pursuit 1.51 0.01 4.0 3.1 0 83 1
+400 287.65 guarded_pursuit 1.55 0.00 1.3 0.8 0 83 1
+500 273.91 guarded_pursuit 1.52 0.00 2.5 3.0 0 81 1
+600 259.17 guarded_pursuit 1.51 -0.00 3.1 2.5 0 81 1
+700 244.27 guarded_pursuit 1.50 -0.00 4.1 4.7 0 81 1
+800 230.18 guarded_pursuit 1.53 0.01 2.2 2.0 0 81 1
+900 215.55 guarded_pursuit 1.52 -0.45 2.2 2.4 0 81 2
+1000 200.54 guarded_pursuit 1.53 0.09 2.5 2.3 0 81 2
+1100 188.13 guarded_pursuit 1.49 0.00 4.3 4.4 0 82 2
+1200 175.20 guarded_pursuit 1.53 0.02 2.4 1.8 0 81 2
+1300 160.98 guarded_pursuit 1.54 -0.02 1.4 1.7 0 81 2
+1400 147.40 guarded_pursuit 1.49 -0.42 4.5 4.7 0 79 2
+1500 132.99 guarded_pursuit 1.50 -0.03 4.1 3.7 0 79 2
+1600 118.20 guarded_pursuit 1.50 -0.12 4.2 4.7 0 79 3
+1700 104.10 guarded_pursuit 1.44 0.01 7.6 7.7 0 77 2
+1800 89.17 guarded_pursuit 1.50 -0.02 4.1 3.7 0 77 3
+1900 74.13 guarded_pursuit 1.55 -0.01 1.3 1.6 0 75 3
+2000 60.12 guarded_pursuit 1.32 -0.03 14.8 12.6 0 73 3
+2100 47.04 guarded_pursuit 1.30 -0.13 16.0 15.4 0 71 5
+2200 33.75 guarded_pursuit 1.30 0.08 15.9 15.1 0 67 6
+2300 20.35 guarded_pursuit 1.30 -0.00 16.1 15.3 0 45 6
+2400 13.89 guarded_arc 1.15 -0.01 13.9 14.2 0 27 4
+2500 5.85 guarded_arc 0.00 1.20 22.6 21.2 26 2 1
+2505 5.85 guarded_arc 0.00 -1.20 22.6 21.2 31 2 1
+{"nav":{"chosenV":0,"chosenW":-1.2,"evidence":{"epistemicUncertainty":0.0343,"expectedTraversableProb":0.9383,"aleatoricRisk":0.175,"continuousRiskCost":0.3311,"travSigmaBoost":0,"effectiveValid":true,"isFalseObstacle":false,"guardSignal":{"markLocalUnknown":false,"travSigmaBoost":0,"suggestedAction":"none"}},"enabled":true,"moduleId":"regime_cegis_54d","activeBackend":"guarded_arc","regime":"regime:detour","grantVersion":2506,"freeRadiusM":0,"travLowerBound":0.89,"travThreshold":0.4,"statTravEnabled":false,"effectiveSpeedCapMps":1.19,"effectiveArcMarginM":0.4,"activePredicates":["tight_clearance","recent_blocks","recovery_mode"],"firedRules":[],"activeGuardRules":[],"cegisCounterexampleCount":0,"cegisRepairCount":0,"lineageRollbackCount":0,"controllerId":"auto","activeMechanisms":{"regimeRouter":true,"cegisRepair":true,"statTravGate":false,"symbolicRules":false,"extendedSurvey":false,"bypassReplan":false},"extendedSurveyEnabled":false,"bypassReplanEnabled":false,"policySource":"ts_demo_template","policyHash":"fnv1a_3a72f60f","ruleFireCounts":{}},"path":[[-317.4849668623281,-39.12835354310893,9.788296671972768],[-320,-34,11.207738161087036]],"gt":[-316.7710651125006,-38.88211241723866,9.893835260782758,2.009589089195874],"slam":[-317.4849668623281,-39.12835354310893,9.893835260782758,2.011317414717781],"near":[{"kind":"rigid_entity","x":-319.5302814673532,"y":-35.39459710448608,"z":8.510408401489258,"radius":7.280363069995998,"scale":1,"yaw":0.44729060993018327,"collidable":true,"sizeXY":[11.480868989308828,8.955690535864507],"zRange":[8.510408401489258,12.932217597961426]}]}
+27 26 26 25 24 25 27 26 26 26 25 25 25 24 24 24 24
+27 25 25 25 25 25 26 26 26 25 25 24 24 23 23 24 22
+25 26 25 24 25 26 26 26 25 25 24 24 23 23 22 22 22
+27 26 25 24 24 24 25 25 25 25 24 23 22 22 22 22 21
+27 25 24 24 23 23 24 25 25 25 24 22 21 21 21 21 21
+26 25 23 23 23 22 23 24 24 24 23 22 20 20 20 20 21
+24 23 22 22 22 22 23 23 24 24 23 22 20 19 20 20 20
+24 23 22 21 21 21 22 23 23 23 23 21 20 20 19 20 20
+23 23 21 21 21 21 21 22 23 22 22 21 20 19 19 19 20
+22 21 21 20 20 20 21 22 22 22 22 21 19 19 19 19 19
+22 21 20 20 19 19 20 21 21 22 21 20 19 18 18 19 19
+21 21 20 19 19 19 19 20 21 21 20 19 18 18 18 18 19
+20 19 19 18 18 18 19 19 20 20 20 19 18 18 17 17 18
+19 19 19 18 18 18 18 19 19 19 19 18 17 17 17 17 18
+18 19 18 17 17 17 18 18 18 19 18 18 17 17 17 17 17
+19 18 18 17 17 18 18 18 18 18 17 17 16 16 16 17 17
+19 19 18 17 18 18 18 18 18 17 17 17 16 16 16 16 17
+2600 5.85 guarded_arc 0.00 1.20 22.6 21.2 126 2 1
+2700 5.85 guarded_arc 0.00 1.20 22.6 21.2 226 2 1
+2800 5.85 guarded_arc 0.00 1.20 22.6 21.2 326 2 1
+2900 5.85 guarded_arc 0.00 1.20 22.6 21.2 426 2 1
+3000 5.85 guarded_arc 0.00 1.20 22.6 21.2 526 2 1
+3100 5.85 guarded_arc 0.00 1.20 22.6 21.2 626 2 1
+3200 5.85 guarded_arc 0.00 1.20 22.6 21.2 726 2 1
+3300 5.85 guarded_arc 0.00 1.20 22.6 21.2 826 2 1
+3400 5.85 guarded_arc 0.00 1.20 22.6 21.2 926 2 1
+3500 5.85 guarded_arc 0.00 1.20 22.6 21.2 1026 2 1
+3600 5.85 guarded_arc 0.00 1.20 22.6 21.2 1126 2 1
+3700 5.85 guarded_arc 0.00 1.20 22.6 21.2 1226 2 1
+[ -320, -34 ] running 360.37069096549794 5.853293274923674 0 380.0000000000179 [
+  -316.7710651125006,
+  -38.88211241723866,
+  9.893835260782758,
+  2.009589089195874
+] 2

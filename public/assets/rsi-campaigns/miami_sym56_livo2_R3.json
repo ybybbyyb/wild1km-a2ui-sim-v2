@@ -1,0 +1,299 @@
+{
+  "schema": "a2ui_rsi_campaign_v1",
+  "campaignId": "miami_sym56_livo2_R3",
+  "timestamp": "2026-12-17T14:45:03.429Z",
+  "elapsedSec": 5.58,
+  "totalRolloutSteps": 48091,
+  "config": {
+    "sceneId": "ashara_miami",
+    "sceneName": "Ashara · 迈阿密 3-Way",
+    "robotId": "go2",
+    "slamId": "fast_livo2",
+    "mappingId": "coremem_dual",
+    "rsiNavModuleId": "symbolic_guard_56",
+    "moduleName": "Symbolic Guard 56",
+    "asyncLatencyNoise": false,
+    "dynamicObstacles": true,
+    "generationsRequested": 4
+  },
+  "reproduceCmd": "npm run rsi:campaign -- --scene ashara_miami --module symbolic_guard_56 --robot go2 --slam fast_livo2 --mapping coremem_dual --generations 4 --dynamic",
+  "baseline": {
+    "policyHash": "09d861fcacd535917e31c0615370d6952228f37d2654c09be9538da52531c3c7",
+    "dev": {
+      "routes": 6,
+      "steps": 876,
+      "successRate": 0.6667,
+      "meanSpl": 0.6667,
+      "collisions": 2,
+      "contactEvents": 2,
+      "meanSimTimeSec": 14.6
+    },
+    "protection": {
+      "routes": 3,
+      "steps": 432,
+      "successRate": 0.6667,
+      "meanSpl": 0.6667,
+      "collisions": 1,
+      "contactEvents": 1,
+      "meanSimTimeSec": 14.4
+    },
+    "confirm": {
+      "routes": 3,
+      "steps": 326,
+      "successRate": 0.3333,
+      "meanSpl": 0.3333,
+      "collisions": 2,
+      "contactEvents": 2,
+      "meanSimTimeSec": 10.867
+    }
+  },
+  "final": {
+    "versionLabel": "v0 (miami_sym56_livo2_)",
+    "policyHash": "09d861fcacd535917e31c0615370d6952228f37d2654c09be9538da52531c3c7",
+    "params": {
+      "marginBonusM": 0,
+      "reviewCadence": 1,
+      "speedBonusMps": 0
+    },
+    "guardRules": [
+      {
+        "predicate": "tight_clearance",
+        "action": "route:guarded_arc"
+      },
+      {
+        "predicate": "noisy_scan",
+        "action": "stat_trav:0.40"
+      },
+      {
+        "predicate": "recovery_mode",
+        "action": "arc_margin:0.38"
+      },
+      {
+        "predicate": "open_corridor",
+        "action": "cruise_speed:1.40"
+      }
+    ],
+    "dev": {
+      "routes": 6,
+      "steps": 876,
+      "successRate": 0.6667,
+      "meanSpl": 0.6667,
+      "collisions": 2,
+      "contactEvents": 2,
+      "meanSimTimeSec": 14.6
+    },
+    "protection": {
+      "routes": 3,
+      "steps": 432,
+      "successRate": 0.6667,
+      "meanSpl": 0.6667,
+      "collisions": 1,
+      "contactEvents": 1,
+      "meanSimTimeSec": 14.4
+    },
+    "confirm": {
+      "routes": 3,
+      "steps": 326,
+      "successRate": 0.3333,
+      "meanSpl": 0.3333,
+      "collisions": 2,
+      "contactEvents": 2,
+      "meanSimTimeSec": 10.867
+    }
+  },
+  "deltas": {
+    "devDeltaSr": 0,
+    "devDeltaSpl": 0,
+    "devDeltaTimeSec": 0,
+    "protDeltaSr": 0,
+    "protDeltaSpl": 0,
+    "protDeltaTimeSec": 0,
+    "confirmDeltaSr": 0,
+    "confirmDeltaSpl": 0,
+    "confirmDeltaTimeSec": 0,
+    "confirmDeltaCollisions": 0,
+    "confirmDeltaContacts": 0
+  },
+  "stats": {
+    "promotedCount": 0,
+    "rejectedCount": 4,
+    "cegisRepairs": 0
+  },
+  "generations": [
+    {
+      "generation": 1,
+      "proposalType": "symbolic_rule",
+      "candidateLabel": "Rule: tight_clearance → extended_survey:on",
+      "policyHash": "1fa7ec4f9156a2afd52d85494e336fe2288d25012f12c964aba3ad64499ac67a",
+      "parentHash": "09d861fcacd535917e31c0615370d6952228f37d2654c09be9538da52531c3c7",
+      "actionDiffCount": 719,
+      "firstActionDiff": {
+        "routeId": "MIA-00s",
+        "step": 57,
+        "activePredicates": [
+          "tight_clearance",
+          "recovery_mode"
+        ],
+        "baselineAction": "guarded_arc|v=1.188|w=-0.112|replan=0|blk=0",
+        "candidateAction": "guarded_arc|v=1.188|w=0.400|replan=0|blk=0"
+      },
+      "ruleFireCounts": {
+        "open_corridor → cruise_speed:1.40": 817,
+        "recovery_mode → arc_margin:0.38": 1323,
+        "tight_clearance → route:guarded_arc": 615,
+        "tight_clearance → extended_survey:on": 615,
+        "noisy_scan → stat_trav:0.40": 203
+      },
+      "dev": {
+        "routes": 6,
+        "steps": 876,
+        "successRate": 0.6667,
+        "meanSpl": 0.6667,
+        "collisions": 2,
+        "contactEvents": 2,
+        "meanSimTimeSec": 14.6
+      },
+      "protection": {
+        "routes": 3,
+        "steps": 556,
+        "successRate": 1,
+        "meanSpl": 1,
+        "collisions": 0,
+        "contactEvents": 0,
+        "meanSimTimeSec": 18.533
+      },
+      "devDeltaSr": 0,
+      "protDeltaSr": 0.3333,
+      "devDeltaSpl": 0,
+      "protDeltaSpl": 0.3333,
+      "devDeltaTimeSec": 0,
+      "protDeltaTimeSec": 4.133,
+      "status": "REJECTED",
+      "reason": "Dev 集无净收益 (ΔSPL=0.0000, Δt=0.00s)"
+    },
+    {
+      "generation": 2,
+      "proposalType": "symbolic_rule",
+      "candidateLabel": "Rule: occluded_cue → route:guarded_arc",
+      "policyHash": "d53ff595ed6c5e76094bccdac6cdb67d5f2efa8a831dfb392dd69953ea12d0c9",
+      "parentHash": "09d861fcacd535917e31c0615370d6952228f37d2654c09be9538da52531c3c7",
+      "actionDiffCount": 0,
+      "firstActionDiff": null,
+      "ruleFireCounts": {
+        "open_corridor → cruise_speed:1.40": 751,
+        "recovery_mode → arc_margin:0.38": 1198,
+        "tight_clearance → route:guarded_arc": 557,
+        "noisy_scan → stat_trav:0.40": 191
+      },
+      "dev": {
+        "routes": 6,
+        "steps": 876,
+        "successRate": 0.6667,
+        "meanSpl": 0.6667,
+        "collisions": 2,
+        "contactEvents": 2,
+        "meanSimTimeSec": 14.6
+      },
+      "protection": {
+        "routes": 3,
+        "steps": 432,
+        "successRate": 0.6667,
+        "meanSpl": 0.6667,
+        "collisions": 1,
+        "contactEvents": 1,
+        "meanSimTimeSec": 14.4
+      },
+      "devDeltaSr": 0,
+      "protDeltaSr": 0,
+      "devDeltaSpl": 0,
+      "protDeltaSpl": 0,
+      "devDeltaTimeSec": 0,
+      "protDeltaTimeSec": 0,
+      "status": "REJECTED",
+      "reason": "候选策略未触发任何动作差异 (actionDiff=0)，拒绝无效应晋升"
+    },
+    {
+      "generation": 3,
+      "proposalType": "symbolic_rule",
+      "candidateLabel": "Rule: contact_loss_seen → stat_trav:0.55",
+      "policyHash": "da49b0039395abe8b013b140cd6139aeb61f84927f4462af404df50696bd3179",
+      "parentHash": "09d861fcacd535917e31c0615370d6952228f37d2654c09be9538da52531c3c7",
+      "actionDiffCount": 0,
+      "firstActionDiff": null,
+      "ruleFireCounts": {
+        "open_corridor → cruise_speed:1.40": 751,
+        "recovery_mode → arc_margin:0.38": 1198,
+        "tight_clearance → route:guarded_arc": 557,
+        "noisy_scan → stat_trav:0.40": 191
+      },
+      "dev": {
+        "routes": 6,
+        "steps": 876,
+        "successRate": 0.6667,
+        "meanSpl": 0.6667,
+        "collisions": 2,
+        "contactEvents": 2,
+        "meanSimTimeSec": 14.6
+      },
+      "protection": {
+        "routes": 3,
+        "steps": 432,
+        "successRate": 0.6667,
+        "meanSpl": 0.6667,
+        "collisions": 1,
+        "contactEvents": 1,
+        "meanSimTimeSec": 14.4
+      },
+      "devDeltaSr": 0,
+      "protDeltaSr": 0,
+      "devDeltaSpl": 0,
+      "protDeltaSpl": 0,
+      "devDeltaTimeSec": 0,
+      "protDeltaTimeSec": 0,
+      "status": "REJECTED",
+      "reason": "候选策略未触发任何动作差异 (actionDiff=0)，拒绝无效应晋升"
+    },
+    {
+      "generation": 4,
+      "proposalType": "symbolic_rule",
+      "candidateLabel": "Rule: recent_blocks → arc_margin:0.38",
+      "policyHash": "0f2df1e13564c88d86cfbf6d25f87e7ccc2cb4857745c89664989099ae67812c",
+      "parentHash": "09d861fcacd535917e31c0615370d6952228f37d2654c09be9538da52531c3c7",
+      "actionDiffCount": 0,
+      "firstActionDiff": null,
+      "ruleFireCounts": {
+        "open_corridor → cruise_speed:1.40": 751,
+        "recovery_mode → arc_margin:0.38": 1198,
+        "tight_clearance → route:guarded_arc": 557,
+        "noisy_scan → stat_trav:0.40": 191,
+        "recent_blocks → arc_margin:0.38": 39
+      },
+      "dev": {
+        "routes": 6,
+        "steps": 876,
+        "successRate": 0.6667,
+        "meanSpl": 0.6667,
+        "collisions": 2,
+        "contactEvents": 2,
+        "meanSimTimeSec": 14.6
+      },
+      "protection": {
+        "routes": 3,
+        "steps": 432,
+        "successRate": 0.6667,
+        "meanSpl": 0.6667,
+        "collisions": 1,
+        "contactEvents": 1,
+        "meanSimTimeSec": 14.4
+      },
+      "devDeltaSr": 0,
+      "protDeltaSr": 0,
+      "devDeltaSpl": 0,
+      "protDeltaSpl": 0,
+      "devDeltaTimeSec": 0,
+      "protDeltaTimeSec": 0,
+      "status": "REJECTED",
+      "reason": "候选策略未触发任何动作差异 (actionDiff=0)，拒绝无效应晋升"
+    }
+  ]
+}

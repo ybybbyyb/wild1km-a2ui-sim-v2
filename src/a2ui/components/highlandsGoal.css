@@ -1,0 +1,20 @@
+.cam-btn.pick-goal{background:#0e586c;border-color:#58cbe5}
+.v5-map{position:absolute;inset:0;z-index:100;display:grid;place-items:center;background:#06101d99;pointer-events:auto;container-type:size}
+.v5-map section{padding:15px;background:#111f31;border:1px solid #456076;border-radius:15px;box-shadow:0 16px 80px #03091388;color:#ebf8ff;font:14px/1.5 system-ui}
+.v5-map header,.v5-map footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.v5-map header span{font-size:13px;color:#aac5d8}
+.v5-map header strong{font-size:17px}
+.v5-map button{background:#20364d;border:none;color:#fff;padding:9px 18px;border-radius:8px;cursor:pointer;font:inherit}
+.v5-map footer button{background:#25b3ed;color:#061428;font-weight:bold}
+.v5-map button:disabled,.cam-btn.pick-goal:disabled{opacity:.55;cursor:default}
+.v5-map footer b{color:#64edd5;font-size:18px}
+.v5-raster{width:min(78cqh,90cqw,780px);aspect-ratio:1;position:relative;margin:12px 0}
+.v5-raster canvas,.v5-raster svg{position:absolute;inset:0;width:100%;height:100%;border-radius:6px;cursor:crosshair}
+.v5-raster text{font:bold 24px system-ui;fill:white;stroke:#0b1f39;stroke-width:5;paint-order:stroke}
+.local-layers,.trail-views{position:relative}
+.local-layers aside,.trail-views>div{position:absolute;left:0;top:calc(100% + 6px);z-index:22;background:#0b1627f5;border:1px solid #395268;border-radius:10px;padding:10px;box-shadow:0 8px 22px #02081755;white-space:nowrap;font:11px/1.6 system-ui;color:#d9e9f5}
+.local-layers aside span{float:right;color:#9cbad0}
+.local-layers canvas{display:block;margin:7px 0;width:200px;border-radius:4px}
+.trail-views>div{display:grid;gap:5px}
+.trail-views summary{cursor:pointer}
+.rsi-trigger-btn:disabled{opacity:.65;cursor:default}

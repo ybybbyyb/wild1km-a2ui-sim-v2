@@ -1,0 +1,19 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: trunk hit must survive return reordering
+
+0 !== 1
+
+    at file:///Users/macbook/Documents/Codex/2026-12-23/hercules-v3-tree-review/work/slope/tests/highlandsSlope.mjs:21:10
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 0,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.15.0

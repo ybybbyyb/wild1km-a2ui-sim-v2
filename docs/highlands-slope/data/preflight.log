@@ -1,0 +1,4 @@
+slider <input type="range" class="a2ui-slider" id="a2ui-n147-input" min="0.5" max="4" step="0.5">
+cfg highlands_1km glam_submap_1km [ -321, -33 ] 4
+Error: invalid goal
+    at /Users/macbook/Documents/Codex/2026-12-23/hercules-v3-tree-review/work/slope/finalrec.cjs:72:110

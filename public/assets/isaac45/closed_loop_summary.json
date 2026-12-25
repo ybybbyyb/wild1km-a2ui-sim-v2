@@ -1,0 +1,89 @@
+{
+  "wild_A": {
+    "scene_tag": "A",
+    "usdc": "WildIsaac_SceneA_FirMoss_isaac45.usdc",
+    "git_branch": "feat/isaac45-pointinstancer-physics-bridge",
+    "git_commit": "0b7b80c",
+    "gates_passed": 10,
+    "gates_total": 11,
+    "g7_mismatch_ratio": 0.2703,
+    "g8_understory_gini": 0.0556,
+    "isaac45_gpu_closed_loop": {
+      "passed": true,
+      "device": "cuda:0",
+      "num_envs": 8,
+      "steps_50hz": 320,
+      "safe_clearance_range_m": [
+        0.2747,
+        0.3155
+      ],
+      "safe_up_min": 0.9936,
+      "ray_valid_min": 1.0,
+      "low_vis_self_hits": 0,
+      "sapling_outer_clear_rate": 1.0,
+      "boulder_blocked": true,
+      "boulder_contact_peak_N": 640.74,
+      "boulder_bypass_cleared": true,
+      "boulder_bypass_steer_ticks": 82,
+      "physx_warnings": 0
+    }
+  },
+  "wild_B": {
+    "scene_tag": "B",
+    "usdc": "WildIsaac_SceneB_PineScree_isaac45.usdc",
+    "git_branch": "feat/isaac45-pointinstancer-physics-bridge",
+    "git_commit": "0b7b80c",
+    "gates_passed": 10,
+    "gates_total": 11,
+    "g7_mismatch_ratio": 0.2013,
+    "g8_understory_gini": 0.0561,
+    "isaac45_gpu_closed_loop": {
+      "passed": true,
+      "device": "cuda:0",
+      "num_envs": 8,
+      "steps_50hz": 320,
+      "safe_clearance_range_m": [
+        0.2684,
+        0.3139
+      ],
+      "safe_up_min": 0.9929,
+      "ray_valid_min": 1.0,
+      "low_vis_self_hits": 0,
+      "sapling_outer_clear_rate": 1.0,
+      "boulder_blocked": true,
+      "boulder_contact_peak_N": 1382.56,
+      "boulder_bypass_cleared": true,
+      "boulder_bypass_steer_ticks": 107,
+      "physx_warnings": 0
+    }
+  },
+  "wild_C": {
+    "scene_tag": "C",
+    "usdc": "WildIsaac_SceneC_WetMixed_isaac45.usdc",
+    "git_branch": "feat/isaac45-pointinstancer-physics-bridge",
+    "git_commit": "0b7b80c",
+    "gates_passed": 10,
+    "gates_total": 11,
+    "g7_mismatch_ratio": 0.3132,
+    "g8_understory_gini": 0.0558,
+    "isaac45_gpu_closed_loop": {
+      "passed": true,
+      "device": "cuda:0",
+      "num_envs": 8,
+      "steps_50hz": 320,
+      "safe_clearance_range_m": [
+        0.2737,
+        0.3163
+      ],
+      "safe_up_min": 0.9889,
+      "ray_valid_min": 1.0,
+      "low_vis_self_hits": 0,
+      "sapling_outer_clear_rate": 0.9583,
+      "boulder_blocked": true,
+      "boulder_contact_peak_N": 640.74,
+      "boulder_bypass_cleared": true,
+      "boulder_bypass_steer_ticks": 85,
+      "physx_warnings": 0
+    }
+  }
+}

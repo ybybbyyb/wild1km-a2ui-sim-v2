@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tsbuildinfo
+public/assets/*
+!public/assets/rsi-campaigns/
+!public/assets/isaac45/
+docs/**/*.mp4
+docs/**/frames/

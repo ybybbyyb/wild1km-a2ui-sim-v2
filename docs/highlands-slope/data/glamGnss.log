@@ -1,0 +1,17 @@
+stationary paused [ 15.999, 0, 0, -0.11895089105459872 ] 0 2.0000000000000004
+4.2 m premature stop recovered arrived_clean {
+  accepted: 1,
+  rejected: 5,
+  throttled: 0,
+  ageSec: 1.200000000000001,
+  correctionM: 3.979912231236162,
+  reason: '时间无效或重复'
+}
+delayed fixes, throttling, outage, isolation and reset passed
+Highlands dev_00 arrived_clean {
+  peak: 0.7445925731510179,
+  ate: 0.7445925731510179,
+  remaining: 2.44720228572544,
+  steps: 7746,
+  contacts: 0
+}

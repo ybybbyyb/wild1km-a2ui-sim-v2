@@ -1,0 +1,32 @@
+--- prior/sim/outdoorPerceptionStack.ts	2026-12-25 02:24:44
++++ formal/sim/outdoorPerceptionStack.ts	2026-12-25 02:27:03
+@@ -492,22 +492,21 @@
+         if (!existing) {
+           sub.cells.set(cKey, {
+             groundZ: p.z,
+-            obsMaxZ: p.z,
++            obsMaxZ: p.groundReturn ? -Infinity : p.z,
+             hasObstacle: false,
+             confidence: conf,
+           });
+         } else {
+           const groundZ = Math.min(existing.groundZ, p.z);
+-          const obsMaxZ = Math.max(existing.obsMaxZ, p.z);
++          // Accumulate the lower surface and the highest potential vertical hit
++          // separately. Ground can reveal the base of an earlier hit, but the
++          // uphill edge of a cell cannot supply its top. Raw XYZ keeps the
++          // original height-span test when no classification is available.
++          const obsMaxZ = p.groundReturn ? existing.obsMaxZ : Math.max(existing.obsMaxZ, p.z);
+           const heightAbove = obsMaxZ - groundZ;
+           existing.groundZ = groundZ;
+           existing.obsMaxZ = obsMaxZ;
+-          // A sloping half-metre cell accumulates a vertical range over many scans.
+-          // Only non-ground returns can add occupancy. Retain raw XYZ fallback for
+-          // unclassified sources, and never erase a previous hit with a ground ray.
+-          if (!p.groundReturn) {
+-            existing.hasObstacle = heightAbove > 0.22 && heightAbove <= this.bodyHeightM + 2.5;
+-          }
++          existing.hasObstacle = heightAbove > 0.22 && heightAbove <= this.bodyHeightM + 2.5;
+           existing.confidence = Math.max(existing.confidence, conf);
+         }
+       }

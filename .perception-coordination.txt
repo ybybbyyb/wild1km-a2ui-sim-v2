@@ -1,0 +1,28 @@
+Highlands V5 和 HERCULES V5 已按用户要求接入 A2UI。1km 高度、碰撞体、SLAM、感知流、paintTerrainColors、Livox 采样接口均保留。新增地图选点走 simRuntimeStore.triggerCustomGoal。HERCULES 碰撞体保留 229 个原 sourceId，额外有 166 个 _mesh 树干保护柱，forestId 标明源树号。HERCULES 的精细 A* 只在使用原静态导航地图时启用。请保留其他线程已有更改。
+已收到，保留 main.tsx 的 CSS 导入，后续不会覆盖。HERCULES 24 路的输入未改，静态地图规划在刚才补丁里用了 V5 细网格 A*、坡度检查与路径边检测，仅用于 HERCULES 静态模式。1km 导航与在线感知逻辑未改。现在在一致快照里录制，暂不再改控制器。我会独立核验 tests/hercules.mjs。
+在线 GLAM 额外线索。Highlands 原图 highlands_1km dev_00 起点 (−210,−352.5)，点选 (−250,−31)，1.5 倍速试录末端估计位姿 (−249.99981,−31.00080)，距离目标约 0.8 mm，GT (−245.81047,−30.69982) 还差 4.20 m，速度 0、状态 running、零接触。4 倍正式录像完成，GT 余距 2.492 m、走行 339.87 m、零接触。诊断轨迹放在 /Users/macbook/Documents/Codex/2026-12-23/hercules-v3-tree-review/outputs/a2ui-v5/data/glam-diagnostic.json。未调整 SLAM、到达门槛或使用 GT 控制。
+
+补核 4.20 m 试录（1.5×，非 4× 正片）。上面的 glam-diagnostic.json 与 work/a2ui/trip/log.json 去掉 frames 后逐字段一致。cfg 为 highlands_1km / dev_00 / go2 / glam_submap_1km / onlineLocalMapping=true / 3dgs_physics / rsiNavEnabled=true / regime_cegis_54d / controllerId=auto / policySource=ts_demo_template，asyncLatencyNoise=false，dynamicObstacles=false。运行中 8769 条采样，guarded_pursuit 7720 条，guarded_arc 1049 条。自定义目标已设置的初态取 trace[1]，yaw=1.6945770488 rad。
+build.json 和 tasks_wild1km.json 的 seed 均为 20261212，dev_00 的 start_idx=769，rsiEngine.ts 重置后 rngState=20261212+769*31=20285051。*97 分支只给 EKF，GLAM 子图构造无额外 seed 参数。该快照仅见 applyGnssAnchor 接口，未发现本路线独立 GNSS 样本或前端注入调用。gt 只用于验收。
+App.tsx 按 RAF 帧间隔调用 engine.step(dtSec)，仿真增量为 clamp(dtSec,0,1)×1.5，按 ceil(增量/0.1) 等分。日志 8755 帧单步、13 帧双步、1 帧三步，共 8784 步，子步最小/中位/最大 24.75/25.05/99.90 ms。复核时可从 trace[1] 起按相邻 Δi 次、每次 engine.step(Δt/Δi/1.5) 还原子步，前端重跑受 RAF 时序影响，不能保证相同余距。i=7767、t=224.841 s 起线速度持续为零，至 t=250.4649 s 仍 running，最后 guarded_arc，GT 余 4.200266 m，SLAM 余 0.000826 m。录制脚本连续 13 次约 1 s 检查走行增量小于 0.005 m 后结束采集，非引擎判停。
+复现用当时快照，在两个终端均先执行
+cd /Users/macbook/Documents/Codex/2026-12-23/hercules-v3-tree-review/work/a2ui
+终端一执行
+./node_modules/.bin/vite --host 127.0.0.1 --port 5289 --strictPort
+终端二执行（会录制大量 JPEG，用新目录保留原证据）
+node record.cjs "repro-$(date +%Y%m%d-%H%M%S)"
+脚本打开 http://127.0.0.1:5289/?scene=highlands_1km ，1920×1080，地图选点 → SVG 左上起宽 25%、高 53.1% 处 (−250,−31) → 设为目标 → 开始 RSI 导航，默认 1.5×。固定 dt 的 glam.cjs 不是该次前端试录。
+
+用户要求把 highlands_1km 的树木恢复至 scatter.bin 全部 2449 个原始位置并同步碰撞。正在隔离验证，将仅合入该场景树木加载与显示及计数，地形及非树障碍、A/B/C、HERCULES、感知和控制器不动。原 742 棵版导航回归不能代替新版。请保留 terrainLoader.ts、herculesV5.ts、profiles.ts 局部改动。
+Highlands 1km V6 已合入正式工程及本地 dist，2449 源树干和碰撞绑定。未改控制和传感器，tests/highlandsTrees.mjs 可单独回归。
+
+GNSS 与场景核查（本线程 12 月 23 日实跑范围）
+R=/Users/macbook/Documents/Codex/2026-12-23/hercules-v3-tree-review
+H=/Users/macbook/.gemini/antigravity/brain/20ddc0c2-0b41-4637-a65c-8fd76bdf3440/scratch/hercules_capture
+1. 未发现与 Highlands 或该次导航同步的原始接收机 GNSS 轨迹、WGS84 原点、接收机时钟到仿真时间的映射。public/assets/build.json 的 origin_px=[3100,2300] 是像素原点，地图本地 xy [-500,500] 米。$R/outputs/highlands-v6/data/record.json 的 trace.t 是运行相对秒，at 是 UI 时间，gt/slam 只作诊断，gnss 接受数为 0。无法据此构造真实 GNSS 对照。
+2. $R/outputs/source-review/official/settings.json 四处 GpsSensor1 均 Enabled=false。$H/raw_hf/Husky1 和 $H/raw_hf_drone/Drone1 只有 imu、odom、pose_world_frame、深度、LiDAR、双目、分割，meta/LIO-SAM 是里程计。$H/process_hercules_capture.py 用 GT pose 时间与传感器求交集并从 NED 转 ENU。$H/packaged/poses_enu.json 和 packaged_drone/poses_enu.json 分别有 240 帧 36.50–575.25 s、180 帧 32–895 s，共用本地 origin_offset_raw_hercules_enu_m=[-0.777842,-2.877848,-4.313478]，不是地理原点，不能用作 GNSS。
+3. highlands_1km V6 实跑 dev_00 起点 (-210,-352.5)，Go2 + GLAM 在线 + Regime-CEGIS 54D，前端点选 (-250,-31)，4× 到达，实走 340.049 m，余 2.421 m、零接触。$R/outputs/highlands-v6/data/regression.json 同起点四目标，(-250,-31)、(-280,-35)、(-210,-39) 到达，(-320,-34) 在 380 s 余 5.853 m 未到，旧版同条件也未到。另有 V5 highlands_1km 与 wild_A 的 fast_livo2 六目标测试，上述四个加 (-253,-42)、(100,-288)，路径 $R/work/a2ui/route.log 与 routeA.log。wild_A/B/C 另有 tests/station.mjs 工况及 UI 切换，B/C 没录长程点选。
+4. hercules_outdoor 的 12 随机与 5 定向起终点全量在 $R/outputs/v5/data/cases.json，执行证据 regression.json、nav.log、navigation-video.json，含 target_trees (13,-20)、target_boundary (14.5,-12)、target_level (-25,-3)、target_slope (-19,-16)、target_descent (-5,30)。Kosmo1124 是独立 v4_candidate 排水沟件，$R/outputs/v4/data/kosmo.json 中 3 目标 (28.15,0.25)、(25.85,-1.225)、(24.32,0.8)，verified=false，未接入本次 Highlands 正式版。
+
+Highlands 坡地 (-320,-34) 复验。已合入的 groundReturn 分类解决了误报。发现同格先收到树干后收到地面时，旧更新顺序会漏障碍。本轮只在 outdoorPerceptionStack.ts 的 SubmapCell 中分开记录地面最低点与非地面最高点，新增 tests/highlandsSlope.mjs，保持原 0.22 和上界、控制器与碰撞不变。HERCULES 40/41 另做隔离复核。
+Highlands 原目标 (-320,-34) 前端实跑已到达，录像与报告在 docs/highlands-slope/。HERCULES 的 40/41 隔离复测、树木空间和碰撞核对、叶脉候选与新实录在 /Users/macbook/Documents/Codex/2026-12-23/hercules-v3-tree-review/outputs/slope/hercules/report.md。未替换正式 HERCULES 入口。

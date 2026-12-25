@@ -1,0 +1,6 @@
+1. P0 EVORA/WVN/CSG-Nav (tall grass vs wet mud, WVN calibration, CSG-Nav gate) PASSED
+2. P1 DynamicStreetSplitter (static OBB + rigid/non-rigid dynamic replay) PASSED
+3. P1 LocalOccupancyPatchAdapter (3D occupancy -> closed-loop RsiSimulationEngine) PASSED
+4. P2 OutdoorSubmapSlamBackend (1050m, active=9, archived=34, drift=0.0419m, p95=0.008ms) PASSED
+5. P2 OutdoorCoReMemProposer (multi-res coverage + 2Hz outdoor persistence gate) PASSED
+ALL P0-P2 PERCEPTION STACK TESTS PASSED.

@@ -1,0 +1,79 @@
+{
+  "source": "8fe7b6e0f5e83b6b799cc606d09ace7e3c6fe9b9cbe336b825a30836da92a014",
+  "old": {
+    "highlands_1km": {
+      "heights": "30406a00056f3b3e7083176b4e13d7e430488bb9f2fff6bcb2eb80bba37ceb31",
+      "slopes": "c6d045be7156f24587b9b451e4c50259c9d4409bd7756751bc6855f326f5d5b9",
+      "other": "7a33a895b4ab0649995cba1075b323df04e79ac7875950325da3c5537e0c8f9a",
+      "tasks": "a6f1cd738da1aa93af550c2720c6465bca32baaf31492cc07dfdb89cbc904dcf",
+      "all": "f423372524feaec547bed8abe4ac0243e0ad5b55d959e797ad742b6aef366b85",
+      "trees": 2449,
+      "hard": 4310
+    },
+    "wild_A": {
+      "heights": "06c3d4becad052080299409a217193242e313153ce851fdafcb4dbccd680d3c9",
+      "slopes": "08be0161fb516f75f7687df89ddf9ec639f626eb9fcc9be1283b5fc8df0d5455",
+      "other": "30f0c4a9104598b037de08994f2fd2543ae53ba54ad2e2c8e92dea8edd16851b",
+      "tasks": "a6f1cd738da1aa93af550c2720c6465bca32baaf31492cc07dfdb89cbc904dcf",
+      "all": "cf016b7f93cc3e8ac9dd5f4e39e17c716ca4ceff7236efd8fc21c5a8dc616db8",
+      "trees": 2417,
+      "hard": 9692
+    },
+    "wild_B": {
+      "heights": "06c3d4becad052080299409a217193242e313153ce851fdafcb4dbccd680d3c9",
+      "slopes": "08be0161fb516f75f7687df89ddf9ec639f626eb9fcc9be1283b5fc8df0d5455",
+      "other": "8dff4d3129ec6e5e4ee8f83687e577e67234e16f5bf4c05a21191f4718e945e6",
+      "tasks": "a6f1cd738da1aa93af550c2720c6465bca32baaf31492cc07dfdb89cbc904dcf",
+      "all": "70bb48bf3a4ca63ccdbe6144f92fd32ad6ed614fcd63722c3b8d548e9566c2ad",
+      "trees": 2417,
+      "hard": 9717
+    },
+    "wild_C": {
+      "heights": "06c3d4becad052080299409a217193242e313153ce851fdafcb4dbccd680d3c9",
+      "slopes": "08be0161fb516f75f7687df89ddf9ec639f626eb9fcc9be1283b5fc8df0d5455",
+      "other": "28f3d9da6017ceaac9dc3268063737fd3694b11d518671513b55923feaed4a35",
+      "tasks": "a6f1cd738da1aa93af550c2720c6465bca32baaf31492cc07dfdb89cbc904dcf",
+      "all": "dc083115323881a66489fa36f80ef5a884dc206b0ffe95046fbdb2591c181736",
+      "trees": 2417,
+      "hard": 9668
+    }
+  },
+  "current": {
+    "highlands_1km": {
+      "heights": "30406a00056f3b3e7083176b4e13d7e430488bb9f2fff6bcb2eb80bba37ceb31",
+      "slopes": "c6d045be7156f24587b9b451e4c50259c9d4409bd7756751bc6855f326f5d5b9",
+      "other": "7a33a895b4ab0649995cba1075b323df04e79ac7875950325da3c5537e0c8f9a",
+      "tasks": "a6f1cd738da1aa93af550c2720c6465bca32baaf31492cc07dfdb89cbc904dcf",
+      "all": "f423372524feaec547bed8abe4ac0243e0ad5b55d959e797ad742b6aef366b85",
+      "trees": 2449,
+      "hard": 4310
+    },
+    "wild_A": {
+      "heights": "06c3d4becad052080299409a217193242e313153ce851fdafcb4dbccd680d3c9",
+      "slopes": "08be0161fb516f75f7687df89ddf9ec639f626eb9fcc9be1283b5fc8df0d5455",
+      "other": "30f0c4a9104598b037de08994f2fd2543ae53ba54ad2e2c8e92dea8edd16851b",
+      "tasks": "a6f1cd738da1aa93af550c2720c6465bca32baaf31492cc07dfdb89cbc904dcf",
+      "all": "cf016b7f93cc3e8ac9dd5f4e39e17c716ca4ceff7236efd8fc21c5a8dc616db8",
+      "trees": 2417,
+      "hard": 9692
+    },
+    "wild_B": {
+      "heights": "06c3d4becad052080299409a217193242e313153ce851fdafcb4dbccd680d3c9",
+      "slopes": "08be0161fb516f75f7687df89ddf9ec639f626eb9fcc9be1283b5fc8df0d5455",
+      "other": "8dff4d3129ec6e5e4ee8f83687e577e67234e16f5bf4c05a21191f4718e945e6",
+      "tasks": "a6f1cd738da1aa93af550c2720c6465bca32baaf31492cc07dfdb89cbc904dcf",
+      "all": "70bb48bf3a4ca63ccdbe6144f92fd32ad6ed614fcd63722c3b8d548e9566c2ad",
+      "trees": 2417,
+      "hard": 9717
+    },
+    "wild_C": {
+      "heights": "06c3d4becad052080299409a217193242e313153ce851fdafcb4dbccd680d3c9",
+      "slopes": "08be0161fb516f75f7687df89ddf9ec639f626eb9fcc9be1283b5fc8df0d5455",
+      "other": "28f3d9da6017ceaac9dc3268063737fd3694b11d518671513b55923feaed4a35",
+      "tasks": "a6f1cd738da1aa93af550c2720c6465bca32baaf31492cc07dfdb89cbc904dcf",
+      "all": "dc083115323881a66489fa36f80ef5a884dc206b0ffe95046fbdb2591c181736",
+      "trees": 2417,
+      "hard": 9668
+    }
+  }
+}
