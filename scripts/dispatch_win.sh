@@ -17,7 +17,7 @@ MAIN="${A2UI_MAIN:-$CODEX_ROOT/A2UI_Gemini_Acceptance_20261217}"
 VAULT="${A2UI_VAULT:-$CODEX_ROOT/A2UI_Evidence_Vault}"
 WIN_RUNNER='E:\A2UI_Managed_Runner'
 WIN_PYTHON='E:\anaconda\python.exe'
-SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=25 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o ControlMaster=auto -o "ControlPath=/tmp/cm-%r@%h:%p" -o ControlPersist=30m)
+SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=60 -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -o ControlMaster=auto -o "ControlPath=/tmp/cm3-%r@%h:%p" -o ControlPersist=30m)
 
 WIN_HOST="${A2UI_WIN_HOST:-}"
 if [ -z "$WIN_HOST" ]; then
